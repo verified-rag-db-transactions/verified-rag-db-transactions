@@ -224,3 +224,6 @@ __marimo__/
 
 # corpus downloads (rebuilt by scripts)
 data/raw/
+
+# corpus exports for sharing (rebuilt by scripts)
+data/export/
