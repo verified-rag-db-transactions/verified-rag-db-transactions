@@ -27,6 +27,10 @@ Existing files are skipped (`--force` refetches). Stack Exchange responses are c
 
 Every doc and code file has its URL in `sources.csv`. Every code file has its commit and sha256 (plus top-level function names for .c files) in `code_manifest.csv`. Every answer stores its answer URL, author name and profile URL, license, score, accepted flag, creation and last-edit dates, and question id. The question id lets later steps leave the evaluation questions out of the index.
 
+## For evaluation sets
+
+`stackexchange_ids.csv` lists every collected answer, 3,270 answers from 2,399 questions. Its columns are site, question and answer id, both URLs, title, system, score, accepted flag and license. Eval and trap questions should not come from these question ids. Rebuild the file with `.venv/Scripts/python corpus/export_stackexchange_ids.py`.
+
 ## Counts (from check_raw.py and check_stackexchange.py)
 
 | Part | Files / answers | Notes |
