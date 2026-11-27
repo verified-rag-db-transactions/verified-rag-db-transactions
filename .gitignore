@@ -225,3 +225,6 @@ __marimo__/
 # Stack Exchange run state (API response cache and last-run summary), not corpus data
 data/raw/stackexchange/api_cache/
 data/raw/stackexchange/_progress.json
+
+# A4 chunks, rebuilt from data/raw/ by corpus/build_chunks.py in a few seconds
+data/chunks/
