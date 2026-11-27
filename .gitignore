@@ -222,5 +222,5 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# corpus downloads (rebuilt by scripts)
-data/raw/
+# Stack Exchange API response cache (only used to resume fetching)
+data/raw/stackexchange/api_cache/

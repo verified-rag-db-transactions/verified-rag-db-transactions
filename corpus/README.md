@@ -1,8 +1,10 @@
 # Corpus (tasks A1-A3)
 
-Raw sources for the transactions assistant. Scripts and source lists live here; the downloaded files go to `data/raw/` (gitignored) and are rebuilt by the scripts.
+Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
 
 ## Rebuild
+
+Only needed to refresh the snapshot. A fresh clone already has the data.
 
 ```
 uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements.txt
@@ -13,7 +15,7 @@ uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements.txt
 .venv/Scripts/python corpus/check_stackexchange.py
 ```
 
-Existing files are skipped (`--force` refetches). Stack Exchange responses are cached in `data/raw/stackexchange/api_cache/`, so a rerun only spends API quota on new requests (300 per day without a key).
+Existing files are skipped (`--force` refetches). Stack Exchange responses are cached in `data/raw/stackexchange/api_cache/` (gitignored), so a rerun only spends API quota on new requests (300 per day without a key).
 
 ## Sources and licenses
 
