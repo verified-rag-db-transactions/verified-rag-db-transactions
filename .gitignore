@@ -222,5 +222,6 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Stack Exchange API response cache (only used to resume fetching)
+# Stack Exchange run state (API response cache and last-run summary), not corpus data
 data/raw/stackexchange/api_cache/
+data/raw/stackexchange/_progress.json

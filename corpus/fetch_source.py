@@ -22,8 +22,6 @@ PINS = {
     "REL_13_23": "89df812eb890814b105d871185935b580478e660",
     "version-3.54.1": "57520227c95396ce39ba6ecaac8d475b78dd3964",
 }
-# SQLite Fossil check-in of the same release
-SQLITE_FOSSIL = "555e07ef33f69a0957d24d8e555b702464a131d6f1607f4c3c1e4551e8e6ca76"
 
 BLOB = re.compile(r"https://github\.com/([^/]+/[^/]+)/blob/([^/]+)/(.+)")
 # candidate: a name at column 0 (after an optional return type) followed by "("
@@ -76,17 +74,12 @@ def main():
             assert commits[tag] == PINS[tag], f"{tag}: ls-remote {commits[tag]} != {PINS[tag]}"
         assert r["pin"] == commits[tag], f"sources.csv pin mismatch for {r['url']}"
     print("tags ok:", ", ".join(f"{t}={c[:10]}" for t, c in commits.items()))
-    pin_file = RAW / "code" / "sqlite" / "3.54.1" / "_PIN.txt"
-    pin_file.parent.mkdir(parents=True, exist_ok=True)
-    pin_file.write_text(f"git_commit={commits['version-3.54.1']}\nfossil_checkin={SQLITE_FOSSIL}\n")
-
-    # each version dir records the commit its files came from; a missing or
-    # different marker means the files on disk cannot be trusted, so refetch
-    def marker(r):
-        return RAW / "code" / r["system"] / r["version"] / "_COMMIT"
-
-    stale = {r["version"] for r in rows
-             if not marker(r).exists() or marker(r).read_text().strip() != r["pin"]}
+    # a file is current when the manifest lists it at its pin with the same bytes;
+    # a missing file, another commit or edited bytes means it is fetched again
+    current = {}
+    if MANIFEST.exists():
+        with open(MANIFEST, newline="", encoding="utf-8") as f:
+            current = {(m["system"], m["version"], m["path"]): m for m in csv.DictReader(f)}
     failed = set()
     partial = False
     done = bad = 0
@@ -94,7 +87,10 @@ def main():
         return RAW / "code" / r["system"] / r["version"] / BLOB.match(r["url"])[3]
 
     def needed(r):
-        return args.force or r["version"] in stale or not target(r).exists()
+        m = current.get((r["system"], r["version"], BLOB.match(r["url"])[3]))
+        out = target(r)
+        return args.force or not (m and m["commit"] == r["pin"] and out.exists()
+                                  and sha256(out.read_bytes()) == m["sha256"])
 
     for i, r in enumerate(rows):
         repo, tag, path = BLOB.match(r["url"]).groups()
@@ -116,13 +112,8 @@ def main():
             local, data, status)
         print(status, path)
         if args.limit and done + bad >= args.limit:
-            if any(needed(x) for x in rows[i + 1:]):
-                failed.update(stale)  # partial run: do not mark anything clean
-                partial = True
+            partial = any(needed(x) for x in rows[i + 1:])
             break
-    for r in rows:
-        if r["version"] not in failed:
-            marker(r).write_text(r["pin"] + "\n")
     print(f"downloaded {done}, failed {bad}")
     if failed or partial:
         raise SystemExit(f"not rewriting the manifest: {'--limit run' if partial else ''} "

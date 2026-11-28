@@ -6,7 +6,7 @@ import csv
 from collections import defaultdict
 
 from common import ROOT, RAW, doc_rel, read_log, read_sources, sha256
-from fetch_source import BLOB, PINS, SQLITE_FOSSIL, functions
+from fetch_source import BLOB, PINS, functions
 
 # the function list keeps definitions only, not prototypes or macro calls
 SAMPLE = "static void f(int a,\n    int b);\nM(x,\n  y);\nstatic int g(void){\n}\nstatic void\nf(int a,\n  int b)\n{\n}\n"
@@ -39,8 +39,6 @@ for m in man:
     assert PINS[m["tag"]] == m["commit"], f"commit != pin for {m['path']}"
     data = (RAW / "code" / m["system"] / m["version"] / m["path"]).read_bytes()
     assert len(data) == int(m["bytes"]) and sha256(data) == m["sha256"], f"manifest stale: {m['path']}"
-pin = (RAW / "code" / "sqlite" / "3.54.1" / "_PIN.txt").read_text()
-assert SQLITE_FOSSIL in pin and PINS["version-3.54.1"] in pin
 assert len(man) == sum(v[0] for k, v in stats.items() if k[0] == "code")
 
 for (kind, system, ver), (ok, bad, size) in sorted(stats.items()):

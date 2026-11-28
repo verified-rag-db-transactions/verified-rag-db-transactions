@@ -1,12 +1,14 @@
 # CS6120 - NLP - Fall 2026
 # Instructor: Karl Ni
 # Nguyen Ha - 002591929
-"""Check data/raw/stackexchange/answers.jsonl and print counts."""
+"""Check data/raw/stackexchange/answers.jsonl and corpus/stackexchange_ids.csv, print counts."""
 import collections
+import csv
 import json
 import pathlib
 
-OUT = pathlib.Path(__file__).resolve().parent.parent / "data" / "raw" / "stackexchange"
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+OUT = ROOT / "data" / "raw" / "stackexchange"
 rows = [json.loads(line) for line in open(OUT / "answers.jsonl", encoding="utf-8")]
 assert rows, "no rows"
 
@@ -30,4 +32,17 @@ print("answers per tag pair (an answer counts in each pair its question has):")
 for k, n in sorted(collections.Counter((r["site"], p) for r in rows for p in r["tag_pairs"]).items()):
     print("  ", k, n)
 print("tagged with both systems:", sum(r["system"] == "both" for r in rows))
+
+# the curated list of answers to index must be a subset of the collected answers
+with open(ROOT / "corpus" / "stackexchange_ids.csv", newline="", encoding="utf-8") as f:
+    ids = list(csv.DictReader(f))
+by_key = {(r["site"], r["answer_id"]): r for r in rows}
+picked = {(r["site"], int(r["answer_id"])) for r in ids}
+assert len(picked) == len(ids), "duplicate answer in stackexchange_ids.csv"
+for r in ids:
+    a = by_key.get((r["site"], int(r["answer_id"])))
+    assert a and a["question_id"] == int(r["question_id"]) and a["system"] == r["system"], r["answer_id"]
+print("to index (stackexchange_ids.csv):", len(ids), "answers from",
+      len({(r["site"], r["question_id"]) for r in ids}), "questions,",
+      dict(collections.Counter(r["system"] for r in ids)))
 print("OK")

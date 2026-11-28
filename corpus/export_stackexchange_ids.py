@@ -1,20 +1,27 @@
 # CS6120 - NLP - Fall 2026
 # Instructor: Karl Ni
 # Nguyen Ha - 002591929
-"""Write corpus/stackexchange_ids.csv: one row per collected answer, so eval sets
-can leave out every question (and answer) that is in the retrieval corpus.
+"""Write corpus/stackexchange_ids.csv: one row per collected answer.
 
-Usage: python corpus/export_stackexchange_ids.py
+That file is now the curated list of answers to index (role C removed answers about
+other databases and eval questions), so this script will not overwrite it. Pass
+--force only to start over from every collected answer.
+
+Usage: python corpus/export_stackexchange_ids.py [--force]
 """
 import csv
 import json
 import pathlib
+import sys
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SRC = ROOT / "data" / "raw" / "stackexchange" / "answers.jsonl"
 OUT = ROOT / "corpus" / "stackexchange_ids.csv"
 COLS = ["site", "question_id", "answer_id", "question_url", "answer_url", "question_title",
         "system", "score", "is_accepted", "license"]
+
+if OUT.exists() and "--force" not in sys.argv:
+    raise SystemExit(f"{OUT.name} is the curated list of answers to index; not overwriting it")
 
 rows = [json.loads(line) for line in open(SRC, encoding="utf-8")]
 rows.sort(key=lambda r: (r["site"], r["question_id"], r["answer_id"]))

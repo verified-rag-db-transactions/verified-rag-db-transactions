@@ -23,7 +23,6 @@ dba,17789,17796,https://dba.stackexchange.com/q/17789,https://dba.stackexchange.
 dba,18664,18694,https://dba.stackexchange.com/q/18664,https://dba.stackexchange.com/a/18694,Are regular VACUUM ANALYZE still recommended under 9.1?,postgresql,28,False,CC BY-SA 4.0
 dba,18664,18695,https://dba.stackexchange.com/q/18664,https://dba.stackexchange.com/a/18695,Are regular VACUUM ANALYZE still recommended under 9.1?,postgresql,33,True,CC BY-SA 3.0
 dba,18664,44472,https://dba.stackexchange.com/q/18664,https://dba.stackexchange.com/a/44472,Are regular VACUUM ANALYZE still recommended under 9.1?,postgresql,7,False,CC BY-SA 3.0
-dba,18971,20108,https://dba.stackexchange.com/q/18971,https://dba.stackexchange.com/a/20108,"Disable explicit commits in JDBC, detect them in SQL, or put the database in a readonly state",postgresql,3,True,CC BY-SA 3.0
 dba,20833,20841,https://dba.stackexchange.com/q/20833,https://dba.stackexchange.com/a/20841,PostgreSQL vacuum duration on a big table,postgresql,2,False,CC BY-SA 3.0
 dba,21068,21084,https://dba.stackexchange.com/q/21068,https://dba.stackexchange.com/a/21084,Aggressive Autovacuum on PostgreSQL,postgresql,6,False,CC BY-SA 3.0
 dba,21068,21366,https://dba.stackexchange.com/q/21068,https://dba.stackexchange.com/a/21366,Aggressive Autovacuum on PostgreSQL,postgresql,11,False,CC BY-SA 3.0
@@ -39,7 +38,6 @@ dba,27688,27739,https://dba.stackexchange.com/q/27688,https://dba.stackexchange.
 dba,27839,27864,https://dba.stackexchange.com/q/27839,https://dba.stackexchange.com/a/27864,drop postgres table with minimal locking,postgresql,2,False,CC BY-SA 3.0
 dba,27963,27967,https://dba.stackexchange.com/q/27963,https://dba.stackexchange.com/a/27967,Postgres requires commit or rollback after exception,postgresql,9,False,CC BY-SA 3.0
 dba,28363,34209,https://dba.stackexchange.com/q/28363,https://dba.stackexchange.com/a/34209,Postgres not vacuuming 1 table,postgresql,1,False,CC BY-SA 3.0
-dba,28854,28855,https://dba.stackexchange.com/q/28854,https://dba.stackexchange.com/a/28855,Do isolation levels only apply to SELECTS and not UPDATES?,postgresql,3,False,CC BY-SA 3.0
 dba,30059,30073,https://dba.stackexchange.com/q/30059,https://dba.stackexchange.com/a/30073,Determining which isolation level is appropriate,postgresql,3,True,CC BY-SA 3.0
 dba,34799,34801,https://dba.stackexchange.com/q/34799,https://dba.stackexchange.com/a/34801,Postgresql Two-phase Commit Transaction Identifier,postgresql,3,True,CC BY-SA 3.0
 dba,35156,35157,https://dba.stackexchange.com/q/35156,https://dba.stackexchange.com/a/35157,Does PostgreSQL optimize queries in transaction?,postgresql,2,True,CC BY-SA 3.0
@@ -53,8 +51,6 @@ dba,35814,260947,https://dba.stackexchange.com/q/35814,https://dba.stackexchange
 dba,36383,36443,https://dba.stackexchange.com/q/36383,https://dba.stackexchange.com/a/36443,What fillfactor for caching table?,postgresql,18,True,CC BY-SA 4.0
 dba,36581,40785,https://dba.stackexchange.com/q/36581,https://dba.stackexchange.com/a/40785,How to improve performance on PostgreSQL when using multiple concurrent processes?,postgresql,3,True,CC BY-SA 3.0
 dba,37028,37032,https://dba.stackexchange.com/q/37028,https://dba.stackexchange.com/a/37032,VACUUM returning disk space to operating system,postgresql,59,True,CC BY-SA 4.0
-dba,37225,37228,https://dba.stackexchange.com/q/37225,https://dba.stackexchange.com/a/37228,pessimistic locking and client death,postgresql,1,False,CC BY-SA 3.0
-dba,37225,37231,https://dba.stackexchange.com/q/37225,https://dba.stackexchange.com/a/37231,pessimistic locking and client death,postgresql,4,True,CC BY-SA 3.0
 dba,39480,40854,https://dba.stackexchange.com/q/39480,https://dba.stackexchange.com/a/40854,"Transactions, references and how to enforce double entry bookkeeping? (PG)",postgresql,6,True,CC BY-SA 3.0
 dba,39480,43749,https://dba.stackexchange.com/q/39480,https://dba.stackexchange.com/a/43749,"Transactions, references and how to enforce double entry bookkeeping? (PG)",postgresql,4,False,CC BY-SA 3.0
 dba,40092,40093,https://dba.stackexchange.com/q/40092,https://dba.stackexchange.com/a/40093,PostgreSQL concurrent increment of counter,postgresql,8,False,CC BY-SA 3.0
@@ -62,9 +58,6 @@ dba,40143,40145,https://dba.stackexchange.com/q/40143,https://dba.stackexchange.
 dba,41233,41235,https://dba.stackexchange.com/q/41233,https://dba.stackexchange.com/a/41235,Read Committed Isolation Level,postgresql,1,False,CC BY-SA 3.0
 dba,41233,41391,https://dba.stackexchange.com/q/41233,https://dba.stackexchange.com/a/41391,Read Committed Isolation Level,postgresql,9,True,CC BY-SA 3.0
 dba,42429,42433,https://dba.stackexchange.com/q/42429,https://dba.stackexchange.com/a/42433,"""Truncate"" or ""Delete/Vacuum Full"" for deleting some of the table rows",postgresql,7,True,CC BY-SA 3.0
-dba,43949,43950,https://dba.stackexchange.com/q/43949,https://dba.stackexchange.com/a/43950,Inconsistency in repeatable read,postgresql,1,False,CC BY-SA 3.0
-dba,43949,43951,https://dba.stackexchange.com/q/43949,https://dba.stackexchange.com/a/43951,Inconsistency in repeatable read,postgresql,7,False,CC BY-SA 3.0
-dba,43949,101196,https://dba.stackexchange.com/q/43949,https://dba.stackexchange.com/a/101196,Inconsistency in repeatable read,postgresql,5,False,CC BY-SA 3.0
 dba,44657,44663,https://dba.stackexchange.com/q/44657,https://dba.stackexchange.com/a/44663,How much time will a vacuum/autovacuum operation take?,postgresql,10,False,CC BY-SA 3.0
 dba,44657,145245,https://dba.stackexchange.com/q/44657,https://dba.stackexchange.com/a/145245,How much time will a vacuum/autovacuum operation take?,postgresql,54,True,CC BY-SA 3.0
 dba,44657,156319,https://dba.stackexchange.com/q/44657,https://dba.stackexchange.com/a/156319,How much time will a vacuum/autovacuum operation take?,postgresql,5,False,CC BY-SA 3.0
@@ -113,8 +106,6 @@ dba,72425,72448,https://dba.stackexchange.com/q/72425,https://dba.stackexchange.
 dba,72875,72878,https://dba.stackexchange.com/q/72875,https://dba.stackexchange.com/a/72878,For alignment optimized table is bigger than original table - why?,postgresql,7,True,CC BY-SA 3.0
 dba,73334,73366,https://dba.stackexchange.com/q/73334,https://dba.stackexchange.com/a/73366,PostgreSQL 9.3: Primary key violated by a trigger INSERT,postgresql,2,True,CC BY-SA 3.0
 dba,73960,83576,https://dba.stackexchange.com/q/73960,https://dba.stackexchange.com/a/83576,Busy table is not getting vacuumed,postgresql,2,True,CC BY-SA 3.0
-dba,75082,75138,https://dba.stackexchange.com/q/75082,https://dba.stackexchange.com/a/75138,postgresql cannot drop a table when autovacuum holds lock on it,postgresql,1,False,CC BY-SA 3.0
-dba,75082,75368,https://dba.stackexchange.com/q/75082,https://dba.stackexchange.com/a/75368,postgresql cannot drop a table when autovacuum holds lock on it,postgresql,1,False,CC BY-SA 3.0
 dba,75474,76456,https://dba.stackexchange.com/q/75474,https://dba.stackexchange.com/a/76456,"In Postgres, how to get a list of current defined savepoint?",postgresql,14,True,CC BY-SA 3.0
 dba,76471,76474,https://dba.stackexchange.com/q/76471,https://dba.stackexchange.com/a/76474,Is there a benefit to using FOR SHARE in this PostgreSql simple select?,postgresql,1,True,CC BY-SA 3.0
 dba,77560,77570,https://dba.stackexchange.com/q/77560,https://dba.stackexchange.com/a/77570,Why wouldn't VACUUM ANALYZE clear all dead tuples?,postgresql,5,False,CC BY-SA 4.0
@@ -149,8 +140,6 @@ dba,98087,98426,https://dba.stackexchange.com/q/98087,https://dba.stackexchange.
 dba,98194,168386,https://dba.stackexchange.com/q/98194,https://dba.stackexchange.com/a/168386,debugging PostgreSQL serialization failures,postgresql,6,True,CC BY-SA 3.0
 dba,98576,98580,https://dba.stackexchange.com/q/98576,https://dba.stackexchange.com/a/98580,Can I select data inserted in the same uncommited transaction?,postgresql,36,True,CC BY-SA 4.0
 dba,98576,98581,https://dba.stackexchange.com/q/98576,https://dba.stackexchange.com/a/98581,Can I select data inserted in the same uncommited transaction?,postgresql,6,False,CC BY-SA 4.0
-dba,98954,98969,https://dba.stackexchange.com/q/98954,https://dba.stackexchange.com/a/98969,Does MySQL support querying for the current running transaction id,postgresql,5,True,CC BY-SA 3.0
-dba,98954,99080,https://dba.stackexchange.com/q/98954,https://dba.stackexchange.com/a/99080,Does MySQL support querying for the current running transaction id,postgresql,4,False,CC BY-SA 3.0
 dba,101899,101938,https://dba.stackexchange.com/q/101899,https://dba.stackexchange.com/a/101938,List MATERIALIZED VIEWs in PostgreSQL that do not have a UNIQUE index,postgresql,3,True,CC BY-SA 3.0
 dba,101978,101979,https://dba.stackexchange.com/q/101978,https://dba.stackexchange.com/a/101979,Use a value for a Postgresql setting in a trigger,postgresql,2,True,CC BY-SA 3.0
 dba,102343,102372,https://dba.stackexchange.com/q/102343,https://dba.stackexchange.com/a/102372,How to execute two transactions concurrently in PostgreSQL?,postgresql,4,False,CC BY-SA 4.0
@@ -188,8 +177,6 @@ dba,125083,126477,https://dba.stackexchange.com/q/125083,https://dba.stackexchan
 dba,125132,125134,https://dba.stackexchange.com/q/125132,https://dba.stackexchange.com/a/125134,What happens when we add an index to an existing table with a large amount of data?,postgresql,14,True,CC BY-SA 3.0
 dba,125289,125339,https://dba.stackexchange.com/q/125289,https://dba.stackexchange.com/a/125339,Deadlock best practices,postgresql,6,True,CC BY-SA 3.0
 dba,126734,193899,https://dba.stackexchange.com/q/126734,https://dba.stackexchange.com/a/193899,Are CREATE FUNCTION and DROP FUNCTION locking when used inside different transactions?,postgresql,1,True,CC BY-SA 3.0
-dba,127085,127086,https://dba.stackexchange.com/q/127085,https://dba.stackexchange.com/a/127086,SELECT...FOR UPDATE - Will only an UPDATE release the lock?,postgresql,8,False,CC BY-SA 3.0
-dba,127085,127128,https://dba.stackexchange.com/q/127085,https://dba.stackexchange.com/a/127128,SELECT...FOR UPDATE - Will only an UPDATE release the lock?,postgresql,1,True,CC BY-SA 3.0
 dba,127838,127841,https://dba.stackexchange.com/q/127838,https://dba.stackexchange.com/a/127841,PostgreSQL optimistic reads (equivalent to SQL Server's Read Committed Snapshot),postgresql,5,True,CC BY-SA 3.0
 dba,128269,128272,https://dba.stackexchange.com/q/128269,https://dba.stackexchange.com/a/128272,How do I set the isolation level for SELECT statement?,postgresql,5,False,CC BY-SA 4.0
 dba,128269,128274,https://dba.stackexchange.com/q/128269,https://dba.stackexchange.com/a/128274,How do I set the isolation level for SELECT statement?,postgresql,6,True,CC BY-SA 3.0
@@ -219,9 +206,6 @@ dba,146605,146655,https://dba.stackexchange.com/q/146605,https://dba.stackexchan
 dba,148046,148128,https://dba.stackexchange.com/q/148046,https://dba.stackexchange.com/a/148128,UPDATE n:m relation in view as array (operations),postgresql,2,True,CC BY-SA 3.0
 dba,148598,230716,https://dba.stackexchange.com/q/148598,https://dba.stackexchange.com/a/230716,Is an anomaly possible if a serializable transaction interfers with another isolation level?,postgresql,4,True,CC BY-SA 4.0
 dba,150148,150618,https://dba.stackexchange.com/q/150148,https://dba.stackexchange.com/a/150618,How to create tablespace if it does not exist,postgresql,2,True,CC BY-SA 3.0
-dba,151813,151815,https://dba.stackexchange.com/q/151813,https://dba.stackexchange.com/a/151815,Why can MySQL handle multiple updates concurrently and PostgreSQL can't?,postgresql,13,False,CC BY-SA 4.0
-dba,151813,152033,https://dba.stackexchange.com/q/151813,https://dba.stackexchange.com/a/152033,Why can MySQL handle multiple updates concurrently and PostgreSQL can't?,postgresql,12,True,CC BY-SA 3.0
-dba,151813,152055,https://dba.stackexchange.com/q/151813,https://dba.stackexchange.com/a/152055,Why can MySQL handle multiple updates concurrently and PostgreSQL can't?,postgresql,12,False,CC BY-SA 3.0
 dba,152257,152262,https://dba.stackexchange.com/q/152257,https://dba.stackexchange.com/a/152262,PostgreSQL table lock for certain select wheres,postgresql,4,True,CC BY-SA 3.0
 dba,152888,152891,https://dba.stackexchange.com/q/152888,https://dba.stackexchange.com/a/152891,Why is ACCESS EXCLUSIVE LOCK necessary in PostgreSQL?,postgresql,16,True,CC BY-SA 3.0
 dba,154345,154372,https://dba.stackexchange.com/q/154345,https://dba.stackexchange.com/a/154372,What are the advanvates and disadvantages of vacuum in postgresql?,postgresql,2,False,CC BY-SA 3.0
@@ -253,7 +237,6 @@ dba,167047,167054,https://dba.stackexchange.com/q/167047,https://dba.stackexchan
 dba,167273,167283,https://dba.stackexchange.com/q/167273,https://dba.stackexchange.com/a/167283,How to perform conditional insert based on row count?,postgresql,18,True,CC BY-SA 4.0
 dba,167273,227753,https://dba.stackexchange.com/q/167273,https://dba.stackexchange.com/a/227753,How to perform conditional insert based on row count?,postgresql,1,False,CC BY-SA 4.0
 dba,167505,167936,https://dba.stackexchange.com/q/167505,https://dba.stackexchange.com/a/167936,Postgres 40001 Exception Conditional Insert,postgresql,1,False,CC BY-SA 3.0
-dba,171011,171012,https://dba.stackexchange.com/q/171011,https://dba.stackexchange.com/a/171012,Concurrency in NoSQL,postgresql,1,True,CC BY-SA 3.0
 dba,171698,171705,https://dba.stackexchange.com/q/171698,https://dba.stackexchange.com/a/171705,Is it safe to kill vacuumdb?,postgresql,4,False,CC BY-SA 3.0
 dba,173458,173460,https://dba.stackexchange.com/q/173458,https://dba.stackexchange.com/a/173460,Partial rollback in function in postgres 9.6,postgresql,1,True,CC BY-SA 3.0
 dba,174251,174264,https://dba.stackexchange.com/q/174251,https://dba.stackexchange.com/a/174264,Can additional indices ever aggravate lock contention?,postgresql,4,False,CC BY-SA 3.0
@@ -265,9 +248,6 @@ dba,174663,174664,https://dba.stackexchange.com/q/174663,https://dba.stackexchan
 dba,174663,227037,https://dba.stackexchange.com/q/174663,https://dba.stackexchange.com/a/227037,How to `vacuumlo` an RDS PostgreSQL database?,postgresql,1,False,CC BY-SA 4.0
 dba,175362,175374,https://dba.stackexchange.com/q/175362,https://dba.stackexchange.com/a/175374,Does AWS ever `vacuumlo` PostgreSQL RDS instances?,postgresql,3,True,CC BY-SA 3.0
 dba,176331,176333,https://dba.stackexchange.com/q/176331,https://dba.stackexchange.com/a/176333,delete hung soon after vacuum verbose analyse,postgresql,2,False,CC BY-SA 3.0
-dba,177569,177572,https://dba.stackexchange.com/q/177569,https://dba.stackexchange.com/a/177572,Is Mysql ACID Compliant?,postgresql,11,False,CC BY-SA 3.0
-dba,177569,177573,https://dba.stackexchange.com/q/177569,https://dba.stackexchange.com/a/177573,Is Mysql ACID Compliant?,postgresql,1,False,CC BY-SA 4.0
-dba,177569,177617,https://dba.stackexchange.com/q/177569,https://dba.stackexchange.com/a/177617,Is Mysql ACID Compliant?,postgresql,3,True,CC BY-SA 4.0
 dba,180060,180063,https://dba.stackexchange.com/q/180060,https://dba.stackexchange.com/a/180063,autovacuum challenges after upgrade to postgresql 9.6,postgresql,1,True,CC BY-SA 3.0
 dba,180301,188399,https://dba.stackexchange.com/q/180301,https://dba.stackexchange.com/a/188399,Flags UPDATE optimization for MVCC,postgresql,2,True,CC BY-SA 3.0
 dba,182258,182270,https://dba.stackexchange.com/q/182258,https://dba.stackexchange.com/a/182270,Postgres Vacuum in Function,postgresql,5,True,CC BY-SA 3.0
@@ -284,8 +264,6 @@ dba,190248,190249,https://dba.stackexchange.com/q/190248,https://dba.stackexchan
 dba,191620,191689,https://dba.stackexchange.com/q/191620,https://dba.stackexchange.com/a/191689,Autovacuum is not running or working,postgresql,2,False,CC BY-SA 3.0
 dba,192644,192691,https://dba.stackexchange.com/q/192644,https://dba.stackexchange.com/a/192691,Can simultaneous updates and deletes on a set of tables lead to AccessExclusiveLock being taken?,postgresql,8,True,CC BY-SA 3.0
 dba,193269,193270,https://dba.stackexchange.com/q/193269,https://dba.stackexchange.com/a/193270,Postgres deadlock in INSERT VALUES concurrent with ON DELETE CASCADE,postgresql,2,False,CC BY-SA 3.0
-dba,193875,193878,https://dba.stackexchange.com/q/193875,https://dba.stackexchange.com/a/193878,Is a dropped (or altered) function still available inside already opened transactions?,postgresql,6,False,CC BY-SA 3.0
-dba,193875,193908,https://dba.stackexchange.com/q/193875,https://dba.stackexchange.com/a/193908,Is a dropped (or altered) function still available inside already opened transactions?,postgresql,5,True,CC BY-SA 3.0
 dba,194756,195220,https://dba.stackexchange.com/q/194756,https://dba.stackexchange.com/a/195220,Deadlock with multi-row INSERTs despite ON CONFLICT DO NOTHING,postgresql,20,True,CC BY-SA 4.0
 dba,194968,194993,https://dba.stackexchange.com/q/194968,https://dba.stackexchange.com/a/194993,XID wraparound metrics are unclear,postgresql,7,True,CC BY-SA 3.0
 dba,195477,195481,https://dba.stackexchange.com/q/195477,https://dba.stackexchange.com/a/195481,What kind of deadlock the deadlock_timeout config parameter detects in Postgresql?,postgresql,3,True,CC BY-SA 4.0
@@ -371,8 +349,6 @@ dba,241257,333244,https://dba.stackexchange.com/q/241257,https://dba.stackexchan
 dba,241792,241794,https://dba.stackexchange.com/q/241792,https://dba.stackexchange.com/a/241794,Posgresql - deadlock on non related queries,postgresql,1,True,CC BY-SA 4.0
 dba,242035,242056,https://dba.stackexchange.com/q/242035,https://dba.stackexchange.com/a/242056,Isolation level serializable not working as expected?,postgresql,5,False,CC BY-SA 4.0
 dba,243077,243114,https://dba.stackexchange.com/q/243077,https://dba.stackexchange.com/a/243114,CREATE TABLE in Postgres locks pg_class forever,postgresql,1,False,CC BY-SA 4.0
-dba,243593,243595,https://dba.stackexchange.com/q/243593,https://dba.stackexchange.com/a/243595,How do writers not block reads in PostgreSql,postgresql,6,True,CC BY-SA 4.0
-dba,243593,243721,https://dba.stackexchange.com/q/243593,https://dba.stackexchange.com/a/243721,How do writers not block reads in PostgreSql,postgresql,4,False,CC BY-SA 4.0
 dba,244415,244442,https://dba.stackexchange.com/q/244415,https://dba.stackexchange.com/a/244442,How to handle concurrency during an INSERT-SELECT cycle?,postgresql,2,True,CC BY-SA 4.0
 dba,244415,244482,https://dba.stackexchange.com/q/244415,https://dba.stackexchange.com/a/244482,How to handle concurrency during an INSERT-SELECT cycle?,postgresql,1,False,CC BY-SA 4.0
 dba,246179,246239,https://dba.stackexchange.com/q/246179,https://dba.stackexchange.com/a/246239,PostgreSQL Serialisation failure on different ids,postgresql,5,True,CC BY-SA 4.0
@@ -396,9 +372,6 @@ dba,253441,253519,https://dba.stackexchange.com/q/253441,https://dba.stackexchan
 dba,253828,253830,https://dba.stackexchange.com/q/253828,https://dba.stackexchange.com/a/253830,Postgres Search Path between connections,postgresql,1,False,CC BY-SA 4.0
 dba,255381,255400,https://dba.stackexchange.com/q/255381,https://dba.stackexchange.com/a/255400,Implementation of Rollback in PostgreSQL,postgresql,4,False,CC BY-SA 4.0
 dba,256646,256679,https://dba.stackexchange.com/q/256646,https://dba.stackexchange.com/a/256679,Would refreshing a materialized view in a transaction allow me to have test-only specific data on it?,postgresql,2,True,CC BY-SA 4.0
-dba,257188,257203,https://dba.stackexchange.com/q/257188,https://dba.stackexchange.com/a/257203,How can I lock rows FOR UPDATE without returning data over the connection?,postgresql,5,True,CC BY-SA 4.0
-dba,257217,257218,https://dba.stackexchange.com/q/257217,https://dba.stackexchange.com/a/257218,Why am I getting a deadlock for a single UPDATE query?,postgresql,17,True,CC BY-SA 4.0
-dba,257217,257229,https://dba.stackexchange.com/q/257217,https://dba.stackexchange.com/a/257229,Why am I getting a deadlock for a single UPDATE query?,postgresql,18,False,CC BY-SA 4.0
 dba,257394,257452,https://dba.stackexchange.com/q/257394,https://dba.stackexchange.com/a/257452,Avoiding deadlocks in PostgreSQL with multiple clients,postgresql,2,True,CC BY-SA 4.0
 dba,257587,257588,https://dba.stackexchange.com/q/257587,https://dba.stackexchange.com/a/257588,Is SELECT FOR ... UPDATE *necessary* to DELETE or UPDATE multiple rows without deadlock?,postgresql,2,False,CC BY-SA 4.0
 dba,257972,257979,https://dba.stackexchange.com/q/257972,https://dba.stackexchange.com/a/257979,Does CREATE TABLE AS lock the table?,postgresql,1,True,CC BY-SA 4.0
@@ -432,8 +405,6 @@ dba,269482,269509,https://dba.stackexchange.com/q/269482,https://dba.stackexchan
 dba,269493,269494,https://dba.stackexchange.com/q/269493,https://dba.stackexchange.com/a/269494,PostgreSQL concurrency control and Serializable transactions,postgresql,4,False,CC BY-SA 4.0
 dba,269965,269976,https://dba.stackexchange.com/q/269965,https://dba.stackexchange.com/a/269976,Postgres Foreign Data Wrappers for Data Migration. Do transactions hold across databases?,postgresql,1,False,CC BY-SA 4.0
 dba,270232,270239,https://dba.stackexchange.com/q/270232,https://dba.stackexchange.com/a/270239,"In PostgreSQL, if crashes during VACUUM, will it recover from a checkpoint that is before the frozen transaction ID of VACUUM?",postgresql,1,False,CC BY-SA 4.0
-dba,270328,270339,https://dba.stackexchange.com/q/270328,https://dba.stackexchange.com/a/270339,PostgreSQL sometimes fails to detect serialization failures,postgresql,1,True,CC BY-SA 4.0
-dba,270328,270430,https://dba.stackexchange.com/q/270328,https://dba.stackexchange.com/a/270430,PostgreSQL sometimes fails to detect serialization failures,postgresql,1,False,CC BY-SA 4.0
 dba,270349,270364,https://dba.stackexchange.com/q/270349,https://dba.stackexchange.com/a/270364,How to prevent implicit casting from bytea to text during the current connection in postgres?,postgresql,1,True,CC BY-SA 4.0
 dba,270968,270977,https://dba.stackexchange.com/q/270968,https://dba.stackexchange.com/a/270977,Fast Backup and Restore of Growing Databases,postgresql,1,True,CC BY-SA 4.0
 dba,270968,271002,https://dba.stackexchange.com/q/270968,https://dba.stackexchange.com/a/271002,Fast Backup and Restore of Growing Databases,postgresql,1,False,CC BY-SA 4.0
@@ -477,7 +448,6 @@ dba,284744,303308,https://dba.stackexchange.com/q/284744,https://dba.stackexchan
 dba,285183,285283,https://dba.stackexchange.com/q/285183,https://dba.stackexchange.com/a/285283,Can Postgres timestamp be used to implement client side caching?,postgresql,1,False,CC BY-SA 4.0
 dba,285615,285630,https://dba.stackexchange.com/q/285615,https://dba.stackexchange.com/a/285630,Tracking (un)successful autovacuums in postgres,postgresql,3,False,CC BY-SA 4.0
 dba,286040,286043,https://dba.stackexchange.com/q/286040,https://dba.stackexchange.com/a/286043,"Is ""deadlock detected"" really an error? Should I be suppressing them after handling them?",postgresql,31,True,CC BY-SA 4.0
-dba,286162,286169,https://dba.stackexchange.com/q/286162,https://dba.stackexchange.com/a/286169,Is MySQL more scalable than PostgreSQL due to the difference in how they handle connections?,postgresql,1,True,CC BY-SA 4.0
 dba,286724,286727,https://dba.stackexchange.com/q/286724,https://dba.stackexchange.com/a/286727,Keeping postgres connection behind load balancer alive during long-running query (vacuum),postgresql,2,False,CC BY-SA 4.0
 dba,286743,286812,https://dba.stackexchange.com/q/286743,https://dba.stackexchange.com/a/286812,UPDATE on big table in PostgreSQL randomly takes too long,postgresql,12,True,CC BY-SA 4.0
 dba,287034,287046,https://dba.stackexchange.com/q/287034,https://dba.stackexchange.com/a/287046,Why is PostgreSQL blocking creation of a new table on update on foreign table?,postgresql,1,True,CC BY-SA 4.0
@@ -523,7 +493,6 @@ dba,306203,306218,https://dba.stackexchange.com/q/306203,https://dba.stackexchan
 dba,306203,306248,https://dba.stackexchange.com/q/306203,https://dba.stackexchange.com/a/306248,Reclaim space after a failed VACUUM FULL,postgresql,1,False,CC BY-SA 4.0
 dba,306824,306828,https://dba.stackexchange.com/q/306824,https://dba.stackexchange.com/a/306828,Autovacuum on tables with high-volume updates,postgresql,5,True,CC BY-SA 4.0
 dba,306930,307018,https://dba.stackexchange.com/q/306930,https://dba.stackexchange.com/a/307018,Deadlock on same table when creating partition in PostgreSQL,postgresql,1,False,CC BY-SA 4.0
-dba,307409,307412,https://dba.stackexchange.com/q/307409,https://dba.stackexchange.com/a/307412,SQL or/with Nosql,postgresql,4,True,CC BY-SA 4.0
 dba,307499,307546,https://dba.stackexchange.com/q/307499,https://dba.stackexchange.com/a/307546,"Production PostgreSQL Space Issue, Huge pg_largeobject, Newbie Thrown Off the Deep End!",postgresql,1,False,CC BY-SA 4.0
 dba,307507,307508,https://dba.stackexchange.com/q/307507,https://dba.stackexchange.com/a/307508,What happens during auto vacuum / vacuum in PostgreSQL?,postgresql,3,True,CC BY-SA 4.0
 dba,308490,308494,https://dba.stackexchange.com/q/308490,https://dba.stackexchange.com/a/308494,Best way to run performance tests in a production PostgreSQL 13 database?,postgresql,1,False,CC BY-SA 4.0
@@ -535,8 +504,6 @@ dba,308776,308779,https://dba.stackexchange.com/q/308776,https://dba.stackexchan
 dba,310199,310200,https://dba.stackexchange.com/q/310199,https://dba.stackexchange.com/a/310200,Writing a query that will quit if there's a lock on a target row,postgresql,3,False,CC BY-SA 4.0
 dba,310199,310206,https://dba.stackexchange.com/q/310199,https://dba.stackexchange.com/a/310206,Writing a query that will quit if there's a lock on a target row,postgresql,7,True,CC BY-SA 4.0
 dba,311564,311581,https://dba.stackexchange.com/q/311564,https://dba.stackexchange.com/a/311581,"PostgreSQL did not released space ""UPDATE set column = null"", vacuum did not worked too",postgresql,1,True,CC BY-SA 4.0
-dba,312261,312267,https://dba.stackexchange.com/q/312261,https://dba.stackexchange.com/a/312267,Inconsistent data when combining (LEFT) JOIN with SELECT FOR UPDATE,postgresql,1,False,CC BY-SA 4.0
-dba,312261,312313,https://dba.stackexchange.com/q/312261,https://dba.stackexchange.com/a/312313,Inconsistent data when combining (LEFT) JOIN with SELECT FOR UPDATE,postgresql,1,True,CC BY-SA 4.0
 dba,312642,312647,https://dba.stackexchange.com/q/312642,https://dba.stackexchange.com/a/312647,"ALTER TABLE … ADD COLUMN on a small table takes forever, pg_stat_activity doesn't show any queries on this table",postgresql,8,True,CC BY-SA 4.0
 dba,312663,312675,https://dba.stackexchange.com/q/312663,https://dba.stackexchange.com/a/312675,PostgreSQL triggered update function lock mechanism,postgresql,3,True,CC BY-SA 4.0
 dba,313863,313890,https://dba.stackexchange.com/q/313863,https://dba.stackexchange.com/a/313890,The approach to take when creating/editing many interrelated records in a transactional way?,postgresql,1,True,CC BY-SA 4.0
@@ -545,8 +512,6 @@ dba,314224,314228,https://dba.stackexchange.com/q/314224,https://dba.stackexchan
 dba,314894,314923,https://dba.stackexchange.com/q/314894,https://dba.stackexchange.com/a/314923,Is it possible to never run vacuum full in PostgreSQL,postgresql,15,True,CC BY-SA 4.0
 dba,314894,333361,https://dba.stackexchange.com/q/314894,https://dba.stackexchange.com/a/333361,Is it possible to never run vacuum full in PostgreSQL,postgresql,1,False,CC BY-SA 4.0
 dba,315123,315290,https://dba.stackexchange.com/q/315123,https://dba.stackexchange.com/a/315290,How to have uniqueness constraints for structures across multiple tables?,postgresql,5,True,CC BY-SA 4.0
-dba,315127,315141,https://dba.stackexchange.com/q/315127,https://dba.stackexchange.com/a/315141,What happens to the n tables you insert into during a transaction?,postgresql,1,False,CC BY-SA 4.0
-dba,315295,315296,https://dba.stackexchange.com/q/315295,https://dba.stackexchange.com/a/315296,"A query, safe against concurrent writes with READ COMMITTED, also safe with SERIALIZABLE isolation level?",postgresql,1,True,CC BY-SA 4.0
 dba,315343,315353,https://dba.stackexchange.com/q/315343,https://dba.stackexchange.com/a/315353,Is a serialization anomaly only possible with SUM/COUNT?,postgresql,11,True,CC BY-SA 4.0
 dba,315812,315814,https://dba.stackexchange.com/q/315812,https://dba.stackexchange.com/a/315814,VACUUM FULL using another disk,postgresql,1,False,CC BY-SA 4.0
 dba,316474,316476,https://dba.stackexchange.com/q/316474,https://dba.stackexchange.com/a/316476,How to detect and log deadlocks in PostgreSQL,postgresql,2,True,CC BY-SA 4.0
@@ -558,7 +523,6 @@ dba,318088,318157,https://dba.stackexchange.com/q/318088,https://dba.stackexchan
 dba,318439,318440,https://dba.stackexchange.com/q/318439,https://dba.stackexchange.com/a/318440,"If concurrent queries are made with ON CONFLICT DO UPDATE, will every update take place sequentially?",postgresql,2,True,CC BY-SA 4.0
 dba,318615,318635,https://dba.stackexchange.com/q/318615,https://dba.stackexchange.com/a/318635,Will tables partitioned using inheritance always lock all partitions with AccessShareLocks?,postgresql,3,False,CC BY-SA 4.0
 dba,318615,318636,https://dba.stackexchange.com/q/318615,https://dba.stackexchange.com/a/318636,Will tables partitioned using inheritance always lock all partitions with AccessShareLocks?,postgresql,4,True,CC BY-SA 4.0
-dba,320195,320206,https://dba.stackexchange.com/q/320195,https://dba.stackexchange.com/a/320206,Phantom read during single statement execution in PostgreSQL,postgresql,1,False,CC BY-SA 4.0
 dba,320303,320313,https://dba.stackexchange.com/q/320303,https://dba.stackexchange.com/a/320313,How do I handle an INSERT to 2 tables within a transaction?,postgresql,2,False,CC BY-SA 4.0
 dba,320311,320312,https://dba.stackexchange.com/q/320311,https://dba.stackexchange.com/a/320312,Why do postgres DELETEs take up space?,postgresql,4,True,CC BY-SA 4.0
 dba,321032,321033,https://dba.stackexchange.com/q/321032,https://dba.stackexchange.com/a/321033,"What exactly is ""only a read lock on the target table""",postgresql,2,True,CC BY-SA 4.0
@@ -606,7 +570,6 @@ dba,332482,332483,https://dba.stackexchange.com/q/332482,https://dba.stackexchan
 dba,332542,332575,https://dba.stackexchange.com/q/332542,https://dba.stackexchange.com/a/332575,PostgreSQL: does the order of rows in a bulk insert control the order of `FOR EACH ROW` triggers?,postgresql,1,False,CC BY-SA 4.0
 dba,332787,332788,https://dba.stackexchange.com/q/332787,https://dba.stackexchange.com/a/332788,Keeping Lock across COMMIT AND CHAIN?,postgresql,2,True,CC BY-SA 4.0
 dba,333033,333049,https://dba.stackexchange.com/q/333033,https://dba.stackexchange.com/a/333049,Impact of Adding a New Column on Table Bloat in PostgreSQL,postgresql,1,True,CC BY-SA 4.0
-dba,333894,333902,https://dba.stackexchange.com/q/333894,https://dba.stackexchange.com/a/333902,"Do READ ONLY transactions ever cause serialisation anomalies (or, is SERIALIZABLE ever useful for READ ONLY)?",postgresql,8,True,CC BY-SA 4.0
 dba,335311,346426,https://dba.stackexchange.com/q/335311,https://dba.stackexchange.com/a/346426,Auto vacuum for table ASAP,postgresql,1,False,CC BY-SA 4.0
 dba,335758,335769,https://dba.stackexchange.com/q/335758,https://dba.stackexchange.com/a/335769,How to lock an entire Postgres database,postgresql,3,False,CC BY-SA 4.0
 dba,335822,335837,https://dba.stackexchange.com/q/335822,https://dba.stackexchange.com/a/335837,Repeatable reads in case protection from duplicated inserts in POSTGRES,postgresql,1,True,CC BY-SA 4.0
@@ -644,8 +607,6 @@ dba,345890,345918,https://dba.stackexchange.com/q/345890,https://dba.stackexchan
 dba,346163,346165,https://dba.stackexchange.com/q/346163,https://dba.stackexchange.com/a/346165,mysql/postgresql row lock in high concurrency scenarios,postgresql,2,True,CC BY-SA 4.0
 dba,346350,346351,https://dba.stackexchange.com/q/346350,https://dba.stackexchange.com/a/346351,"PostgreSQL: Finding last executed statement from an ""idle in transaction timeout""",postgresql,1,False,CC BY-SA 4.0
 dba,346350,346352,https://dba.stackexchange.com/q/346350,https://dba.stackexchange.com/a/346352,"PostgreSQL: Finding last executed statement from an ""idle in transaction timeout""",postgresql,3,True,CC BY-SA 4.0
-dba,346361,346365,https://dba.stackexchange.com/q/346361,https://dba.stackexchange.com/a/346365,Can a concurrent transaction see only part of committed changes?,postgresql,11,False,CC BY-SA 4.0
-dba,346361,346367,https://dba.stackexchange.com/q/346361,https://dba.stackexchange.com/a/346367,Can a concurrent transaction see only part of committed changes?,postgresql,7,True,CC BY-SA 4.0
 dba,346931,346941,https://dba.stackexchange.com/q/346931,https://dba.stackexchange.com/a/346941,Postgres: limiting serialization errors on serializable transactions,postgresql,2,True,CC BY-SA 4.0
 dba,347173,347177,https://dba.stackexchange.com/q/347173,https://dba.stackexchange.com/a/347177,Postgresql XID wrap around prevention overloading autovacuum,postgresql,4,False,CC BY-SA 4.0
 dba,347623,347624,https://dba.stackexchange.com/q/347623,https://dba.stackexchange.com/a/347624,VACUUM stuck on vacuuming indexes for days on a 2.4 TB table PostgreSQL 15,postgresql,1,False,CC BY-SA 4.0
@@ -713,28 +674,10 @@ stackoverflow,745565,15772250,https://stackoverflow.com/q/745565,https://stackov
 stackoverflow,768708,769991,https://stackoverflow.com/q/768708,https://stackoverflow.com/a/769991,Are there known issues with using sqlite and file locking on different platforms?,sqlite,5,False,CC BY-SA 2.5
 stackoverflow,862828,862845,https://stackoverflow.com/q/862828,https://stackoverflow.com/a/862845,Will SQLite database really remain intact if the program is forcibly terminated when changing the database?,sqlite,4,False,CC BY-SA 2.5
 stackoverflow,862828,863533,https://stackoverflow.com/q/862828,https://stackoverflow.com/a/863533,Will SQLite database really remain intact if the program is forcibly terminated when changing the database?,sqlite,1,False,CC BY-SA 2.5
-stackoverflow,867388,867528,https://stackoverflow.com/q/867388,https://stackoverflow.com/a/867528,How to protect a running column within Oracle/PostgreSQL (kind of MAX-result locking or something),postgresql,6,True,CC BY-SA 2.5
-stackoverflow,867388,867814,https://stackoverflow.com/q/867388,https://stackoverflow.com/a/867814,How to protect a running column within Oracle/PostgreSQL (kind of MAX-result locking or something),postgresql,1,False,CC BY-SA 2.5
-stackoverflow,867388,15237161,https://stackoverflow.com/q/867388,https://stackoverflow.com/a/15237161,How to protect a running column within Oracle/PostgreSQL (kind of MAX-result locking or something),postgresql,1,False,CC BY-SA 3.0
-stackoverflow,882146,882193,https://stackoverflow.com/q/882146,https://stackoverflow.com/a/882193,"Cant the prepared statement be used throught the transaction, from php?",postgresql,1,False,CC BY-SA 4.0
-stackoverflow,882146,887400,https://stackoverflow.com/q/882146,https://stackoverflow.com/a/887400,"Cant the prepared statement be used throught the transaction, from php?",postgresql,1,True,CC BY-SA 2.5
 stackoverflow,989629,990076,https://stackoverflow.com/q/989629,https://stackoverflow.com/a/990076,Sharing transaction scope between threads in python/django? (PostgreSQL),postgresql,5,True,CC BY-SA 2.5
 stackoverflow,991563,1042880,https://stackoverflow.com/q/991563,https://stackoverflow.com/a/1042880,how to automatically determine which tables need a vacuum / reindex in postgresql,postgresql,4,False,CC BY-SA 2.5
-stackoverflow,1017463,1017569,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/1017569,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,1017463,1017655,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/1017655,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,86,True,CC BY-SA 4.0
-stackoverflow,1017463,4636190,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/4636190,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,6,False,CC BY-SA 2.5
-stackoverflow,1017463,13955271,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/13955271,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,4,False,CC BY-SA 3.0
-stackoverflow,1017463,23684825,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/23684825,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,2,False,CC BY-SA 3.0
-stackoverflow,1017463,66667132,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/66667132,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,7,False,CC BY-SA 4.0
-stackoverflow,1017463,75075320,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/75075320,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,1017463,78104238,https://stackoverflow.com/q/1017463,https://stackoverflow.com/a/78104238,PostgreSQL - how to run VACUUM from code outside transaction block?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,1061015,1061033,https://stackoverflow.com/q/1061015,https://stackoverflow.com/a/1061033,How do i fail when DELETE doesnt DELETE?,sqlite,1,True,CC BY-SA 2.5
 stackoverflow,1061015,1061035,https://stackoverflow.com/q/1061015,https://stackoverflow.com/a/1061035,How do i fail when DELETE doesnt DELETE?,sqlite,1,False,CC BY-SA 2.5
-stackoverflow,1063043,1063188,https://stackoverflow.com/q/1063043,https://stackoverflow.com/a/1063188,How to release possible Postgres row locks?,postgresql,26,True,CC BY-SA 2.5
-stackoverflow,1063043,23060492,https://stackoverflow.com/q/1063043,https://stackoverflow.com/a/23060492,How to release possible Postgres row locks?,postgresql,154,False,CC BY-SA 3.0
-stackoverflow,1063043,50270661,https://stackoverflow.com/q/1063043,https://stackoverflow.com/a/50270661,How to release possible Postgres row locks?,postgresql,66,False,CC BY-SA 4.0
-stackoverflow,1063043,55197736,https://stackoverflow.com/q/1063043,https://stackoverflow.com/a/55197736,How to release possible Postgres row locks?,postgresql,40,False,CC BY-SA 4.0
-stackoverflow,1063043,59697528,https://stackoverflow.com/q/1063043,https://stackoverflow.com/a/59697528,How to release possible Postgres row locks?,postgresql,21,False,CC BY-SA 4.0
 stackoverflow,1063438,1063464,https://stackoverflow.com/q/1063438,https://stackoverflow.com/a/1063464,SQLite3 and multiple processes,sqlite,5,False,CC BY-SA 2.5
 stackoverflow,1063438,1063768,https://stackoverflow.com/q/1063438,https://stackoverflow.com/a/1063768,SQLite3 and multiple processes,sqlite,28,True,CC BY-SA 2.5
 stackoverflow,1063438,1187222,https://stackoverflow.com/q/1063438,https://stackoverflow.com/a/1187222,SQLite3 and multiple processes,sqlite,3,False,CC BY-SA 3.0
@@ -797,24 +740,10 @@ stackoverflow,1631051,1631093,https://stackoverflow.com/q/1631051,https://stacko
 stackoverflow,1651219,1652386,https://stackoverflow.com/q/1651219,https://stackoverflow.com/a/1652386,How to check for pending operations in a PostgreSQL transaction,postgresql,16,True,CC BY-SA 2.5
 stackoverflow,1651219,28802471,https://stackoverflow.com/q/1651219,https://stackoverflow.com/a/28802471,How to check for pending operations in a PostgreSQL transaction,postgresql,12,False,CC BY-SA 3.0
 stackoverflow,1651219,70368281,https://stackoverflow.com/q/1651219,https://stackoverflow.com/a/70368281,How to check for pending operations in a PostgreSQL transaction,postgresql,5,False,CC BY-SA 4.0
-stackoverflow,1680249,1680278,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/1680278,How to use SQLite in a multi-threaded application?,sqlite,2,False,CC BY-SA 2.5
-stackoverflow,1680249,1680871,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/1680871,How to use SQLite in a multi-threaded application?,sqlite,36,False,CC BY-SA 2.5
-stackoverflow,1680249,1681171,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/1681171,How to use SQLite in a multi-threaded application?,sqlite,26,True,CC BY-SA 3.0
-stackoverflow,1680249,12695961,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/12695961,How to use SQLite in a multi-threaded application?,sqlite,13,False,CC BY-SA 3.0
-stackoverflow,1680249,39916593,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/39916593,How to use SQLite in a multi-threaded application?,sqlite,13,False,CC BY-SA 3.0
-stackoverflow,1680249,41167610,https://stackoverflow.com/q/1680249,https://stackoverflow.com/a/41167610,How to use SQLite in a multi-threaded application?,sqlite,4,False,CC BY-SA 3.0
 stackoverflow,1725721,1744081,https://stackoverflow.com/q/1725721,https://stackoverflow.com/a/1744081,Django + Postgresql -> unhandled exception,postgresql,1,False,CC BY-SA 2.5
 stackoverflow,1757148,1757900,https://stackoverflow.com/q/1757148,https://stackoverflow.com/a/1757900,SQLite Transaction not committing,sqlite,4,True,CC BY-SA 2.5
 stackoverflow,1757148,5366218,https://stackoverflow.com/q/1757148,https://stackoverflow.com/a/5366218,SQLite Transaction not committing,sqlite,2,False,CC BY-SA 2.5
-stackoverflow,1779317,1779344,https://stackoverflow.com/q/1779317,https://stackoverflow.com/a/1779344,Best way to handle concurrency issues,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,1779317,1779392,https://stackoverflow.com/q/1779317,https://stackoverflow.com/a/1779392,Best way to handle concurrency issues,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,1779317,1779997,https://stackoverflow.com/q/1779317,https://stackoverflow.com/a/1779997,Best way to handle concurrency issues,postgresql,3,True,CC BY-SA 2.5
-stackoverflow,1779317,1783752,https://stackoverflow.com/q/1779317,https://stackoverflow.com/a/1783752,Best way to handle concurrency issues,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,1779317,1783825,https://stackoverflow.com/q/1779317,https://stackoverflow.com/a/1783825,Best way to handle concurrency issues,postgresql,2,False,CC BY-SA 2.5
 stackoverflow,1794879,1795064,https://stackoverflow.com/q/1794879,https://stackoverflow.com/a/1795064,"Ruby 1.8.6, SQLite3 thread safety",sqlite,3,False,CC BY-SA 3.0
-stackoverflow,1801259,1801276,https://stackoverflow.com/q/1801259,https://stackoverflow.com/a/1801276,sqlite only supports 1 transaction?,sqlite,4,True,CC BY-SA 2.5
-stackoverflow,1801259,1801278,https://stackoverflow.com/q/1801259,https://stackoverflow.com/a/1801278,sqlite only supports 1 transaction?,sqlite,1,False,CC BY-SA 2.5
-stackoverflow,1801259,7350666,https://stackoverflow.com/q/1801259,https://stackoverflow.com/a/7350666,sqlite only supports 1 transaction?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,1814076,1814097,https://stackoverflow.com/q/1814076,https://stackoverflow.com/a/1814097,Multiple-instances lock?,sqlite,1,True,CC BY-SA 2.5
 stackoverflow,1824026,1824045,https://stackoverflow.com/q/1824026,https://stackoverflow.com/a/1824045,Thread synchronization in C#?,sqlite,2,False,CC BY-SA 2.5
 stackoverflow,1824026,1824062,https://stackoverflow.com/q/1824026,https://stackoverflow.com/a/1824062,Thread synchronization in C#?,sqlite,2,False,CC BY-SA 2.5
@@ -822,13 +751,9 @@ stackoverflow,1824026,1824068,https://stackoverflow.com/q/1824026,https://stacko
 stackoverflow,1849045,1849199,https://stackoverflow.com/q/1849045,https://stackoverflow.com/a/1849199,Can a transaction have many threads?,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,1855866,1855900,https://stackoverflow.com/q/1855866,https://stackoverflow.com/a/1855900,Dependable insert with SQLite,sqlite,2,False,CC BY-SA 2.5
 stackoverflow,1855866,1860653,https://stackoverflow.com/q/1855866,https://stackoverflow.com/a/1860653,Dependable insert with SQLite,sqlite,4,True,CC BY-SA 3.0
-stackoverflow,1975817,1975860,https://stackoverflow.com/q/1975817,https://stackoverflow.com/a/1975860,how to force a lock to be obtained in SQL Server?,postgresql,3,True,CC BY-SA 2.5
 stackoverflow,2009167,2010441,https://stackoverflow.com/q/2009167,https://stackoverflow.com/a/2010441,Should I put my faith in SQLite transactions to avoid file corruption?,sqlite,1,False,CC BY-SA 2.5
 stackoverflow,2009167,2024779,https://stackoverflow.com/q/2009167,https://stackoverflow.com/a/2024779,Should I put my faith in SQLite transactions to avoid file corruption?,sqlite,8,True,CC BY-SA 2.5
-stackoverflow,2011677,2011721,https://stackoverflow.com/q/2011677,https://stackoverflow.com/a/2011721,How to check if i am in a transaction?,sqlite,3,True,CC BY-SA 2.5
 stackoverflow,2014555,2028423,https://stackoverflow.com/q/2014555,https://stackoverflow.com/a/2028423,Debugging livelock in Django/Postgresql,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,2025815,2025937,https://stackoverflow.com/q/2025815,https://stackoverflow.com/a/2025937,Is it safe to set MySQL isolation to “Read Uncommitted” (dirty reads) for typical Web usage? Even with replication?,postgresql,2,False,CC BY-SA 2.5
-stackoverflow,2025815,2032096,https://stackoverflow.com/q/2025815,https://stackoverflow.com/a/2032096,Is it safe to set MySQL isolation to “Read Uncommitted” (dirty reads) for typical Web usage? Even with replication?,postgresql,3,True,CC BY-SA 2.5
 stackoverflow,2095917,2095949,https://stackoverflow.com/q/2095917,https://stackoverflow.com/a/2095949,Sequences not affected by transactions?,postgresql,77,True,CC BY-SA 2.5
 stackoverflow,2095917,2095970,https://stackoverflow.com/q/2095917,https://stackoverflow.com/a/2095970,Sequences not affected by transactions?,postgresql,15,False,CC BY-SA 3.0
 stackoverflow,2114068,2114116,https://stackoverflow.com/q/2114068,https://stackoverflow.com/a/2114116,How to handle this (db) queue race condition?,sqlite,2,True,CC BY-SA 2.5
@@ -850,11 +775,7 @@ stackoverflow,2305431,11544961,https://stackoverflow.com/q/2305431,https://stack
 stackoverflow,2326194,2326223,https://stackoverflow.com/q/2326194,https://stackoverflow.com/a/2326223,Optimum size of transaction in Postgres?,postgresql,2,True,CC BY-SA 2.5
 stackoverflow,2328297,2338541,https://stackoverflow.com/q/2328297,https://stackoverflow.com/a/2338541,Can An SQLite database be locked ? as in one cannot be opened externally and add rows to a table?,sqlite,1,False,CC BY-SA 2.5
 stackoverflow,2335022,2335100,https://stackoverflow.com/q/2335022,https://stackoverflow.com/a/2335100,Folder with sqlite db locked by explorer.exe after software uninstall,sqlite,1,True,CC BY-SA 2.5
-stackoverflow,2335953,2335981,https://stackoverflow.com/q/2335953,https://stackoverflow.com/a/2335981,database record locking,postgresql,1,False,CC BY-SA 2.5
 stackoverflow,2353602,2354682,https://stackoverflow.com/q/2353602,https://stackoverflow.com/a/2354682,insert several row in order to satisfy a constraint,postgresql,1,True,CC BY-SA 2.5
-stackoverflow,2370328,2370412,https://stackoverflow.com/q/2370328,https://stackoverflow.com/a/2370412,Continuing a transaction after primary key violation error,postgresql,4,False,CC BY-SA 2.5
-stackoverflow,2370328,2372997,https://stackoverflow.com/q/2370328,https://stackoverflow.com/a/2372997,Continuing a transaction after primary key violation error,postgresql,15,True,CC BY-SA 3.0
-stackoverflow,2370328,42020874,https://stackoverflow.com/q/2370328,https://stackoverflow.com/a/42020874,Continuing a transaction after primary key violation error,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,2392598,2410392,https://stackoverflow.com/q/2392598,https://stackoverflow.com/a/2410392,"Postgres : Post statement (or insert) asynchronous, non-blocking processing",postgresql,3,False,CC BY-SA 2.5
 stackoverflow,2397959,2400027,https://stackoverflow.com/q/2397959,https://stackoverflow.com/a/2400027,How to avoid SQLiteException locking errors,sqlite,2,False,CC BY-SA 2.5
 stackoverflow,2397959,5122405,https://stackoverflow.com/q/2397959,https://stackoverflow.com/a/5122405,How to avoid SQLiteException locking errors,sqlite,1,False,CC BY-SA 2.5
@@ -872,8 +793,6 @@ stackoverflow,2467145,2467303,https://stackoverflow.com/q/2467145,https://stacko
 stackoverflow,2533184,2533293,https://stackoverflow.com/q/2533184,https://stackoverflow.com/a/2533293,How triggers behave wrt concurrent visibility of transactions?,postgresql,2,True,CC BY-SA 2.5
 stackoverflow,2566904,2568238,https://stackoverflow.com/q/2566904,https://stackoverflow.com/a/2568238,Can in-memory SQLite databases scale with concurrency?,sqlite,2,False,CC BY-SA 2.5
 stackoverflow,2566904,2592851,https://stackoverflow.com/q/2566904,https://stackoverflow.com/a/2592851,Can in-memory SQLite databases scale with concurrency?,sqlite,4,True,CC BY-SA 2.5
-stackoverflow,2581195,2581216,https://stackoverflow.com/q/2581195,https://stackoverflow.com/a/2581216,"Transaction Isolation on select, insert, delete",postgresql,1,False,CC BY-SA 2.5
-stackoverflow,2581195,2581227,https://stackoverflow.com/q/2581195,https://stackoverflow.com/a/2581227,"Transaction Isolation on select, insert, delete",postgresql,3,True,CC BY-SA 2.5
 stackoverflow,2601523,2601664,https://stackoverflow.com/q/2601523,https://stackoverflow.com/a/2601664,What is the effect on record size of reordering columns in PostgreSQL?,postgresql,1,True,CC BY-SA 2.5
 stackoverflow,2601523,2601671,https://stackoverflow.com/q/2601523,https://stackoverflow.com/a/2601671,What is the effect on record size of reordering columns in PostgreSQL?,postgresql,1,False,CC BY-SA 2.5
 stackoverflow,2601523,26622601,https://stackoverflow.com/q/2601523,https://stackoverflow.com/a/26622601,What is the effect on record size of reordering columns in PostgreSQL?,postgresql,2,False,CC BY-SA 3.0
@@ -908,8 +827,6 @@ stackoverflow,3040432,3041288,https://stackoverflow.com/q/3040432,https://stacko
 stackoverflow,3065696,3065720,https://stackoverflow.com/q/3065696,https://stackoverflow.com/a/3065720,LOCK TABLE as a prepared statement?,postgresql,1,True,CC BY-SA 2.5
 stackoverflow,3128835,3128874,https://stackoverflow.com/q/3128835,https://stackoverflow.com/a/3128874,Order of locks in query (postgresql),postgresql,1,True,CC BY-SA 2.5
 stackoverflow,3160407,3557263,https://stackoverflow.com/q/3160407,https://stackoverflow.com/a/3557263,Blackberry thread hanging on SQLite statement prepare,sqlite,4,False,CC BY-SA 2.5
-stackoverflow,3163315,3163518,https://stackoverflow.com/q/3163315,https://stackoverflow.com/a/3163518,Efficient use of SQL Transactions,sqlite,1,False,CC BY-SA 2.5
-stackoverflow,3163315,3163565,https://stackoverflow.com/q/3163315,https://stackoverflow.com/a/3163565,Efficient use of SQL Transactions,sqlite,1,True,CC BY-SA 2.5
 stackoverflow,3164551,3164562,https://stackoverflow.com/q/3164551,https://stackoverflow.com/a/3164562,Why are SQLite transactions bound to harddisk rotation?,sqlite,1,False,CC BY-SA 2.5
 stackoverflow,3164551,3165214,https://stackoverflow.com/q/3164551,https://stackoverflow.com/a/3165214,Why are SQLite transactions bound to harddisk rotation?,sqlite,2,False,CC BY-SA 2.5
 stackoverflow,3215848,3217352,https://stackoverflow.com/q/3215848,https://stackoverflow.com/a/3217352,sqlite database connection/locking question,sqlite,2,True,CC BY-SA 2.5
@@ -934,9 +851,6 @@ stackoverflow,3824354,3824439,https://stackoverflow.com/q/3824354,https://stacko
 stackoverflow,3902412,3902472,https://stackoverflow.com/q/3902412,https://stackoverflow.com/a/3902472,"Sqlite Transaction, syntax error. Insert and delete in same transaction",sqlite,3,True,CC BY-SA 2.5
 stackoverflow,3925220,3925305,https://stackoverflow.com/q/3925220,https://stackoverflow.com/a/3925305,Concurrency with SQLITE,sqlite,4,False,CC BY-SA 2.5
 stackoverflow,3925220,3941551,https://stackoverflow.com/q/3925220,https://stackoverflow.com/a/3941551,Concurrency with SQLITE,sqlite,1,False,CC BY-SA 2.5
-stackoverflow,3931951,3932055,https://stackoverflow.com/q/3931951,https://stackoverflow.com/a/3932055,"Is it possible to issue a ""VACUUM ANALYZE <tablename>"" from psycopg2 or sqlalchemy for PostgreSQL?",postgresql,17,True,CC BY-SA 4.0
-stackoverflow,3931951,41909296,https://stackoverflow.com/q/3931951,https://stackoverflow.com/a/41909296,"Is it possible to issue a ""VACUUM ANALYZE <tablename>"" from psycopg2 or sqlalchemy for PostgreSQL?",postgresql,14,False,CC BY-SA 3.0
-stackoverflow,3931951,72976667,https://stackoverflow.com/q/3931951,https://stackoverflow.com/a/72976667,"Is it possible to issue a ""VACUUM ANALYZE <tablename>"" from psycopg2 or sqlalchemy for PostgreSQL?",postgresql,2,False,CC BY-SA 4.0
 stackoverflow,4060772,4060793,https://stackoverflow.com/q/4060772,https://stackoverflow.com/a/4060793,SQLite Concurrent Access,sqlite,48,False,CC BY-SA 3.0
 stackoverflow,4060772,4060838,https://stackoverflow.com/q/4060772,https://stackoverflow.com/a/4060838,SQLite Concurrent Access,sqlite,142,False,CC BY-SA 4.0
 stackoverflow,4060772,21290308,https://stackoverflow.com/q/4060772,https://stackoverflow.com/a/21290308,SQLite Concurrent Access,sqlite,11,False,CC BY-SA 4.0
@@ -969,15 +883,8 @@ stackoverflow,4629242,4629698,https://stackoverflow.com/q/4629242,https://stacko
 stackoverflow,4629242,70219818,https://stackoverflow.com/q/4629242,https://stackoverflow.com/a/70219818,How do we know the lock status of sqlite DB?,sqlite,1,False,CC BY-SA 4.0
 stackoverflow,4672629,4673537,https://stackoverflow.com/q/4672629,https://stackoverflow.com/a/4673537,postgresql company id based sequence,postgresql,3,True,CC BY-SA 2.5
 stackoverflow,4677190,4677572,https://stackoverflow.com/q/4677190,https://stackoverflow.com/a/4677572,Problem after transaction commit failed,postgresql,1,False,CC BY-SA 2.5
-stackoverflow,4699605,4699631,https://stackoverflow.com/q/4699605,https://stackoverflow.com/a/4699631,Why doesn’t SQLite require a commit() call to save data?,sqlite,4,False,CC BY-SA 2.5
-stackoverflow,4699605,4699649,https://stackoverflow.com/q/4699605,https://stackoverflow.com/a/4699649,Why doesn’t SQLite require a commit() call to save data?,sqlite,3,False,CC BY-SA 2.5
-stackoverflow,4699605,15967816,https://stackoverflow.com/q/4699605,https://stackoverflow.com/a/15967816,Why doesn’t SQLite require a commit() call to save data?,sqlite,4,False,CC BY-SA 3.0
-stackoverflow,4699605,23622017,https://stackoverflow.com/q/4699605,https://stackoverflow.com/a/23622017,Why doesn’t SQLite require a commit() call to save data?,sqlite,4,False,CC BY-SA 3.0
-stackoverflow,4699605,48391535,https://stackoverflow.com/q/4699605,https://stackoverflow.com/a/48391535,Why doesn’t SQLite require a commit() call to save data?,sqlite,36,False,CC BY-SA 4.0
 stackoverflow,4706874,12844427,https://stackoverflow.com/q/4706874,https://stackoverflow.com/a/12844427,Android - Database is Locked,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,4762956,4766275,https://stackoverflow.com/q/4762956,https://stackoverflow.com/a/4766275,Safely deleting a Django model from the database using a transaction,postgresql,5,True,CC BY-SA 2.5
-stackoverflow,4854279,4854333,https://stackoverflow.com/q/4854279,https://stackoverflow.com/a/4854333,"ProstgreSQL, MySQL optimistic concurrency",postgresql,2,False,CC BY-SA 2.5
-stackoverflow,4854279,4854413,https://stackoverflow.com/q/4854279,https://stackoverflow.com/a/4854413,"ProstgreSQL, MySQL optimistic concurrency",postgresql,3,False,CC BY-SA 2.5
 stackoverflow,4865591,6148967,https://stackoverflow.com/q/4865591,https://stackoverflow.com/a/6148967,"HTML5, SQLite transaction question",sqlite,1,False,CC BY-SA 3.0
 stackoverflow,4901861,4903285,https://stackoverflow.com/q/4901861,https://stackoverflow.com/a/4903285,Which methods should be overridden to implement automatic locking and unlocking records in Django,postgresql,2,False,CC BY-SA 2.5
 stackoverflow,4913100,4913597,https://stackoverflow.com/q/4913100,https://stackoverflow.com/a/4913597,How can an activty and a service write to DB at the same time?,sqlite,4,False,CC BY-SA 2.5
@@ -986,12 +893,7 @@ stackoverflow,5030150,17669184,https://stackoverflow.com/q/5030150,https://stack
 stackoverflow,5045853,5045886,https://stackoverflow.com/q/5045853,https://stackoverflow.com/a/5045886,PostgreSQL Locking Questions,postgresql,5,False,CC BY-SA 2.5
 stackoverflow,5045853,5045946,https://stackoverflow.com/q/5045853,https://stackoverflow.com/a/5045946,PostgreSQL Locking Questions,postgresql,10,True,CC BY-SA 2.5
 stackoverflow,5051151,5051345,https://stackoverflow.com/q/5051151,https://stackoverflow.com/a/5051345,Python sqlite3 module not rolling back transactions,sqlite,3,True,CC BY-SA 2.5
-stackoverflow,5055314,8744812,https://stackoverflow.com/q/5055314,https://stackoverflow.com/a/8744812,Combine inserts into one transaction Python SQLite3,sqlite,3,False,CC BY-SA 3.0
-stackoverflow,5055314,16050377,https://stackoverflow.com/q/5055314,https://stackoverflow.com/a/16050377,Combine inserts into one transaction Python SQLite3,sqlite,2,False,CC BY-SA 3.0
-stackoverflow,5055314,32613692,https://stackoverflow.com/q/5055314,https://stackoverflow.com/a/32613692,Combine inserts into one transaction Python SQLite3,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,5083076,5142841,https://stackoverflow.com/q/5083076,https://stackoverflow.com/a/5142841,Setting constraint deferrable doesn't work on PostgreSQL transaction,postgresql,8,True,CC BY-SA 4.0
-stackoverflow,5139556,5141845,https://stackoverflow.com/q/5139556,https://stackoverflow.com/a/5141845,JPA concurrent transactions,postgresql,5,True,CC BY-SA 2.5
-stackoverflow,5145718,5146324,https://stackoverflow.com/q/5145718,https://stackoverflow.com/a/5146324,comparing databases and their locks,postgresql,2,False,CC BY-SA 2.5
 stackoverflow,5200071,5202830,https://stackoverflow.com/q/5200071,https://stackoverflow.com/a/5202830,PostgreSQL WAL. Is it possitble to rollback/rollforward changes in 1 concrete database?,postgresql,5,False,CC BY-SA 2.5
 stackoverflow,5220752,5220799,https://stackoverflow.com/q/5220752,https://stackoverflow.com/a/5220799,Concurrent queries in Postgres,postgresql,2,False,CC BY-SA 2.5
 stackoverflow,5220752,5220874,https://stackoverflow.com/q/5220752,https://stackoverflow.com/a/5220874,Concurrent queries in Postgres,postgresql,4,False,CC BY-SA 2.5
@@ -1112,8 +1014,6 @@ stackoverflow,7657223,9503044,https://stackoverflow.com/q/7657223,https://stacko
 stackoverflow,7657223,15745285,https://stackoverflow.com/q/7657223,https://stackoverflow.com/a/15745285,SQLite exception: Database is locked issue,sqlite,5,False,CC BY-SA 3.0
 stackoverflow,7657223,15775050,https://stackoverflow.com/q/7657223,https://stackoverflow.com/a/15775050,SQLite exception: Database is locked issue,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,7657223,28598399,https://stackoverflow.com/q/7657223,https://stackoverflow.com/a/28598399,SQLite exception: Database is locked issue,sqlite,5,False,CC BY-SA 3.0
-stackoverflow,7686318,7686467,https://stackoverflow.com/q/7686318,https://stackoverflow.com/a/7686467,Locking sqlite3 db for file download,sqlite,8,True,CC BY-SA 3.0
-stackoverflow,7686318,7687378,https://stackoverflow.com/q/7686318,https://stackoverflow.com/a/7687378,Locking sqlite3 db for file download,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,7705273,7705599,https://stackoverflow.com/q/7705273,https://stackoverflow.com/a/7705599,What are the conditions for encountering a serialization failure in PostgreSQL?,postgresql,14,True,CC BY-SA 3.0
 stackoverflow,7705273,7706014,https://stackoverflow.com/q/7705273,https://stackoverflow.com/a/7706014,What are the conditions for encountering a serialization failure in PostgreSQL?,postgresql,7,False,CC BY-SA 3.0
 stackoverflow,7705273,9984640,https://stackoverflow.com/q/7705273,https://stackoverflow.com/a/9984640,What are the conditions for encountering a serialization failure in PostgreSQL?,postgresql,24,False,CC BY-SA 3.0
@@ -1126,9 +1026,6 @@ stackoverflow,7791896,7793876,https://stackoverflow.com/q/7791896,https://stacko
 stackoverflow,7801361,7801554,https://stackoverflow.com/q/7801361,https://stackoverflow.com/a/7801554,Multithreading in Sqlite,sqlite,3,True,CC BY-SA 3.0
 stackoverflow,7827728,7867995,https://stackoverflow.com/q/7827728,https://stackoverflow.com/a/7867995,Locked sqlite database when debugging,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,7890371,7892962,https://stackoverflow.com/q/7890371,https://stackoverflow.com/a/7892962,Sqlite transaction is blocking Android ui,sqlite,8,True,CC BY-SA 3.0
-stackoverflow,7915209,7916926,https://stackoverflow.com/q/7915209,https://stackoverflow.com/a/7916926,Rails postgresql how to set transaction isolation level to serializable,postgresql,8,True,CC BY-SA 3.0
-stackoverflow,7915209,9167769,https://stackoverflow.com/q/7915209,https://stackoverflow.com/a/9167769,Rails postgresql how to set transaction isolation level to serializable,postgresql,4,False,CC BY-SA 3.0
-stackoverflow,7915209,20128213,https://stackoverflow.com/q/7915209,https://stackoverflow.com/a/20128213,Rails postgresql how to set transaction isolation level to serializable,postgresql,10,False,CC BY-SA 4.0
 stackoverflow,7922211,15584699,https://stackoverflow.com/q/7922211,https://stackoverflow.com/a/15584699,Means to UPDATE WHERE Value is IN Subquery that has GROUP BY so no Race-Condition Issue(s)?,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,7923237,7927957,https://stackoverflow.com/q/7923237,https://stackoverflow.com/a/7927957,Return pre-UPDATE column values using SQL only,postgresql,135,True,CC BY-SA 4.0
 stackoverflow,7923237,22734004,https://stackoverflow.com/q/7923237,https://stackoverflow.com/a/22734004,Return pre-UPDATE column values using SQL only,postgresql,31,False,CC BY-SA 3.0
@@ -1159,8 +1056,6 @@ stackoverflow,8236384,8236396,https://stackoverflow.com/q/8236384,https://stacko
 stackoverflow,8239555,8239607,https://stackoverflow.com/q/8239555,https://stackoverflow.com/a/8239607,Postgresql transaction handling with java,postgresql,10,True,CC BY-SA 3.0
 stackoverflow,8239555,8241770,https://stackoverflow.com/q/8239555,https://stackoverflow.com/a/8241770,Postgresql transaction handling with java,postgresql,11,False,CC BY-SA 4.0
 stackoverflow,8260581,8261256,https://stackoverflow.com/q/8260581,https://stackoverflow.com/a/8261256,Locking and concurrent executions of a stored procedure,postgresql,4,True,CC BY-SA 3.0
-stackoverflow,8325601,8327682,https://stackoverflow.com/q/8325601,https://stackoverflow.com/a/8327682,Sqlite3 database in iPhone gets locked - how to avoid?,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,8325601,8338352,https://stackoverflow.com/q/8325601,https://stackoverflow.com/a/8338352,Sqlite3 database in iPhone gets locked - how to avoid?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,8333241,18743272,https://stackoverflow.com/q/8333241,https://stackoverflow.com/a/18743272,"My application object's onCreate was called while my app was running, and my app reset. What would cause this?",sqlite,1,False,CC BY-SA 3.0
 stackoverflow,8360400,8360514,https://stackoverflow.com/q/8360400,https://stackoverflow.com/a/8360514,"""error code 5: database is locked"" when using a ContentProvider",sqlite,17,True,CC BY-SA 3.0
 stackoverflow,8360400,21315217,https://stackoverflow.com/q/8360400,https://stackoverflow.com/a/21315217,"""error code 5: database is locked"" when using a ContentProvider",sqlite,1,False,CC BY-SA 3.0
@@ -1186,7 +1081,6 @@ stackoverflow,8908525,18627526,https://stackoverflow.com/q/8908525,https://stack
 stackoverflow,8948451,8948774,https://stackoverflow.com/q/8948451,https://stackoverflow.com/a/8948774,Multi-Threaded SQLite Crash,sqlite,3,False,CC BY-SA 3.0
 stackoverflow,8953423,8954917,https://stackoverflow.com/q/8953423,https://stackoverflow.com/a/8954917,Postgresql: PREPARE TRANSACTION,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,8953423,8954918,https://stackoverflow.com/q/8953423,https://stackoverflow.com/a/8954918,Postgresql: PREPARE TRANSACTION,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,8973331,8974434,https://stackoverflow.com/q/8973331,https://stackoverflow.com/a/8974434,"C3p0 - APPARENT DEADLOCK on MSSQL, but not PostgreSQL or MySQL",postgresql,3,True,CC BY-SA 3.0
 stackoverflow,9001765,9002110,https://stackoverflow.com/q/9001765,https://stackoverflow.com/a/9002110,Show progress of very long postgres procedure (transmit data out of transaction before it ends up),postgresql,2,True,CC BY-SA 3.0
 stackoverflow,9021249,9022586,https://stackoverflow.com/q/9021249,https://stackoverflow.com/a/9022586,postgresql deadlock,postgresql,12,True,CC BY-SA 3.0
 stackoverflow,9024200,9024358,https://stackoverflow.com/q/9024200,https://stackoverflow.com/a/9024358,iOS How to handle time it takes for DB to update,sqlite,1,True,CC BY-SA 3.0
@@ -1249,7 +1143,6 @@ stackoverflow,10282738,10282975,https://stackoverflow.com/q/10282738,https://sta
 stackoverflow,10282738,32529998,https://stackoverflow.com/q/10282738,https://stackoverflow.com/a/32529998,Acquiring advisory locks in postgres,postgresql,4,False,CC BY-SA 4.0
 stackoverflow,10324781,10324936,https://stackoverflow.com/q/10324781,https://stackoverflow.com/a/10324936,Postgres transaction to use UPDATE instead of INSERT if a row already exists,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,10332253,10378662,https://stackoverflow.com/q/10332253,https://stackoverflow.com/a/10378662,SQLite: Persisting file handles in WAL mode,sqlite,4,True,CC BY-SA 3.0
-stackoverflow,10332282,10332335,https://stackoverflow.com/q/10332282,https://stackoverflow.com/a/10332335,Concurrency issues in Android SQLite,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,10412078,10412790,https://stackoverflow.com/q/10412078,https://stackoverflow.com/a/10412790,Add new column without table lock?,postgresql,10,True,CC BY-SA 4.0
 stackoverflow,10447824,10448971,https://stackoverflow.com/q/10447824,https://stackoverflow.com/a/10448971,"PostgreSQL: 2+ clients, unique constraint -> race condition",postgresql,2,True,CC BY-SA 3.0
 stackoverflow,10447824,10449108,https://stackoverflow.com/q/10447824,https://stackoverflow.com/a/10449108,"PostgreSQL: 2+ clients, unique constraint -> race condition",postgresql,1,False,CC BY-SA 3.0
@@ -1260,8 +1153,6 @@ stackoverflow,10491989,10492080,https://stackoverflow.com/q/10491989,https://sta
 stackoverflow,10491989,10492093,https://stackoverflow.com/q/10491989,https://stackoverflow.com/a/10492093,sqlite3 multithreading in objective c,sqlite,4,False,CC BY-SA 3.0
 stackoverflow,10494069,10494363,https://stackoverflow.com/q/10494069,https://stackoverflow.com/a/10494363,"Android, SQLite transactions and process freeze",sqlite,1,True,CC BY-SA 3.0
 stackoverflow,10555988,10566132,https://stackoverflow.com/q/10555988,https://stackoverflow.com/a/10566132,"Npgsql, TransactionScope and prepared transaction",postgresql,8,False,CC BY-SA 3.0
-stackoverflow,10562521,10563247,https://stackoverflow.com/q/10562521,https://stackoverflow.com/a/10563247,Advisory locks in postgres and evaluation order (how to acquire lock without using a separate query),postgresql,1,True,CC BY-SA 3.0
-stackoverflow,10562521,10563992,https://stackoverflow.com/q/10562521,https://stackoverflow.com/a/10563992,Advisory locks in postgres and evaluation order (how to acquire lock without using a separate query),postgresql,1,False,CC BY-SA 3.0
 stackoverflow,10727335,10727471,https://stackoverflow.com/q/10727335,https://stackoverflow.com/a/10727471,AFTER INSERT trigger in separate transaction?,postgresql,31,True,CC BY-SA 3.0
 stackoverflow,10727335,10730414,https://stackoverflow.com/q/10727335,https://stackoverflow.com/a/10730414,AFTER INSERT trigger in separate transaction?,postgresql,12,False,CC BY-SA 3.0
 stackoverflow,10743378,10745398,https://stackoverflow.com/q/10743378,https://stackoverflow.com/a/10745398,UITableViewController not always consistent with actual SQLite database until after restarting app,sqlite,1,False,CC BY-SA 3.0
@@ -1380,14 +1271,10 @@ stackoverflow,13032637,13032945,https://stackoverflow.com/q/13032637,https://sta
 stackoverflow,13032637,20175526,https://stackoverflow.com/q/13032637,https://stackoverflow.com/a/20175526,"SQLite database is locked, but only for insert from PHP script run at command line",sqlite,1,True,CC BY-SA 3.0
 stackoverflow,13058790,13059234,https://stackoverflow.com/q/13058790,https://stackoverflow.com/a/13059234,How to get the result of SELECT statement inside a transaction?,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,13072436,13097467,https://stackoverflow.com/q/13072436,https://stackoverflow.com/a/13097467,"How do I ""ROLLBACK TO"" a ""SAVEPOINT""?",sqlite,2,True,CC BY-SA 3.0
-stackoverflow,13113984,13114219,https://stackoverflow.com/q/13113984,https://stackoverflow.com/a/13114219,"New rows not showing up after SQL INSERT & ""commit"" with Python and SQL",sqlite,1,True,CC BY-SA 3.0
 stackoverflow,13146991,13147197,https://stackoverflow.com/q/13146991,https://stackoverflow.com/a/13147197,"Conflict accessing sqlite database android, from Service and onClick",sqlite,1,False,CC BY-SA 3.0
 stackoverflow,13258948,13265748,https://stackoverflow.com/q/13258948,https://stackoverflow.com/a/13265748,Commit existing journal file in SQLite from prior terminated connection to database,sqlite,6,True,CC BY-SA 3.0
 stackoverflow,13291036,17088263,https://stackoverflow.com/q/13291036,https://stackoverflow.com/a/17088263,sqlite3_prepare_v2 exc_bad_access,sqlite,5,False,CC BY-SA 3.0
 stackoverflow,13302644,13305257,https://stackoverflow.com/q/13302644,https://stackoverflow.com/a/13305257,Cancel a transaction or part of a transaction before commit?,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,13309659,13314430,https://stackoverflow.com/q/13309659,https://stackoverflow.com/a/13314430,INSERT new row if value does not exist and get id either way,postgresql,2,True,CC BY-SA 3.0
-stackoverflow,13345390,13345460,https://stackoverflow.com/q/13345390,https://stackoverflow.com/a/13345460,SQL transactions run on Postgres 9.0 but one is aborted on SQLServer 2005,postgresql,2,False,CC BY-SA 3.0
-stackoverflow,13345390,13353986,https://stackoverflow.com/q/13345390,https://stackoverflow.com/a/13353986,SQL transactions run on Postgres 9.0 but one is aborted on SQLServer 2005,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,13381506,13381846,https://stackoverflow.com/q/13381506,https://stackoverflow.com/a/13381846,nhibernate transactions and unit testing,sqlite,3,False,CC BY-SA 3.0
 stackoverflow,13455733,13456323,https://stackoverflow.com/q/13455733,https://stackoverflow.com/a/13456323,How to use savepoints in SQLite3 in Objective-C,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,13462475,13462633,https://stackoverflow.com/q/13462475,https://stackoverflow.com/a/13462633,Is it possible to wrap DDL changes in a transaction in PostgreSQL?,postgresql,25,True,CC BY-SA 3.0
@@ -1401,12 +1288,8 @@ stackoverflow,13617192,13620274,https://stackoverflow.com/q/13617192,https://sta
 stackoverflow,13617192,35312742,https://stackoverflow.com/q/13617192,https://stackoverflow.com/a/35312742,postgresql.conf max_prepared_transactions doesn't work,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,13617192,49135377,https://stackoverflow.com/q/13617192,https://stackoverflow.com/a/49135377,postgresql.conf max_prepared_transactions doesn't work,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,13617192,68383506,https://stackoverflow.com/q/13617192,https://stackoverflow.com/a/68383506,postgresql.conf max_prepared_transactions doesn't work,postgresql,4,False,CC BY-SA 4.0
-stackoverflow,13642956,13643215,https://stackoverflow.com/q/13642956,https://stackoverflow.com/a/13643215,Commit behavior and atomicity in python sqlite3 module,sqlite,7,False,CC BY-SA 3.0
-stackoverflow,13642956,13644906,https://stackoverflow.com/q/13642956,https://stackoverflow.com/a/13644906,Commit behavior and atomicity in python sqlite3 module,sqlite,3,True,CC BY-SA 3.0
 stackoverflow,13662173,13663482,https://stackoverflow.com/q/13662173,https://stackoverflow.com/a/13663482,PostgreSQL - make two transactions run at the same time,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,13662173,13664103,https://stackoverflow.com/q/13662173,https://stackoverflow.com/a/13664103,PostgreSQL - make two transactions run at the same time,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,13668531,13668594,https://stackoverflow.com/q/13668531,https://stackoverflow.com/a/13668594,"""Repeatable read"" vs Optimistic",postgresql,5,False,CC BY-SA 3.0
-stackoverflow,13668531,13671808,https://stackoverflow.com/q/13668531,https://stackoverflow.com/a/13671808,"""Repeatable read"" vs Optimistic",postgresql,7,True,CC BY-SA 3.0
 stackoverflow,13702384,13702496,https://stackoverflow.com/q/13702384,https://stackoverflow.com/a/13702496,sqlite3 :memory: db in multiple python scripts and sqlite3 performance,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,13702384,13702514,https://stackoverflow.com/q/13702384,https://stackoverflow.com/a/13702514,sqlite3 :memory: db in multiple python scripts and sqlite3 performance,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,13810882,13830815,https://stackoverflow.com/q/13810882,https://stackoverflow.com/a/13830815,rails activerecord transaction blocks don't seem to not commit,postgresql,1,True,CC BY-SA 3.0
@@ -1422,9 +1305,6 @@ stackoverflow,13933501,26168670,https://stackoverflow.com/q/13933501,https://sta
 stackoverflow,13936347,13937226,https://stackoverflow.com/q/13936347,https://stackoverflow.com/a/13937226,Creating sequential certificate numbers with postgres,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,13936347,13943126,https://stackoverflow.com/q/13936347,https://stackoverflow.com/a/13943126,Creating sequential certificate numbers with postgres,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,13936941,13944929,https://stackoverflow.com/q/13936941,https://stackoverflow.com/a/13944929,"SQLite will let you place multiple queries in a transaction, but why does it freak when 1 has a fK_relation to the other?",sqlite,2,True,CC BY-SA 3.0
-stackoverflow,13990116,13990930,https://stackoverflow.com/q/13990116,https://stackoverflow.com/a/13990930,Insert row if not exists leads to race condition?,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,13990116,14041921,https://stackoverflow.com/q/13990116,https://stackoverflow.com/a/14041921,Insert row if not exists leads to race condition?,postgresql,6,False,CC BY-SA 3.0
-stackoverflow,13990116,14042965,https://stackoverflow.com/q/13990116,https://stackoverflow.com/a/14042965,Insert row if not exists leads to race condition?,postgresql,4,True,CC BY-SA 3.0
 stackoverflow,14012391,14012421,https://stackoverflow.com/q/14012391,https://stackoverflow.com/a/14012421,JavaScript SQLite transaction rollback,sqlite,4,True,CC BY-SA 3.0
 stackoverflow,14022042,14022084,https://stackoverflow.com/q/14022042,https://stackoverflow.com/a/14022084,How to make multiple calls to SQLiteOpenHelper as a single atomic transaction?,sqlite,3,True,CC BY-SA 3.0
 stackoverflow,14044083,14044522,https://stackoverflow.com/q/14044083,https://stackoverflow.com/a/14044522,SQLite multiple connections. Java,sqlite,2,False,CC BY-SA 3.0
@@ -1454,7 +1334,6 @@ stackoverflow,14550241,49740572,https://stackoverflow.com/q/14550241,https://sta
 stackoverflow,14582278,16124652,https://stackoverflow.com/q/14582278,https://stackoverflow.com/a/16124652,Change database connection at runtime,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,14665269,14665418,https://stackoverflow.com/q/14665269,https://stackoverflow.com/a/14665418,Rails not rolling back transaction after failed save(),postgresql,2,False,CC BY-SA 3.0
 stackoverflow,14665269,14675036,https://stackoverflow.com/q/14665269,https://stackoverflow.com/a/14675036,Rails not rolling back transaction after failed save(),postgresql,3,True,CC BY-SA 3.0
-stackoverflow,14727697,14740473,https://stackoverflow.com/q/14727697,https://stackoverflow.com/a/14740473,Nested transaction rollback between two savepoints?,both,5,True,CC BY-SA 3.0
 stackoverflow,14779769,14780515,https://stackoverflow.com/q/14779769,https://stackoverflow.com/a/14780515,Synchronization in a Go-lang webapplication,sqlite,4,False,CC BY-SA 3.0
 stackoverflow,14779769,14780574,https://stackoverflow.com/q/14779769,https://stackoverflow.com/a/14780574,Synchronization in a Go-lang webapplication,sqlite,7,True,CC BY-SA 3.0
 stackoverflow,14779769,14785799,https://stackoverflow.com/q/14779769,https://stackoverflow.com/a/14785799,Synchronization in a Go-lang webapplication,sqlite,3,False,CC BY-SA 3.0
@@ -1494,8 +1373,6 @@ stackoverflow,15912104,15912156,https://stackoverflow.com/q/15912104,https://sta
 stackoverflow,15912104,15912158,https://stackoverflow.com/q/15912104,https://stackoverflow.com/a/15912158,Keep SELECT from retrieving rows commited after the start of the transaction,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,15937377,15938490,https://stackoverflow.com/q/15937377,https://stackoverflow.com/a/15938490,Concurrent processes working on a PostgreSQL table,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,15937377,15940297,https://stackoverflow.com/q/15937377,https://stackoverflow.com/a/15940297,Concurrent processes working on a PostgreSQL table,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,15939902,15950324,https://stackoverflow.com/q/15939902,https://stackoverflow.com/a/15950324,Is SELECT or INSERT in a function prone to race conditions?,postgresql,72,True,CC BY-SA 4.0
-stackoverflow,15939902,47402034,https://stackoverflow.com/q/15939902,https://stackoverflow.com/a/47402034,Is SELECT or INSERT in a function prone to race conditions?,postgresql,7,False,CC BY-SA 3.0
 stackoverflow,16042988,16043735,https://stackoverflow.com/q/16042988,https://stackoverflow.com/a/16043735,postgres deadlock without explicit locking,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,16042988,16044035,https://stackoverflow.com/q/16042988,https://stackoverflow.com/a/16044035,postgres deadlock without explicit locking,postgresql,10,True,CC BY-SA 3.0
 stackoverflow,16056680,16056726,https://stackoverflow.com/q/16056680,https://stackoverflow.com/a/16056726,How can I simultaneously (from different threads) insert data into different tables in one Android SQLite database?,sqlite,1,True,CC BY-SA 3.0
@@ -1524,12 +1401,10 @@ stackoverflow,16886718,16905050,https://stackoverflow.com/q/16886718,https://sta
 stackoverflow,16934758,16934838,https://stackoverflow.com/q/16934758,https://stackoverflow.com/a/16934838,Is there timeout on Sqlite transactions?,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,16993067,16998991,https://stackoverflow.com/q/16993067,https://stackoverflow.com/a/16998991,"Postgres aborts transactions and ignores queries until the transaction is ended, is it possible to process the transaction before its rolled back?",postgresql,1,False,CC BY-SA 3.0
 stackoverflow,17045923,17046831,https://stackoverflow.com/q/17045923,https://stackoverflow.com/a/17046831,"""Insert or update"" in function - unique key violation - transaction issue?",postgresql,2,True,CC BY-SA 3.0
-stackoverflow,17051879,17052512,https://stackoverflow.com/q/17051879,https://stackoverflow.com/a/17052512,Multiple access to database. How to prevent separate threads from modifying the same data?,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,17052049,17055880,https://stackoverflow.com/q/17052049,https://stackoverflow.com/a/17055880,Test script for transaction concurrency for postgresql,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,17092561,17099245,https://stackoverflow.com/q/17092561,https://stackoverflow.com/a/17099245,PREPARE TRANSACTION releasing locks?,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,17103859,17104031,https://stackoverflow.com/q/17103859,https://stackoverflow.com/a/17104031,Locking postgresql table,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,17115398,17124940,https://stackoverflow.com/q/17115398,https://stackoverflow.com/a/17124940,Database locked in WAL mode with only readers,sqlite,17,True,CC BY-SA 3.0
-stackoverflow,17180818,17196229,https://stackoverflow.com/q/17180818,https://stackoverflow.com/a/17196229,Laravel 4 exclusive transaction with update and select,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,17190451,17190615,https://stackoverflow.com/q/17190451,https://stackoverflow.com/a/17190615,"Explanation of SQL: BEGIN, COMMIT flow?",postgresql,1,False,CC BY-SA 3.0
 stackoverflow,17283640,17286145,https://stackoverflow.com/q/17283640,https://stackoverflow.com/a/17286145,can fmdatabaseQueues be accesed from other classes,sqlite,7,True,CC BY-SA 3.0
 stackoverflow,17327489,17327490,https://stackoverflow.com/q/17327489,https://stackoverflow.com/a/17327490,How to reclaim space occupied by unused LOBs in PostgreSQL,postgresql,6,True,CC BY-SA 3.0
@@ -1543,8 +1418,6 @@ stackoverflow,17674182,17674371,https://stackoverflow.com/q/17674182,https://sta
 stackoverflow,17759398,17759731,https://stackoverflow.com/q/17759398,https://stackoverflow.com/a/17759731,inserting data in database through thread,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,17843044,17843126,https://stackoverflow.com/q/17843044,https://stackoverflow.com/a/17843126,Is sqlite locked during .backup,sqlite,4,True,CC BY-SA 3.0
 stackoverflow,17927821,17936997,https://stackoverflow.com/q/17927821,https://stackoverflow.com/a/17936997,postgresql trigger: disable auto commit and set isolation level,postgresql,9,True,CC BY-SA 3.0
-stackoverflow,17975249,17976188,https://stackoverflow.com/q/17975249,https://stackoverflow.com/a/17976188,Consequences of -wal file disappearing in SQLite?,sqlite,1,False,CC BY-SA 3.0
-stackoverflow,17975249,17979031,https://stackoverflow.com/q/17975249,https://stackoverflow.com/a/17979031,Consequences of -wal file disappearing in SQLite?,sqlite,5,True,CC BY-SA 3.0
 stackoverflow,17996402,17997316,https://stackoverflow.com/q/17996402,https://stackoverflow.com/a/17997316,postgresql concurrent queries debug,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,18002211,18028122,https://stackoverflow.com/q/18002211,https://stackoverflow.com/a/18028122,postgresql - script that uses transaction blocks fails to create all records,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,18038050,18038401,https://stackoverflow.com/q/18038050,https://stackoverflow.com/a/18038401,execution context of database trigger in PostgreSQL,postgresql,1,True,CC BY-SA 3.0
@@ -1571,7 +1444,6 @@ stackoverflow,18789586,18792653,https://stackoverflow.com/q/18789586,https://sta
 stackoverflow,18790628,18791989,https://stackoverflow.com/q/18790628,https://stackoverflow.com/a/18791989,How to use query result in next query inside Postgres transaction?,postgresql,7,True,CC BY-SA 3.0
 stackoverflow,18791411,18812564,https://stackoverflow.com/q/18791411,https://stackoverflow.com/a/18812564,Lazarus sqldb and Transactions,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,18822662,18827392,https://stackoverflow.com/q/18822662,https://stackoverflow.com/a/18827392,How to turn sql into a transaction with multiple statements?,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,18867692,18868310,https://stackoverflow.com/q/18867692,https://stackoverflow.com/a/18868310,Sqlite Database locked issue using threading : Android,sqlite,7,False,CC BY-SA 3.0
 stackoverflow,18879584,18882404,https://stackoverflow.com/q/18879584,https://stackoverflow.com/a/18882404,Postgres SELECT ... FOR UPDATE in functions,postgresql,99,True,CC BY-SA 3.0
 stackoverflow,18888377,20028245,https://stackoverflow.com/q/18888377,https://stackoverflow.com/a/20028245,How to declare a table not-important when using PostgreSQL serializable transactions?,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,18948100,19038180,https://stackoverflow.com/q/18948100,https://stackoverflow.com/a/19038180,Is this generic MERGE/UPSERT function for PostgreSQL safe?,postgresql,1,False,CC BY-SA 3.0
@@ -1631,8 +1503,6 @@ stackoverflow,20169372,20170164,https://stackoverflow.com/q/20169372,https://sta
 stackoverflow,20195088,20196652,https://stackoverflow.com/q/20195088,https://stackoverflow.com/a/20196652,How to spy on a transaction that is not yet committed in Postgres for debugging?,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,20195088,20197077,https://stackoverflow.com/q/20195088,https://stackoverflow.com/a/20197077,How to spy on a transaction that is not yet committed in Postgres for debugging?,postgresql,7,False,CC BY-SA 3.0
 stackoverflow,20222669,20240977,https://stackoverflow.com/q/20222669,https://stackoverflow.com/a/20240977,SQLite3 multithreading,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,20349454,20349852,https://stackoverflow.com/q/20349454,https://stackoverflow.com/a/20349852,Sqlite not updating rows,sqlite,2,True,CC BY-SA 3.0
-stackoverflow,20349454,20350195,https://stackoverflow.com/q/20349454,https://stackoverflow.com/a/20350195,Sqlite not updating rows,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,20425511,20425743,https://stackoverflow.com/q/20425511,https://stackoverflow.com/a/20425743,php pcntl_fork(): Use of parent's sqlite3 object in childs?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,20425511,22171841,https://stackoverflow.com/q/20425511,https://stackoverflow.com/a/22171841,php pcntl_fork(): Use of parent's sqlite3 object in childs?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,20425511,22266931,https://stackoverflow.com/q/20425511,https://stackoverflow.com/a/22266931,php pcntl_fork(): Use of parent's sqlite3 object in childs?,sqlite,1,False,CC BY-SA 3.0
@@ -1652,12 +1522,6 @@ stackoverflow,20872664,20872710,https://stackoverflow.com/q/20872664,https://sta
 stackoverflow,20887998,21237555,https://stackoverflow.com/q/20887998,https://stackoverflow.com/a/21237555,Why does a missing primary key/unique key cause deadlock issues on upsert?,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,20887998,21244577,https://stackoverflow.com/q/20887998,https://stackoverflow.com/a/21244577,Why does a missing primary key/unique key cause deadlock issues on upsert?,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,20963450,20963803,https://stackoverflow.com/q/20963450,https://stackoverflow.com/a/20963803,Controlling duration of PostgreSQL lock waits,postgresql,124,True,CC BY-SA 3.0
-stackoverflow,20969996,20970876,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/20970876,Is it safe to delete sqlite's WAL file?,sqlite,8,False,CC BY-SA 3.0
-stackoverflow,20969996,20978285,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/20978285,Is it safe to delete sqlite's WAL file?,sqlite,7,False,CC BY-SA 3.0
-stackoverflow,20969996,21002923,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/21002923,Is it safe to delete sqlite's WAL file?,sqlite,3,False,CC BY-SA 4.0
-stackoverflow,20969996,26362104,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/26362104,Is it safe to delete sqlite's WAL file?,sqlite,6,False,CC BY-SA 3.0
-stackoverflow,20969996,34863458,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/34863458,Is it safe to delete sqlite's WAL file?,sqlite,13,False,CC BY-SA 3.0
-stackoverflow,20969996,64538469,https://stackoverflow.com/q/20969996,https://stackoverflow.com/a/64538469,Is it safe to delete sqlite's WAL file?,sqlite,28,False,CC BY-SA 4.0
 stackoverflow,20991758,20995381,https://stackoverflow.com/q/20991758,https://stackoverflow.com/a/20995381,Transaction Repeatable Read Isolation does not work properly in PostgreSQL,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,20991758,21005464,https://stackoverflow.com/q/20991758,https://stackoverflow.com/a/21005464,Transaction Repeatable Read Isolation does not work properly in PostgreSQL,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,21040337,21047017,https://stackoverflow.com/q/21040337,https://stackoverflow.com/a/21047017,Postgresql: read uncommitted data in the same transaction,postgresql,3,True,CC BY-SA 3.0
@@ -1679,8 +1543,6 @@ stackoverflow,21290710,21298966,https://stackoverflow.com/q/21290710,https://sta
 stackoverflow,21304465,21304567,https://stackoverflow.com/q/21304465,https://stackoverflow.com/a/21304567,Manually Release Postgres LOCK,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,21355204,21390524,https://stackoverflow.com/q/21355204,https://stackoverflow.com/a/21390524,Using sqlite on iOS with grand central dispatch,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,21404484,21423868,https://stackoverflow.com/q/21404484,https://stackoverflow.com/a/21423868,Rails 3: How to simply test pessimistic locking on console,postgresql,8,False,CC BY-SA 3.0
-stackoverflow,21464406,21464646,https://stackoverflow.com/q/21464406,https://stackoverflow.com/a/21464646,Handling race conditions in PostgreSQL,postgresql,24,True,CC BY-SA 3.0
-stackoverflow,21464406,21470743,https://stackoverflow.com/q/21464406,https://stackoverflow.com/a/21470743,Handling race conditions in PostgreSQL,postgresql,16,False,CC BY-SA 3.0
 stackoverflow,21486915,21488039,https://stackoverflow.com/q/21486915,https://stackoverflow.com/a/21488039,Super Fast File Storage Engine,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,21486915,21494217,https://stackoverflow.com/q/21486915,https://stackoverflow.com/a/21494217,Super Fast File Storage Engine,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,21486915,21565540,https://stackoverflow.com/q/21486915,https://stackoverflow.com/a/21565540,Super Fast File Storage Engine,postgresql,1,True,CC BY-SA 3.0
@@ -1694,7 +1556,6 @@ stackoverflow,21705098,21707019,https://stackoverflow.com/q/21705098,https://sta
 stackoverflow,21716356,21717029,https://stackoverflow.com/q/21716356,https://stackoverflow.com/a/21717029,How can an application determine a rollback?,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,21863637,21883933,https://stackoverflow.com/q/21863637,https://stackoverflow.com/a/21883933,Cluster safe database populating on startup,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,21886157,21888761,https://stackoverflow.com/q/21886157,https://stackoverflow.com/a/21888761,Function to get exclusive lock in SQLite,sqlite,5,True,CC BY-SA 3.0
-stackoverflow,21909387,21910452,https://stackoverflow.com/q/21909387,https://stackoverflow.com/a/21910452,SQL transaction and tables SELECT LOCK clarification,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,21921712,21949046,https://stackoverflow.com/q/21921712,https://stackoverflow.com/a/21949046,Concurrent writes with SQLite and Peewee,sqlite,5,True,CC BY-SA 3.0
 stackoverflow,21921712,22932070,https://stackoverflow.com/q/21921712,https://stackoverflow.com/a/22932070,Concurrent writes with SQLite and Peewee,sqlite,1,False,CC BY-SA 4.0
 stackoverflow,21988124,22001539,https://stackoverflow.com/q/21988124,https://stackoverflow.com/a/22001539,Postgres round robin id sequence,postgresql,1,True,CC BY-SA 3.0
@@ -1705,22 +1566,13 @@ stackoverflow,22053846,22225279,https://stackoverflow.com/q/22053846,https://sta
 stackoverflow,22053846,22286935,https://stackoverflow.com/q/22053846,https://stackoverflow.com/a/22286935,Weird behaviour for transactions in django 1.6.1,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,22108253,22112546,https://stackoverflow.com/q/22108253,https://stackoverflow.com/a/22112546,sqlite ON CONFLICT ROLLBACK and consecutive queries,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,22108253,55736790,https://stackoverflow.com/q/22108253,https://stackoverflow.com/a/55736790,sqlite ON CONFLICT ROLLBACK and consecutive queries,sqlite,1,False,CC BY-SA 4.0
-stackoverflow,22160108,22160163,https://stackoverflow.com/q/22160108,https://stackoverflow.com/a/22160163,Can multiple applications access a SQLite database?,sqlite,21,True,CC BY-SA 3.0
-stackoverflow,22160108,51994429,https://stackoverflow.com/q/22160108,https://stackoverflow.com/a/51994429,Can multiple applications access a SQLite database?,sqlite,19,False,CC BY-SA 4.0
 stackoverflow,22197534,22198870,https://stackoverflow.com/q/22197534,https://stackoverflow.com/a/22198870,Getting transactionid(xid) from SQL,postgresql,10,True,CC BY-SA 3.0
 stackoverflow,22197534,49603385,https://stackoverflow.com/q/22197534,https://stackoverflow.com/a/49603385,Getting transactionid(xid) from SQL,postgresql,5,False,CC BY-SA 3.0
 stackoverflow,22308990,22309319,https://stackoverflow.com/q/22308990,https://stackoverflow.com/a/22309319,postgres locking with UPDATE FOR and foreign keys,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,22335587,22338796,https://stackoverflow.com/q/22335587,https://stackoverflow.com/a/22338796,How do I make a function that usually runs after an entry update the previous ones?,postgresql,1,True,CC BY-SA 3.0
-stackoverflow,22351039,22353286,https://stackoverflow.com/q/22351039,https://stackoverflow.com/a/22353286,Committing transactions while executing a postgreql Function,postgresql,18,True,CC BY-SA 3.0
-stackoverflow,22351039,24523705,https://stackoverflow.com/q/22351039,https://stackoverflow.com/a/24523705,Committing transactions while executing a postgreql Function,postgresql,10,False,CC BY-SA 3.0
-stackoverflow,22351039,42590029,https://stackoverflow.com/q/22351039,https://stackoverflow.com/a/42590029,Committing transactions while executing a postgreql Function,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,22351039,62832440,https://stackoverflow.com/q/22351039,https://stackoverflow.com/a/62832440,Committing transactions while executing a postgreql Function,postgresql,19,False,CC BY-SA 4.0
 stackoverflow,22389287,22390992,https://stackoverflow.com/q/22389287,https://stackoverflow.com/a/22390992,Race Condition in Ruby on Rails,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,22389882,22702523,https://stackoverflow.com/q/22389882,https://stackoverflow.com/a/22702523,How can a deadlock occur when no row or table locks are set? (caused by rails ActiveRecord#touch),postgresql,3,True,CC BY-SA 3.0
 stackoverflow,22422452,22422531,https://stackoverflow.com/q/22422452,https://stackoverflow.com/a/22422531,Locking database table between query and insert,sqlite,1,False,CC BY-SA 3.0
-stackoverflow,22578014,22578288,https://stackoverflow.com/q/22578014,https://stackoverflow.com/a/22578288,Gap-less sequence where multiple transactions with multiple tables are involved,postgresql,3,False,CC BY-SA 4.0
-stackoverflow,22578014,22578565,https://stackoverflow.com/q/22578014,https://stackoverflow.com/a/22578565,Gap-less sequence where multiple transactions with multiple tables are involved,postgresql,7,False,CC BY-SA 4.0
-stackoverflow,22578014,22578603,https://stackoverflow.com/q/22578014,https://stackoverflow.com/a/22578603,Gap-less sequence where multiple transactions with multiple tables are involved,postgresql,6,False,CC BY-SA 3.0
 stackoverflow,22606063,22611336,https://stackoverflow.com/q/22606063,https://stackoverflow.com/a/22611336,Bug in PostgreSQL locking mechanism or misunderstanding of the mechanism,postgresql,11,True,CC BY-SA 3.0
 stackoverflow,22643020,22649136,https://stackoverflow.com/q/22643020,https://stackoverflow.com/a/22649136,preventing db locks in sqlite tcl,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,22673833,22681488,https://stackoverflow.com/q/22673833,https://stackoverflow.com/a/22681488,"SQLite WAL mode, checkpoint on background thread, wal-journal never shrinks",sqlite,6,True,CC BY-SA 3.0
@@ -1756,8 +1608,6 @@ stackoverflow,23496497,23499082,https://stackoverflow.com/q/23496497,https://sta
 stackoverflow,23514809,23514978,https://stackoverflow.com/q/23514809,https://stackoverflow.com/a/23514978,How to rollback what an action did on sqlite database using objective-c,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,23543141,23548463,https://stackoverflow.com/q/23543141,https://stackoverflow.com/a/23548463,Postgresql: Autovacuum partitioned tables,postgresql,5,False,CC BY-SA 3.0
 stackoverflow,23695713,23968320,https://stackoverflow.com/q/23695713,https://stackoverflow.com/a/23968320,"django reg extend - current transaction is aborted, commands ignored until end of transaction block",postgresql,1,False,CC BY-SA 3.0
-stackoverflow,23698165,23698450,https://stackoverflow.com/q/23698165,https://stackoverflow.com/a/23698450,How to sync app with multiple AsyncTask,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,23698165,23698762,https://stackoverflow.com/q/23698165,https://stackoverflow.com/a/23698762,How to sync app with multiple AsyncTask,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,23702284,23702465,https://stackoverflow.com/q/23702284,https://stackoverflow.com/a/23702465,How to manually lock and unlock a row?,postgresql,4,False,CC BY-SA 4.0
 stackoverflow,23802742,23803551,https://stackoverflow.com/q/23802742,https://stackoverflow.com/a/23803551,Deal with PostgreSQL concurrency using Rails find_or_create,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,23805128,54876156,https://stackoverflow.com/q/23805128,https://stackoverflow.com/a/54876156,Mixing isolation levels in PostgreSQL,postgresql,6,False,CC BY-SA 4.0
@@ -1776,8 +1626,6 @@ stackoverflow,24186577,24195827,https://stackoverflow.com/q/24186577,https://sta
 stackoverflow,24291083,24291141,https://stackoverflow.com/q/24291083,https://stackoverflow.com/a/24291141,"How to save the content of a MOC to a file, with no -wal and no -shm?",sqlite,2,False,CC BY-SA 3.0
 stackoverflow,24291083,24294378,https://stackoverflow.com/q/24291083,https://stackoverflow.com/a/24294378,"How to save the content of a MOC to a file, with no -wal and no -shm?",sqlite,3,True,CC BY-SA 3.0
 stackoverflow,24356272,24356417,https://stackoverflow.com/q/24356272,https://stackoverflow.com/a/24356417,Can I wrap sessions to create a transaction with slick?,postgresql,7,False,CC BY-SA 3.0
-stackoverflow,24374242,24374308,https://stackoverflow.com/q/24374242,https://stackoverflow.com/a/24374308,Python SQLite - How to manually BEGIN and END transactions?,sqlite,3,False,CC BY-SA 3.0
-stackoverflow,24374242,24374430,https://stackoverflow.com/q/24374242,https://stackoverflow.com/a/24374430,Python SQLite - How to manually BEGIN and END transactions?,sqlite,13,True,CC BY-SA 3.0
 stackoverflow,24472549,24482484,https://stackoverflow.com/q/24472549,https://stackoverflow.com/a/24482484,django: Proper way to recover from IntegrityError,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,24518049,24563544,https://stackoverflow.com/q/24518049,https://stackoverflow.com/a/24563544,PostgreSQL - Query to determine which tables are currently being vacuumed?,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,24518049,24586372,https://stackoverflow.com/q/24518049,https://stackoverflow.com/a/24586372,PostgreSQL - Query to determine which tables are currently being vacuumed?,postgresql,7,False,CC BY-SA 3.0
@@ -1802,8 +1650,6 @@ stackoverflow,25098861,25100058,https://stackoverflow.com/q/25098861,https://sta
 stackoverflow,25123079,25123910,https://stackoverflow.com/q/25123079,https://stackoverflow.com/a/25123910,How can I avoid this three-way deadlock in Postgres?,postgresql,5,False,CC BY-SA 4.0
 stackoverflow,25123079,25168981,https://stackoverflow.com/q/25123079,https://stackoverflow.com/a/25168981,How can I avoid this three-way deadlock in Postgres?,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,25129846,25129978,https://stackoverflow.com/q/25129846,https://stackoverflow.com/a/25129978,Manually locking of DB necessary even if I use Hibernate/Postgresql/JDBC?,postgresql,2,True,CC BY-SA 3.0
-stackoverflow,25153532,25153922,https://stackoverflow.com/q/25153532,https://stackoverflow.com/a/25153922,Why is it a vacuum not needed with Mysql compared to the PostgreSQL?,postgresql,36,False,CC BY-SA 3.0
-stackoverflow,25153532,25155005,https://stackoverflow.com/q/25153532,https://stackoverflow.com/a/25155005,Why is it a vacuum not needed with Mysql compared to the PostgreSQL?,postgresql,36,True,CC BY-SA 3.0
 stackoverflow,25155299,25155470,https://stackoverflow.com/q/25155299,https://stackoverflow.com/a/25155470,SQLite Implementation Android,sqlite,4,False,CC BY-SA 3.0
 stackoverflow,25185000,25185094,https://stackoverflow.com/q/25185000,https://stackoverflow.com/a/25185094,Is a sqlite3 online backup valid in a running transaction without the journal file,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,25199512,25199826,https://stackoverflow.com/q/25199512,https://stackoverflow.com/a/25199826,SQLite DB locking on Windows like a mutex and without polling,sqlite,1,False,CC BY-SA 3.0
@@ -1824,7 +1670,6 @@ stackoverflow,25425944,78306616,https://stackoverflow.com/q/25425944,https://sta
 stackoverflow,25507688,44439519,https://stackoverflow.com/q/25507688,https://stackoverflow.com/a/44439519,How to avoid deadlocks in Postgres?,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,25521984,25522187,https://stackoverflow.com/q/25521984,https://stackoverflow.com/a/25522187,SQLite Database locking up on Delete Command,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,25571409,25571481,https://stackoverflow.com/q/25571409,https://stackoverflow.com/a/25571481,Read and write during a SQLite transaction on Android,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,25589665,25590079,https://stackoverflow.com/q/25589665,https://stackoverflow.com/a/25590079,why mysql doesn‘t lock a row in repeatable read mode when two transaction are updating at the same time?,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,25622352,25623800,https://stackoverflow.com/q/25622352,https://stackoverflow.com/a/25623800,Enforcing loose constraint in postgres between multiple clients,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,25622352,25624184,https://stackoverflow.com/q/25622352,https://stackoverflow.com/a/25624184,Enforcing loose constraint in postgres between multiple clients,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,25747192,25748935,https://stackoverflow.com/q/25747192,https://stackoverflow.com/a/25748935,Writing in SQLite multiple Threads in Python,both,1,False,CC BY-SA 3.0
@@ -1842,7 +1687,6 @@ stackoverflow,25968728,41259300,https://stackoverflow.com/q/25968728,https://sta
 stackoverflow,25968728,57882611,https://stackoverflow.com/q/25968728,https://stackoverflow.com/a/57882611,Sidekiq - could not obtain a database connection within 5.000 seconds,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,25984858,25985261,https://stackoverflow.com/q/25984858,https://stackoverflow.com/a/25985261,Does Rails `with_lock` block reads?,postgresql,26,False,CC BY-SA 3.0
 stackoverflow,26061365,26062761,https://stackoverflow.com/q/26061365,https://stackoverflow.com/a/26062761,SQLite Transactions and LastInsertRowID,sqlite,4,True,CC BY-SA 3.0
-stackoverflow,26081236,26081687,https://stackoverflow.com/q/26081236,https://stackoverflow.com/a/26081687,Update where race conditions Postgres (read committed),postgresql,21,True,CC BY-SA 3.0
 stackoverflow,26106237,26106745,https://stackoverflow.com/q/26106237,https://stackoverflow.com/a/26106745,SQLiteDatabase nested transaction and workaround,sqlite,6,True,CC BY-SA 3.0
 stackoverflow,26106237,26107723,https://stackoverflow.com/q/26106237,https://stackoverflow.com/a/26107723,SQLiteDatabase nested transaction and workaround,sqlite,11,False,CC BY-SA 3.0
 stackoverflow,26106237,26107960,https://stackoverflow.com/q/26106237,https://stackoverflow.com/a/26107960,SQLiteDatabase nested transaction and workaround,sqlite,3,False,CC BY-SA 3.0
@@ -1875,8 +1719,6 @@ stackoverflow,26752545,28167321,https://stackoverflow.com/q/26752545,https://sta
 stackoverflow,26756072,26756275,https://stackoverflow.com/q/26756072,https://stackoverflow.com/a/26756275,Android - when to call db.setTransactionSuccessful()?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,26756072,26756280,https://stackoverflow.com/q/26756072,https://stackoverflow.com/a/26756280,Android - when to call db.setTransactionSuccessful()?,sqlite,17,True,CC BY-SA 3.0
 stackoverflow,26756072,26756685,https://stackoverflow.com/q/26756072,https://stackoverflow.com/a/26756685,Android - when to call db.setTransactionSuccessful()?,sqlite,1,False,CC BY-SA 3.0
-stackoverflow,26770719,26770743,https://stackoverflow.com/q/26770719,https://stackoverflow.com/a/26770743,"python sqlite ""BEGIN TRANSACTION"" and ""COMMIT"" commands",sqlite,1,False,CC BY-SA 3.0
-stackoverflow,26770719,26774435,https://stackoverflow.com/q/26770719,https://stackoverflow.com/a/26774435,"python sqlite ""BEGIN TRANSACTION"" and ""COMMIT"" commands",sqlite,2,True,CC BY-SA 3.0
 stackoverflow,26865209,26866356,https://stackoverflow.com/q/26865209,https://stackoverflow.com/a/26866356,How to Lock and then Unlock sqlite database using c?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,26942604,26945674,https://stackoverflow.com/q/26942604,https://stackoverflow.com/a/26945674,Celery and transaction.atomic,postgresql,2,False,CC BY-SA 3.0
 stackoverflow,26942604,31030040,https://stackoverflow.com/q/26942604,https://stackoverflow.com/a/31030040,Celery and transaction.atomic,postgresql,7,True,CC BY-SA 3.0
@@ -1890,8 +1732,6 @@ stackoverflow,27160987,27165929,https://stackoverflow.com/q/27160987,https://sta
 stackoverflow,27160987,32708125,https://stackoverflow.com/q/27160987,https://stackoverflow.com/a/32708125,Sqlite python sqlite3.OperationalError: database is locked,sqlite,6,False,CC BY-SA 3.0
 stackoverflow,27160987,45282200,https://stackoverflow.com/q/27160987,https://stackoverflow.com/a/45282200,Sqlite python sqlite3.OperationalError: database is locked,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,27182966,27183485,https://stackoverflow.com/q/27182966,https://stackoverflow.com/a/27183485,Postgres wraparound problems,postgresql,4,False,CC BY-SA 3.0
-stackoverflow,27262900,27263210,https://stackoverflow.com/q/27262900,https://stackoverflow.com/a/27263210,"Postgres, update and lock ordering",postgresql,6,True,CC BY-SA 3.0
-stackoverflow,27262900,27263824,https://stackoverflow.com/q/27262900,https://stackoverflow.com/a/27263824,"Postgres, update and lock ordering",postgresql,13,False,CC BY-SA 4.0
 stackoverflow,27352593,27352963,https://stackoverflow.com/q/27352593,https://stackoverflow.com/a/27352963,GET DIAGNOSTICS ROW_COUNT with concurrent statements,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,27353732,27354366,https://stackoverflow.com/q/27353732,https://stackoverflow.com/a/27354366,Is JSON type in PostgreSQL part of transactions?,postgresql,11,True,CC BY-SA 3.0
 stackoverflow,27367497,27369370,https://stackoverflow.com/q/27367497,https://stackoverflow.com/a/27369370,Duplicate key constraint error when inserting to empty table with no sequenced columns,postgresql,2,True,CC BY-SA 3.0
@@ -1923,9 +1763,6 @@ stackoverflow,27986086,27986134,https://stackoverflow.com/q/27986086,https://sta
 stackoverflow,28030536,28034823,https://stackoverflow.com/q/28030536,https://stackoverflow.com/a/28034823,Lock Django DB on 10 concurrent uwsgi workers - how to?,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,28034781,51740772,https://stackoverflow.com/q/28034781,https://stackoverflow.com/a/51740772,Parallel SQLite queries in Node.js,sqlite,2,True,CC BY-SA 4.0
 stackoverflow,28122372,28122679,https://stackoverflow.com/q/28122372,https://stackoverflow.com/a/28122679,Performance of multi threaded read using Ormlite on Android,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,28175364,28183732,https://stackoverflow.com/q/28175364,https://stackoverflow.com/a/28183732,How can I query the transaction-isolation level of an existing postgres session?,postgresql,6,True,CC BY-SA 3.0
-stackoverflow,28175364,35103755,https://stackoverflow.com/q/28175364,https://stackoverflow.com/a/35103755,How can I query the transaction-isolation level of an existing postgres session?,postgresql,45,False,CC BY-SA 4.0
-stackoverflow,28175364,73442132,https://stackoverflow.com/q/28175364,https://stackoverflow.com/a/73442132,How can I query the transaction-isolation level of an existing postgres session?,postgresql,10,False,CC BY-SA 4.0
 stackoverflow,28190731,28200306,https://stackoverflow.com/q/28190731,https://stackoverflow.com/a/28200306,How to save query errors in plpgsql to a table?,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,28226321,28467631,https://stackoverflow.com/q/28226321,https://stackoverflow.com/a/28467631,qt multiple QSqlTableModels edited together in one transaction,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,28226612,28231080,https://stackoverflow.com/q/28226612,https://stackoverflow.com/a/28231080,Are JDBC connections supposed to match the netstat network connections?,postgresql,3,True,CC BY-SA 3.0
@@ -1933,12 +1770,8 @@ stackoverflow,28250376,28251922,https://stackoverflow.com/q/28250376,https://sta
 stackoverflow,28250376,68622735,https://stackoverflow.com/q/28250376,https://stackoverflow.com/a/68622735,Does a procedure run in a transaction in PostgreSQL?,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,28250376,72933827,https://stackoverflow.com/q/28250376,https://stackoverflow.com/a/72933827,Does a procedure run in a transaction in PostgreSQL?,postgresql,7,False,CC BY-SA 4.0
 stackoverflow,28304941,28305713,https://stackoverflow.com/q/28304941,https://stackoverflow.com/a/28305713,Why don't simultaneous updates to the same record in sqlalchemy fail?,postgresql,1,True,CC BY-SA 3.0
-stackoverflow,28337049,28344076,https://stackoverflow.com/q/28337049,https://stackoverflow.com/a/28344076,How do I run transactions in CakePHP3 while retrieving last insert id and work for both PostgreSQL and MySQL?,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,28337049,28345885,https://stackoverflow.com/q/28337049,https://stackoverflow.com/a/28345885,How do I run transactions in CakePHP3 while retrieving last insert id and work for both PostgreSQL and MySQL?,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,28367447,28368736,https://stackoverflow.com/q/28367447,https://stackoverflow.com/a/28368736,Postgres 9.3: Sharelock issue with simple INSERT,postgresql,15,True,CC BY-SA 3.0
 stackoverflow,28367447,69533563,https://stackoverflow.com/q/28367447,https://stackoverflow.com/a/69533563,Postgres 9.3: Sharelock issue with simple INSERT,postgresql,2,False,CC BY-SA 4.0
-stackoverflow,28478358,28478582,https://stackoverflow.com/q/28478358,https://stackoverflow.com/a/28478582,Does SQLiteConnection.BeginTransaction retry when database is locked?,sqlite,3,True,CC BY-SA 4.0
-stackoverflow,28478358,28480319,https://stackoverflow.com/q/28478358,https://stackoverflow.com/a/28480319,Does SQLiteConnection.BeginTransaction retry when database is locked?,sqlite,3,False,CC BY-SA 3.0
 stackoverflow,28485834,28485997,https://stackoverflow.com/q/28485834,https://stackoverflow.com/a/28485997,Using FMDB to Rollback Transactions in Swift,sqlite,5,True,CC BY-SA 3.0
 stackoverflow,28485834,28486293,https://stackoverflow.com/q/28485834,https://stackoverflow.com/a/28486293,Using FMDB to Rollback Transactions in Swift,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,28513790,28781094,https://stackoverflow.com/q/28513790,https://stackoverflow.com/a/28781094,Handle multiple objects for SQLite Database,sqlite,1,True,CC BY-SA 3.0
@@ -2002,8 +1835,6 @@ stackoverflow,30421816,30423972,https://stackoverflow.com/q/30421816,https://sta
 stackoverflow,30478650,41244175,https://stackoverflow.com/q/30478650,https://stackoverflow.com/a/41244175,Android Lollipop 5.0.1 SQLiteLog POSIX Error 11 SQLite Error: 3850,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,30510593,41088159,https://stackoverflow.com/q/30510593,https://stackoverflow.com/a/41088159,How can I use server-side cursors with django and psycopg2?,postgresql,13,True,CC BY-SA 3.0
 stackoverflow,30510593,71848141,https://stackoverflow.com/q/30510593,https://stackoverflow.com/a/71848141,How can I use server-side cursors with django and psycopg2?,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,30511616,30518023,https://stackoverflow.com/q/30511616,https://stackoverflow.com/a/30518023,"Concurrency in embedded (in-proces) databases H2, Hsqldb, Apache Derby, SQLite (JDBC)",sqlite,1,False,CC BY-SA 3.0
-stackoverflow,30511616,30528694,https://stackoverflow.com/q/30511616,https://stackoverflow.com/a/30528694,"Concurrency in embedded (in-proces) databases H2, Hsqldb, Apache Derby, SQLite (JDBC)",sqlite,1,False,CC BY-SA 3.0
 stackoverflow,30542210,30543920,https://stackoverflow.com/q/30542210,https://stackoverflow.com/a/30543920,Is there a way to generate some set of rows exactly once on demand in Postgres?,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,30546187,30547076,https://stackoverflow.com/q/30546187,https://stackoverflow.com/a/30547076,Why does MVCC require locking for DML statements,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,30546187,77118705,https://stackoverflow.com/q/30546187,https://stackoverflow.com/a/77118705,Why does MVCC require locking for DML statements,postgresql,1,False,CC BY-SA 4.0
@@ -2029,19 +1860,9 @@ stackoverflow,31070232,31070490,https://stackoverflow.com/q/31070232,https://sta
 stackoverflow,31072074,31072574,https://stackoverflow.com/q/31072074,https://stackoverflow.com/a/31072574,Unable to Start Simple Transaction in SQlite,sqlite,19,True,CC BY-SA 3.0
 stackoverflow,31231628,31231700,https://stackoverflow.com/q/31231628,https://stackoverflow.com/a/31231700,"When I use a Bound Service in Android, does it run in the background, on its own thread or on the main UI thread?",sqlite,2,True,CC BY-SA 3.0
 stackoverflow,31271929,37040292,https://stackoverflow.com/q/31271929,https://stackoverflow.com/a/37040292,"What is the intended way to increment or decrement a counter value, using Spring 4 data jpa with repositories?",postgresql,3,True,CC BY-SA 3.0
-stackoverflow,31347418,31349165,https://stackoverflow.com/q/31347418,https://stackoverflow.com/a/31349165,Multiple parameterized Delphi SQL updates within a transaction,sqlite,4,True,CC BY-SA 3.0
 stackoverflow,31380188,31380508,https://stackoverflow.com/q/31380188,https://stackoverflow.com/a/31380508,node.js sqlite3 - error when adding rows dynamically,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,31381410,31385517,https://stackoverflow.com/q/31381410,https://stackoverflow.com/a/31385517,Multiple parameterized Delphi SQL updates within a transaction based on previous select query,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,31397575,31419413,https://stackoverflow.com/q/31397575,https://stackoverflow.com/a/31419413,Table Locking in PostgreSQL,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,31465235,31465716,https://stackoverflow.com/q/31465235,https://stackoverflow.com/a/31465716,Update taking a row lock,postgresql,1,True,CC BY-SA 3.0
-stackoverflow,31525725,31527664,https://stackoverflow.com/q/31525725,https://stackoverflow.com/a/31527664,How to handle too many concurrent connections even after using a connection pool?,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,31525725,31586747,https://stackoverflow.com/q/31525725,https://stackoverflow.com/a/31586747,How to handle too many concurrent connections even after using a connection pool?,postgresql,2,False,CC BY-SA 3.0
-stackoverflow,31525725,31607607,https://stackoverflow.com/q/31525725,https://stackoverflow.com/a/31607607,How to handle too many concurrent connections even after using a connection pool?,postgresql,12,True,CC BY-SA 3.0
-stackoverflow,31525725,31643916,https://stackoverflow.com/q/31525725,https://stackoverflow.com/a/31643916,How to handle too many concurrent connections even after using a connection pool?,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,31537204,31537849,https://stackoverflow.com/q/31537204,https://stackoverflow.com/a/31537849,Execute several .sql files in a single transaction using PostgreSQL and bash,postgresql,5,False,CC BY-SA 3.0
-stackoverflow,31537204,31537928,https://stackoverflow.com/q/31537204,https://stackoverflow.com/a/31537928,Execute several .sql files in a single transaction using PostgreSQL and bash,postgresql,13,True,CC BY-SA 3.0
-stackoverflow,31537204,38378603,https://stackoverflow.com/q/31537204,https://stackoverflow.com/a/38378603,Execute several .sql files in a single transaction using PostgreSQL and bash,postgresql,23,False,CC BY-SA 3.0
-stackoverflow,31537204,56820310,https://stackoverflow.com/q/31537204,https://stackoverflow.com/a/56820310,Execute several .sql files in a single transaction using PostgreSQL and bash,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,31541436,31549376,https://stackoverflow.com/q/31541436,https://stackoverflow.com/a/31549376,Thread-safe last_insert_rowid with SQLite3 API (C++),sqlite,3,False,CC BY-SA 3.0
 stackoverflow,31560155,31569937,https://stackoverflow.com/q/31560155,https://stackoverflow.com/a/31569937,"Peewee, SQLite and threading",sqlite,5,True,CC BY-SA 3.0
 stackoverflow,31581954,31583253,https://stackoverflow.com/q/31581954,https://stackoverflow.com/a/31583253,Obtain an unique sequence order number concurrently from PostgreSQL,postgresql,2,False,CC BY-SA 3.0
@@ -2090,7 +1911,6 @@ stackoverflow,32826492,32826921,https://stackoverflow.com/q/32826492,https://sta
 stackoverflow,32826492,32827312,https://stackoverflow.com/q/32826492,https://stackoverflow.com/a/32827312,Should I have a single database connection or one connection per task?,postgresql,4,False,CC BY-SA 3.0
 stackoverflow,32830425,32833965,https://stackoverflow.com/q/32830425,https://stackoverflow.com/a/32833965,Convert String Column to Array Column in Postrgresql 9.3,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,32836324,32836788,https://stackoverflow.com/q/32836324,https://stackoverflow.com/a/32836788,How to query postgres incremental updates since a specified point (a timestamp or a transaction id)?,postgresql,5,True,CC BY-SA 3.0
-stackoverflow,32936749,32938334,https://stackoverflow.com/q/32936749,https://stackoverflow.com/a/32938334,Atomic read and conditional create or update,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,32946852,33046992,https://stackoverflow.com/q/32946852,https://stackoverflow.com/a/33046992,PostgreSQL - implementing a reliable queue,postgresql,7,False,CC BY-SA 3.0
 stackoverflow,32946852,78218317,https://stackoverflow.com/q/32946852,https://stackoverflow.com/a/78218317,PostgreSQL - implementing a reliable queue,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,32955848,32957557,https://stackoverflow.com/q/32955848,https://stackoverflow.com/a/32957557,Use core-data and sqlite c based api simultaneously on same db,sqlite,4,True,CC BY-SA 3.0
@@ -2108,8 +1928,6 @@ stackoverflow,33128531,33162731,https://stackoverflow.com/q/33128531,https://sta
 stackoverflow,33129132,33161556,https://stackoverflow.com/q/33129132,https://stackoverflow.com/a/33161556,Advisory locks or NOWAIT to avoid waiting for locked rows?,postgresql,19,True,CC BY-SA 4.0
 stackoverflow,33177784,33184948,https://stackoverflow.com/q/33177784,https://stackoverflow.com/a/33184948,sqlite3 WAL/SHM files not deleted,sqlite,3,False,CC BY-SA 3.0
 stackoverflow,33330915,33333721,https://stackoverflow.com/q/33330915,https://stackoverflow.com/a/33333721,postgresql 9.4 - prevent app selecting always the latest updated rows,postgresql,2,True,CC BY-SA 3.0
-stackoverflow,33332706,41513159,https://stackoverflow.com/q/33332706,https://stackoverflow.com/a/41513159,Does PostgreSQL run some performance optimizations for read-only transactions,postgresql,17,True,CC BY-SA 3.0
-stackoverflow,33332706,52240324,https://stackoverflow.com/q/33332706,https://stackoverflow.com/a/52240324,Does PostgreSQL run some performance optimizations for read-only transactions,postgresql,13,False,CC BY-SA 4.0
 stackoverflow,33381978,33382181,https://stackoverflow.com/q/33381978,https://stackoverflow.com/a/33382181,PostgreSQL: How to enable autovacuum?,postgresql,44,True,CC BY-SA 3.0
 stackoverflow,33381978,55254787,https://stackoverflow.com/q/33381978,https://stackoverflow.com/a/55254787,PostgreSQL: How to enable autovacuum?,postgresql,2,False,CC BY-SA 4.0
 stackoverflow,33440011,33440371,https://stackoverflow.com/q/33440011,https://stackoverflow.com/a/33440371,Can't INSERT into Sqlite3 database,sqlite,2,True,CC BY-SA 3.0
@@ -2126,7 +1944,6 @@ stackoverflow,33646012,33648607,https://stackoverflow.com/q/33646012,https://sta
 stackoverflow,33650856,33651552,https://stackoverflow.com/q/33650856,https://stackoverflow.com/a/33651552,SQLite transaction not committed,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,33674370,33685033,https://stackoverflow.com/q/33674370,https://stackoverflow.com/a/33685033,Can committing an transaction in PostgreSQL fail?,postgresql,13,True,CC BY-SA 3.0
 stackoverflow,33675967,33678158,https://stackoverflow.com/q/33675967,https://stackoverflow.com/a/33678158,ROLLBACK event triggers in postgresql,postgresql,3,True,CC BY-SA 3.0
-stackoverflow,33697156,33753059,https://stackoverflow.com/q/33697156,https://stackoverflow.com/a/33753059,Sequelize transaction executes a rollback but database not,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,33815267,33815608,https://stackoverflow.com/q/33815267,https://stackoverflow.com/a/33815608,What are the consequences of not ending a database transaction?,postgresql,4,False,CC BY-SA 3.0
 stackoverflow,33815267,33815610,https://stackoverflow.com/q/33815267,https://stackoverflow.com/a/33815610,What are the consequences of not ending a database transaction?,postgresql,20,True,CC BY-SA 4.0
 stackoverflow,33903206,55404753,https://stackoverflow.com/q/33903206,https://stackoverflow.com/a/55404753,postgresql function not found,postgresql,8,False,CC BY-SA 4.0
@@ -2144,7 +1961,6 @@ stackoverflow,34436253,34436479,https://stackoverflow.com/q/34436253,https://sta
 stackoverflow,34436253,34557774,https://stackoverflow.com/q/34436253,https://stackoverflow.com/a/34557774,Transaction in PostgreSql,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,34603983,34692803,https://stackoverflow.com/q/34603983,https://stackoverflow.com/a/34692803,Locking mechanism in postgres/ Deadlocks in postgres. [I am using sqlalchemy],postgresql,4,False,CC BY-SA 3.0
 stackoverflow,34615196,34625877,https://stackoverflow.com/q/34615196,https://stackoverflow.com/a/34625877,Rollback SQLite transaction operations in case of failure,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,34620484,34630035,https://stackoverflow.com/q/34620484,https://stackoverflow.com/a/34630035,Physical lock on DB rows obtained from a JPA PESSIMISTIC lock,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,34700285,34700367,https://stackoverflow.com/q/34700285,https://stackoverflow.com/a/34700367,How to handle transactions with SQLite and Android?,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,34789931,34791377,https://stackoverflow.com/q/34789931,https://stackoverflow.com/a/34791377,postgresql libpqxx - no result after transaction,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,34790630,34790853,https://stackoverflow.com/q/34790630,https://stackoverflow.com/a/34790853,Android SQLite query causing many skipped frames,sqlite,2,True,CC BY-SA 3.0
@@ -2154,10 +1970,8 @@ stackoverflow,34822981,34827862,https://stackoverflow.com/q/34822981,https://sta
 stackoverflow,34834357,34839828,https://stackoverflow.com/q/34834357,https://stackoverflow.com/a/34839828,Optimistic locking queue,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,34912620,34932217,https://stackoverflow.com/q/34912620,https://stackoverflow.com/a/34932217,Postgres: Where does this deadlock come from?,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,34922558,34926592,https://stackoverflow.com/q/34922558,https://stackoverflow.com/a/34926592,Is it necessary to vacuum a SQLite3 database to prevent data-loss?,both,1,True,CC BY-SA 3.0
-stackoverflow,35005959,35006010,https://stackoverflow.com/q/35005959,https://stackoverflow.com/a/35006010,"SQL, how to test concurrent transactions",postgresql,4,True,CC BY-SA 3.0
 stackoverflow,35163911,35163999,https://stackoverflow.com/q/35163911,https://stackoverflow.com/a/35163999,How can I update my Android SQLite database from a thread without access to the Context?,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,35163911,35164050,https://stackoverflow.com/q/35163911,https://stackoverflow.com/a/35164050,How can I update my Android SQLite database from a thread without access to the Context?,sqlite,3,False,CC BY-SA 3.0
-stackoverflow,35171248,39126667,https://stackoverflow.com/q/35171248,https://stackoverflow.com/a/39126667,Setting the transaction isolation level for a H2 via a DataSource,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,35188911,35189303,https://stackoverflow.com/q/35188911,https://stackoverflow.com/a/35189303,How to delete many rows from frequently accessed table,postgresql,7,True,CC BY-SA 4.0
 stackoverflow,35195872,35196017,https://stackoverflow.com/q/35195872,https://stackoverflow.com/a/35196017,How exactly do you do transactions in SQLite?,sqlite,2,True,CC BY-SA 3.0
 stackoverflow,35198241,35198419,https://stackoverflow.com/q/35198241,https://stackoverflow.com/a/35198419,PostgreSQL lock row before delete?,postgresql,3,True,CC BY-SA 3.0
@@ -2170,8 +1984,6 @@ stackoverflow,35432623,35434269,https://stackoverflow.com/q/35432623,https://sta
 stackoverflow,35512825,35584807,https://stackoverflow.com/q/35512825,https://stackoverflow.com/a/35584807,Querydsl + Spring + Transactional ignored,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,35530619,35530907,https://stackoverflow.com/q/35530619,https://stackoverflow.com/a/35530907,sqlite3 in multi-thread mode: what exactly is unsafe to perform?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,35690292,35690433,https://stackoverflow.com/q/35690292,https://stackoverflow.com/a/35690433,"PSQL ""BEGIN TRANSACTION"" statement error",postgresql,4,True,CC BY-SA 3.0
-stackoverflow,35717263,35717477,https://stackoverflow.com/q/35717263,https://stackoverflow.com/a/35717477,How threadsafe is SQLite3?,sqlite,21,True,CC BY-SA 3.0
-stackoverflow,35717263,50488907,https://stackoverflow.com/q/35717263,https://stackoverflow.com/a/50488907,How threadsafe is SQLite3?,sqlite,20,False,CC BY-SA 4.0
 stackoverflow,35853945,35854627,https://stackoverflow.com/q/35853945,https://stackoverflow.com/a/35854627,Can records be inserted while the SELECT statement is executing in PostgreSQL?,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,35865114,35888141,https://stackoverflow.com/q/35865114,https://stackoverflow.com/a/35888141,Database operation hangs when pytest test asserting query result rowcount fails,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,35891032,35920334,https://stackoverflow.com/q/35891032,https://stackoverflow.com/a/35920334,How does SQL serializable transaction works? (SELECT/UPDATE vs INSERT conflict),postgresql,1,True,CC BY-SA 3.0
@@ -2239,7 +2051,6 @@ stackoverflow,38709432,38709971,https://stackoverflow.com/q/38709432,https://sta
 stackoverflow,38735187,38735348,https://stackoverflow.com/q/38735187,https://stackoverflow.com/a/38735348,How does a postgres lock get released on exception,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,38850833,38851463,https://stackoverflow.com/q/38850833,https://stackoverflow.com/a/38851463,Running SQLite operations in another thread,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,38853470,57787303,https://stackoverflow.com/q/38853470,https://stackoverflow.com/a/57787303,Timeout on advisory locks in postgresql,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,38904219,38907696,https://stackoverflow.com/q/38904219,https://stackoverflow.com/a/38907696,PostgreSQL vs. Oracle default transaction management,postgresql,4,False,CC BY-SA 3.0
 stackoverflow,38995304,38995443,https://stackoverflow.com/q/38995304,https://stackoverflow.com/a/38995443,Generate unique barcodes without race conditions,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,39083266,39083492,https://stackoverflow.com/q/39083266,https://stackoverflow.com/a/39083492,Does VACUUM FULL shrink row width after deleting a column?,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,39155955,39171085,https://stackoverflow.com/q/39155955,https://stackoverflow.com/a/39171085,iOS Core Data saveContext method is unsuccessful due to NSSQLiteErrorDomain = 1032,sqlite,1,True,CC BY-SA 3.0
@@ -2255,9 +2066,6 @@ stackoverflow,39458100,39460318,https://stackoverflow.com/q/39458100,https://sta
 stackoverflow,39466866,39475424,https://stackoverflow.com/q/39466866,https://stackoverflow.com/a/39475424,"Why one Clojure JDBC serializable transaction ""sees"" (?) changes made by another transaction?",postgresql,3,True,CC BY-SA 3.0
 stackoverflow,39533547,39533781,https://stackoverflow.com/q/39533547,https://stackoverflow.com/a/39533781,Generalized handling of SQL transaction failures due to isolation level serializable,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,39550510,39556988,https://stackoverflow.com/q/39550510,https://stackoverflow.com/a/39556988,SELECT FOR UPDATE returns zero rows,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,39567266,39567600,https://stackoverflow.com/q/39567266,https://stackoverflow.com/a/39567600,Write Skew anomaly in Oracle and PostgreSQL does not rollback transaction,postgresql,3,False,CC BY-SA 3.0
-stackoverflow,39567266,40203533,https://stackoverflow.com/q/39567266,https://stackoverflow.com/a/40203533,Write Skew anomaly in Oracle and PostgreSQL does not rollback transaction,postgresql,8,True,CC BY-SA 4.0
-stackoverflow,39567266,43902176,https://stackoverflow.com/q/39567266,https://stackoverflow.com/a/43902176,Write Skew anomaly in Oracle and PostgreSQL does not rollback transaction,postgresql,4,False,CC BY-SA 3.0
 stackoverflow,39585279,39586097,https://stackoverflow.com/q/39585279,https://stackoverflow.com/a/39586097,How do I track transactions in PostgreSQL log?,postgresql,21,True,CC BY-SA 3.0
 stackoverflow,39593159,39621218,https://stackoverflow.com/q/39593159,https://stackoverflow.com/a/39621218,Using pytest fixtures and peewee transactions together,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,39593159,64952488,https://stackoverflow.com/q/39593159,https://stackoverflow.com/a/64952488,Using pytest fixtures and peewee transactions together,postgresql,1,False,CC BY-SA 4.0
@@ -2265,13 +2073,10 @@ stackoverflow,39719567,39721631,https://stackoverflow.com/q/39719567,https://sta
 stackoverflow,39719567,39798947,https://stackoverflow.com/q/39719567,https://stackoverflow.com/a/39798947,Not nesting version of @atomic() in Django?,postgresql,5,False,CC BY-SA 3.0
 stackoverflow,39719567,39808352,https://stackoverflow.com/q/39719567,https://stackoverflow.com/a/39808352,Not nesting version of @atomic() in Django?,postgresql,5,False,CC BY-SA 3.0
 stackoverflow,39719567,67487893,https://stackoverflow.com/q/39719567,https://stackoverflow.com/a/67487893,Not nesting version of @atomic() in Django?,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,39727998,39729177,https://stackoverflow.com/q/39727998,https://stackoverflow.com/a/39729177,High write concurrency backend for storing large set/array based data?,sqlite,1,False,CC BY-SA 3.0
-stackoverflow,39727998,39739297,https://stackoverflow.com/q/39727998,https://stackoverflow.com/a/39739297,High write concurrency backend for storing large set/array based data?,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,39785185,39785599,https://stackoverflow.com/q/39785185,https://stackoverflow.com/a/39785599,best way to write data to a sqlite from multiple threads,sqlite,3,False,CC BY-SA 3.0
 stackoverflow,39785185,69635749,https://stackoverflow.com/q/39785185,https://stackoverflow.com/a/69635749,best way to write data to a sqlite from multiple threads,sqlite,1,False,CC BY-SA 4.0
 stackoverflow,39801730,39803490,https://stackoverflow.com/q/39801730,https://stackoverflow.com/a/39803490,How to Log Data in a Realtime Linux Application?,sqlite,1,True,CC BY-SA 3.0
 stackoverflow,39886618,39904051,https://stackoverflow.com/q/39886618,https://stackoverflow.com/a/39904051,Tracking appends to a table in PostgreSQL,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,39940825,39944025,https://stackoverflow.com/q/39940825,https://stackoverflow.com/a/39944025,Why MySQL InnoDB can handle concurrent updates and PostgreSQL can't?,postgresql,5,True,CC BY-SA 3.0
 stackoverflow,40035446,40053192,https://stackoverflow.com/q/40035446,https://stackoverflow.com/a/40053192,Delete the row as soon as a column reaches a specific value,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,40076596,40076912,https://stackoverflow.com/q/40076596,https://stackoverflow.com/a/40076912,Raw sql transactions with golang prepared statements,postgresql,24,True,CC BY-SA 4.0
 stackoverflow,40078164,40084268,https://stackoverflow.com/q/40078164,https://stackoverflow.com/a/40084268,How can I ensure a write has completed in PostgreSQL before releasing a lock?,postgresql,1,True,CC BY-SA 3.0
@@ -2333,8 +2138,6 @@ stackoverflow,42133961,42134341,https://stackoverflow.com/q/42133961,https://sta
 stackoverflow,42177733,42177910,https://stackoverflow.com/q/42177733,https://stackoverflow.com/a/42177910,"Why after each transaction rollback, the table size is increasing in PostgreSQL?",postgresql,2,False,CC BY-SA 3.0
 stackoverflow,42206462,42206836,https://stackoverflow.com/q/42206462,https://stackoverflow.com/a/42206836,"Concurrent access to rows: making locked rows ""invisible""",postgresql,2,True,CC BY-SA 3.0
 stackoverflow,42242065,61432549,https://stackoverflow.com/q/42242065,https://stackoverflow.com/a/61432549,'Database is locked' error while using sqlite3 during atomic transactions,sqlite,2,False,CC BY-SA 4.0
-stackoverflow,42242454,42244681,https://stackoverflow.com/q/42242454,https://stackoverflow.com/a/42244681,Postgres concurrency and serializability. Do I need a SERIALIZABLE isolation level?,postgresql,5,False,CC BY-SA 3.0
-stackoverflow,42242454,43860065,https://stackoverflow.com/q/42242454,https://stackoverflow.com/a/43860065,Postgres concurrency and serializability. Do I need a SERIALIZABLE isolation level?,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,42288808,42303225,https://stackoverflow.com/q/42288808,https://stackoverflow.com/a/42303225,Why does PostgreSQL serializable transaction think this as conflict?,postgresql,42,True,CC BY-SA 3.0
 stackoverflow,42319573,42321817,https://stackoverflow.com/q/42319573,https://stackoverflow.com/a/42321817,Transaction Isolation Across Multiple Tables using PostgreSQL MVCC,postgresql,7,True,CC BY-SA 3.0
 stackoverflow,42319930,42320065,https://stackoverflow.com/q/42319930,https://stackoverflow.com/a/42320065,Is it safe to rely on Postgres' deadlock detection for concurrency control?,postgresql,5,True,CC BY-SA 4.0
@@ -2346,7 +2149,6 @@ stackoverflow,42343154,42344087,https://stackoverflow.com/q/42343154,https://sta
 stackoverflow,42356177,42356293,https://stackoverflow.com/q/42356177,https://stackoverflow.com/a/42356293,Autoincrement value in transactions body,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,42356177,42356660,https://stackoverflow.com/q/42356177,https://stackoverflow.com/a/42356660,Autoincrement value in transactions body,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,42358460,42361114,https://stackoverflow.com/q/42358460,https://stackoverflow.com/a/42361114,sequelize update transaction lock row,postgresql,1,False,CC BY-SA 3.0
-stackoverflow,42436932,42437200,https://stackoverflow.com/q/42436932,https://stackoverflow.com/a/42437200,Transactions not working for my MySQL DB,postgresql,7,True,CC BY-SA 3.0
 stackoverflow,42639161,43057603,https://stackoverflow.com/q/42639161,https://stackoverflow.com/a/43057603,Rails/Postgres - What type of DB lock do I need?,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,42682555,42691112,https://stackoverflow.com/q/42682555,https://stackoverflow.com/a/42691112,Postgres: Do we always need at least 3-4 times free the space of the biggest table?,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,42805205,42808076,https://stackoverflow.com/q/42805205,https://stackoverflow.com/a/42808076,foreign data wrapper concurrent requests,postgresql,3,True,CC BY-SA 3.0
@@ -2385,7 +2187,6 @@ stackoverflow,44174231,44174458,https://stackoverflow.com/q/44174231,https://sta
 stackoverflow,44189588,44190690,https://stackoverflow.com/q/44189588,https://stackoverflow.com/a/44190690,How to avoid race condition in updating model field to newest timestamp,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,44198352,44199335,https://stackoverflow.com/q/44198352,https://stackoverflow.com/a/44199335,Django atomic select for update not locking table for recursive calls?,postgresql,4,True,CC BY-SA 3.0
 stackoverflow,44213809,44214007,https://stackoverflow.com/q/44213809,https://stackoverflow.com/a/44214007,iOS - How to perform sqlite3 write operation correctly in multithreading?,sqlite,1,True,CC BY-SA 3.0
-stackoverflow,44241032,44241610,https://stackoverflow.com/q/44241032,https://stackoverflow.com/a/44241610,"Lock table in Postgres to allow reading by other transactions, but disallow writing",postgresql,8,True,CC BY-SA 3.0
 stackoverflow,44301580,44301987,https://stackoverflow.com/q/44301580,https://stackoverflow.com/a/44301987,How to lock certain columns from being edited for a user in postgresql,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,44301580,44314719,https://stackoverflow.com/q/44301580,https://stackoverflow.com/a/44314719,How to lock certain columns from being edited for a user in postgresql,postgresql,9,False,CC BY-SA 3.0
 stackoverflow,44395561,44400692,https://stackoverflow.com/q/44395561,https://stackoverflow.com/a/44400692,DROP TABLE behaviour in Postgres transactions,postgresql,15,True,CC BY-SA 3.0
@@ -2429,7 +2230,6 @@ stackoverflow,44987365,44988808,https://stackoverflow.com/q/44987365,https://sta
 stackoverflow,45134617,76187712,https://stackoverflow.com/q/45134617,https://stackoverflow.com/a/76187712,How does Rails correctly test code that uses transactions while wrapping each test case in a transaction?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,45144812,45144985,https://stackoverflow.com/q/45144812,https://stackoverflow.com/a/45144985,How to make all class methods run only on single thread? (synchronized class?),sqlite,1,False,CC BY-SA 3.0
 stackoverflow,45144812,45145034,https://stackoverflow.com/q/45144812,https://stackoverflow.com/a/45145034,How to make all class methods run only on single thread? (synchronized class?),sqlite,6,False,CC BY-SA 3.0
-stackoverflow,45162476,45163719,https://stackoverflow.com/q/45162476,https://stackoverflow.com/a/45163719,Read uncommited rows created by postgresql function?,postgresql,8,True,CC BY-SA 3.0
 stackoverflow,45260071,45260335,https://stackoverflow.com/q/45260071,https://stackoverflow.com/a/45260335,Atomically replace one set of rows with another set of rows in Postgres,postgresql,6,True,CC BY-SA 3.0
 stackoverflow,45264494,45266301,https://stackoverflow.com/q/45264494,https://stackoverflow.com/a/45266301,SQLite - multithread read and write in C++,sqlite,2,False,CC BY-SA 3.0
 stackoverflow,45264494,45266579,https://stackoverflow.com/q/45264494,https://stackoverflow.com/a/45266579,SQLite - multithread read and write in C++,sqlite,2,True,CC BY-SA 3.0
@@ -2495,7 +2295,6 @@ stackoverflow,47917611,47919475,https://stackoverflow.com/q/47917611,https://sta
 stackoverflow,47917611,47921342,https://stackoverflow.com/q/47917611,https://stackoverflow.com/a/47921342,"Postgres: ""vacuum"" command does not clean up dead tuples",postgresql,29,True,CC BY-SA 4.0
 stackoverflow,47929841,47930241,https://stackoverflow.com/q/47929841,https://stackoverflow.com/a/47930241,Two concurrent statements writing to database,postgresql,1,True,CC BY-SA 3.0
 stackoverflow,47995982,47997697,https://stackoverflow.com/q/47995982,https://stackoverflow.com/a/47997697,SELECT after WITH returns no rows if in an explicit transaction,postgresql,1,True,CC BY-SA 3.0
-stackoverflow,48048524,48049217,https://stackoverflow.com/q/48048524,https://stackoverflow.com/a/48049217,"Is an ACID complaint SQL database is still ""ACID"" even when not explicitly using transactions?",postgresql,3,True,CC BY-SA 3.0
 stackoverflow,48151963,48152190,https://stackoverflow.com/q/48151963,https://stackoverflow.com/a/48152190,Is it possible to have multiple upsert operations in Postgres that are atomic?,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,48152797,48153178,https://stackoverflow.com/q/48152797,https://stackoverflow.com/a/48153178,What is the difference in executing a single select query in read committed versus repeatable read transaction?,postgresql,3,True,CC BY-SA 3.0
 stackoverflow,48153385,48176620,https://stackoverflow.com/q/48153385,https://stackoverflow.com/a/48176620,Postgresql explicit VACUUM vs. auto-VACUUM: Differences? Recommendations?,postgresql,9,False,CC BY-SA 3.0
@@ -2521,8 +2320,6 @@ stackoverflow,49147149,49152224,https://stackoverflow.com/q/49147149,https://sta
 stackoverflow,49166266,49170770,https://stackoverflow.com/q/49166266,https://stackoverflow.com/a/49170770,Java method synchronization and database read/write,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,49272719,49286562,https://stackoverflow.com/q/49272719,https://stackoverflow.com/a/49286562,UPDATE statement hangs because of locks,postgresql,2,True,CC BY-SA 3.0
 stackoverflow,49363290,49364794,https://stackoverflow.com/q/49363290,https://stackoverflow.com/a/49364794,How commit and rollback exactly works in databases?,postgresql,2,False,CC BY-SA 3.0
-stackoverflow,49414519,49425872,https://stackoverflow.com/q/49414519,https://stackoverflow.com/a/49425872,MySQL interprets SERIALIZABLE less strenuously than PostgreSQL. Is it correct?,postgresql,9,True,CC BY-SA 4.0
-stackoverflow,49414519,54383670,https://stackoverflow.com/q/49414519,https://stackoverflow.com/a/54383670,MySQL interprets SERIALIZABLE less strenuously than PostgreSQL. Is it correct?,postgresql,5,False,CC BY-SA 4.0
 stackoverflow,49660810,49661491,https://stackoverflow.com/q/49660810,https://stackoverflow.com/a/49661491,PostgreSQL vacuuming a frequently updating jsonb field,postgresql,1,False,CC BY-SA 3.0
 stackoverflow,49688137,49688648,https://stackoverflow.com/q/49688137,https://stackoverflow.com/a/49688648,Postgresql - large delete from 500Gb DB / auto-vacuum?,postgresql,3,False,CC BY-SA 3.0
 stackoverflow,49688137,61646497,https://stackoverflow.com/q/49688137,https://stackoverflow.com/a/61646497,Postgresql - large delete from 500Gb DB / auto-vacuum?,postgresql,1,False,CC BY-SA 4.0
@@ -2540,7 +2337,6 @@ stackoverflow,50189757,50192906,https://stackoverflow.com/q/50189757,https://sta
 stackoverflow,50305259,50369031,https://stackoverflow.com/q/50305259,https://stackoverflow.com/a/50369031,Locking row that is being currently inserted to avoid race conditions when reading same,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,50322967,50326078,https://stackoverflow.com/q/50322967,https://stackoverflow.com/a/50326078,postgresql Transaction isolation level 4 not supported,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,50325195,50326861,https://stackoverflow.com/q/50325195,https://stackoverflow.com/a/50326861,Lock a table with ACCESS EXCLUSIVE using psycopg2,postgresql,3,True,CC BY-SA 4.0
-stackoverflow,50392243,50398214,https://stackoverflow.com/q/50392243,https://stackoverflow.com/a/50398214,MySQL / PostgreSQL - Is this possible to perform parallel write in a transaction?,postgresql,10,True,CC BY-SA 4.0
 stackoverflow,50413623,50414359,https://stackoverflow.com/q/50413623,https://stackoverflow.com/a/50414359,PostgreSQL LOGGED and UNLOGGED table performance comparison with LOCK TABLE usage,postgresql,5,True,CC BY-SA 4.0
 stackoverflow,50429589,50429875,https://stackoverflow.com/q/50429589,https://stackoverflow.com/a/50429875,Is commit used on the connect or cursor?,sqlite,4,False,CC BY-SA 4.0
 stackoverflow,50429589,50430135,https://stackoverflow.com/q/50429589,https://stackoverflow.com/a/50430135,Is commit used on the connect or cursor?,sqlite,5,False,CC BY-SA 4.0
@@ -2550,9 +2346,6 @@ stackoverflow,50471607,50472996,https://stackoverflow.com/q/50471607,https://sta
 stackoverflow,50471607,52732469,https://stackoverflow.com/q/50471607,https://stackoverflow.com/a/52732469,two phase commit in nodeJS application,postgresql,2,False,CC BY-SA 4.0
 stackoverflow,50564493,50564747,https://stackoverflow.com/q/50564493,https://stackoverflow.com/a/50564747,Guarantee uniqueness of speciifc values using REPEATABLE READ,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,50695430,50799561,https://stackoverflow.com/q/50695430,https://stackoverflow.com/a/50799561,Postgresql Devart EF : The underlying provider failed on Open,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,50711584,50713475,https://stackoverflow.com/q/50711584,https://stackoverflow.com/a/50713475,Difference in Repeatable Read Semantics in MySQL and PostgreSQL,postgresql,3,True,CC BY-SA 4.0
-stackoverflow,50725403,50733640,https://stackoverflow.com/q/50725403,https://stackoverflow.com/a/50733640,Behavior of PostgreSQL isolation levels,postgresql,10,True,CC BY-SA 4.0
-stackoverflow,50725403,50759496,https://stackoverflow.com/q/50725403,https://stackoverflow.com/a/50759496,Behavior of PostgreSQL isolation levels,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,50745282,50745811,https://stackoverflow.com/q/50745282,https://stackoverflow.com/a/50745811,Postgres's serializable transaction blocks concurrent write,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,50745389,50745715,https://stackoverflow.com/q/50745389,https://stackoverflow.com/a/50745715,Can a transaction be committed and serialized before others previously committed?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,50782987,50788021,https://stackoverflow.com/q/50782987,https://stackoverflow.com/a/50788021,Drop index locks,postgresql,11,False,CC BY-SA 4.0
@@ -2602,8 +2395,6 @@ stackoverflow,52641732,52782479,https://stackoverflow.com/q/52641732,https://sta
 stackoverflow,52641732,72537454,https://stackoverflow.com/q/52641732,https://stackoverflow.com/a/72537454,Disable wrapping migration in a transaction with Node db-migrate,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,52802721,52802893,https://stackoverflow.com/q/52802721,https://stackoverflow.com/a/52802893,Transactions handling in System.Data.Sqlite,sqlite,3,False,CC BY-SA 4.0
 stackoverflow,52802721,52803564,https://stackoverflow.com/q/52802721,https://stackoverflow.com/a/52803564,Transactions handling in System.Data.Sqlite,sqlite,1,False,CC BY-SA 4.0
-stackoverflow,52891978,52893497,https://stackoverflow.com/q/52891978,https://stackoverflow.com/a/52893497,Hibernate optimistic locking different behavior between Postgres and MariaDb,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,52943998,52952941,https://stackoverflow.com/q/52943998,https://stackoverflow.com/a/52952941,Basic concurrent SQLite writer in Python,sqlite,7,True,CC BY-SA 4.0
 stackoverflow,53045634,53047262,https://stackoverflow.com/q/53045634,https://stackoverflow.com/a/53047262,How to implement an optimistic (or pessimistic) locking when using two databases that need to be in sync?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,53088738,53089825,https://stackoverflow.com/q/53088738,https://stackoverflow.com/a/53089825,Long running function locking the database?,postgresql,2,False,CC BY-SA 4.0
 stackoverflow,53109765,53111464,https://stackoverflow.com/q/53109765,https://stackoverflow.com/a/53111464,Postgres trigger and row locking,postgresql,2,True,CC BY-SA 4.0
@@ -2614,7 +2405,6 @@ stackoverflow,53214740,53217296,https://stackoverflow.com/q/53214740,https://sta
 stackoverflow,53214740,59650733,https://stackoverflow.com/q/53214740,https://stackoverflow.com/a/59650733,"""ERROR: invalid transaction termination"" when trying to execute a procedure with nested transaction control",postgresql,5,False,CC BY-SA 4.0
 stackoverflow,53214740,75871591,https://stackoverflow.com/q/53214740,https://stackoverflow.com/a/75871591,"""ERROR: invalid transaction termination"" when trying to execute a procedure with nested transaction control",postgresql,1,False,CC BY-SA 4.0
 stackoverflow,53214740,76817889,https://stackoverflow.com/q/53214740,https://stackoverflow.com/a/76817889,"""ERROR: invalid transaction termination"" when trying to execute a procedure with nested transaction control",postgresql,1,False,CC BY-SA 4.0
-stackoverflow,53288584,53289263,https://stackoverflow.com/q/53288584,https://stackoverflow.com/a/53289263,SELECT ... FOR UPDATE SKIP LOCKED in REPETABLE READ transactions,postgresql,25,True,CC BY-SA 4.0
 stackoverflow,53394269,69511734,https://stackoverflow.com/q/53394269,https://stackoverflow.com/a/69511734,How to implement `BEGIN ATOMIC` in PostgreSQL,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,53444258,53454451,https://stackoverflow.com/q/53444258,https://stackoverflow.com/a/53454451,Python transactions help needed for master-detail table insertion,sqlite,1,True,CC BY-SA 4.0
 stackoverflow,53529268,53529462,https://stackoverflow.com/q/53529268,https://stackoverflow.com/a/53529462,PostgreSQL select query on table that is being updated,postgresql,2,True,CC BY-SA 4.0
@@ -2625,11 +2415,9 @@ stackoverflow,53659206,54836969,https://stackoverflow.com/q/53659206,https://sta
 stackoverflow,53659206,57445737,https://stackoverflow.com/q/53659206,https://stackoverflow.com/a/57445737,Disabling sqlite Write-Ahead logging in Android Pie,sqlite,4,False,CC BY-SA 4.0
 stackoverflow,53710989,53712208,https://stackoverflow.com/q/53710989,https://stackoverflow.com/a/53712208,How to showcase the work of MVCC with several parallel sessions in PostgreSQL?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,53752119,53753038,https://stackoverflow.com/q/53752119,https://stackoverflow.com/a/53753038,Visibility of other transactions inside given one,postgresql,3,True,CC BY-SA 4.0
-stackoverflow,53763746,53764138,https://stackoverflow.com/q/53763746,https://stackoverflow.com/a/53764138,How to unlock row in Postgres,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,53874554,53874680,https://stackoverflow.com/q/53874554,https://stackoverflow.com/a/53874680,How do you handle stale data with multiple threads?,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,53980719,53994065,https://stackoverflow.com/q/53980719,https://stackoverflow.com/a/53994065,Setting autovacuum on partitioned tables in Postgres 11,postgresql,5,True,CC BY-SA 4.0
 stackoverflow,54000487,54127682,https://stackoverflow.com/q/54000487,https://stackoverflow.com/a/54127682,What is the default transaction row level in Postgres and/or LOCK used by default in Sequelize.js,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,54001897,54014003,https://stackoverflow.com/q/54001897,https://stackoverflow.com/a/54014003,sqlite incremental data backup every 5 minute,sqlite,1,False,CC BY-SA 4.0
 stackoverflow,54004294,54009065,https://stackoverflow.com/q/54004294,https://stackoverflow.com/a/54009065,How to share database over different threads in python,sqlite,1,False,CC BY-SA 4.0
 stackoverflow,54038185,54038509,https://stackoverflow.com/q/54038185,https://stackoverflow.com/a/54038509,pg_advisory_lock works but not pg_try_advisory_lock,postgresql,2,False,CC BY-SA 4.0
 stackoverflow,54104736,66071322,https://stackoverflow.com/q/54104736,https://stackoverflow.com/a/66071322,how to handle sequelize transaction properly,postgresql,1,False,CC BY-SA 4.0
@@ -2657,8 +2445,6 @@ stackoverflow,55093428,55096739,https://stackoverflow.com/q/55093428,https://sta
 stackoverflow,55156176,55158011,https://stackoverflow.com/q/55156176,https://stackoverflow.com/a/55158011,How to rollback my delete data in Postgres after delete operation?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,55199589,55199854,https://stackoverflow.com/q/55199589,https://stackoverflow.com/a/55199854,postgres: update a row on conflict insert and return old values,postgresql,8,True,CC BY-SA 4.0
 stackoverflow,55254236,55254962,https://stackoverflow.com/q/55254236,https://stackoverflow.com/a/55254962,Do I need higher transaction isolation to make constraints work reliably in PostgreSQL?,postgresql,7,True,CC BY-SA 4.0
-stackoverflow,55325256,55326830,https://stackoverflow.com/q/55325256,https://stackoverflow.com/a/55326830,Does Serializable isolation level protect databases against ACIDRain attack?,postgresql,4,False,CC BY-SA 4.0
-stackoverflow,55325256,55333179,https://stackoverflow.com/q/55325256,https://stackoverflow.com/a/55333179,Does Serializable isolation level protect databases against ACIDRain attack?,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,55501079,55501748,https://stackoverflow.com/q/55501079,https://stackoverflow.com/a/55501748,Adding @Transactional is breaking UnitTests by stopping JPA from fetching the foreign keys,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,55516644,55518557,https://stackoverflow.com/q/55516644,https://stackoverflow.com/a/55518557,PostgreSQL's Repeatable Read Allows Phantom Reads But its document says that it does not allow,postgresql,16,True,CC BY-SA 4.0
 stackoverflow,55516644,74104386,https://stackoverflow.com/q/55516644,https://stackoverflow.com/a/74104386,PostgreSQL's Repeatable Read Allows Phantom Reads But its document says that it does not allow,postgresql,2,False,CC BY-SA 4.0
@@ -2700,13 +2486,10 @@ stackoverflow,57086104,57087426,https://stackoverflow.com/q/57086104,https://sta
 stackoverflow,57123453,57717533,https://stackoverflow.com/q/57123453,https://stackoverflow.com/a/57717533,How to use Diesel with SQLite connections and avoid `database is locked` type of errors,sqlite,18,True,CC BY-SA 4.0
 stackoverflow,57123453,58299335,https://stackoverflow.com/q/57123453,https://stackoverflow.com/a/58299335,How to use Diesel with SQLite connections and avoid `database is locked` type of errors,sqlite,2,False,CC BY-SA 4.0
 stackoverflow,57177235,57178025,https://stackoverflow.com/q/57177235,https://stackoverflow.com/a/57178025,Copy data from table to table with batches postgres?,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,57187476,57250190,https://stackoverflow.com/q/57187476,https://stackoverflow.com/a/57250190,How to pick transaction isolation levels?,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,57187476,57323231,https://stackoverflow.com/q/57187476,https://stackoverflow.com/a/57323231,How to pick transaction isolation levels?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,57245060,57297596,https://stackoverflow.com/q/57245060,https://stackoverflow.com/a/57297596,"How To Insert Data concurrently with the libpqxx API? (PostgreSQL,threads)",postgresql,3,True,CC BY-SA 4.0
 stackoverflow,57410911,77149325,https://stackoverflow.com/q/57410911,https://stackoverflow.com/a/77149325,Postgres session is blocked by PID 0 (because of .Net core transactions?),postgresql,1,False,CC BY-SA 4.0
 stackoverflow,57452628,57453186,https://stackoverflow.com/q/57452628,https://stackoverflow.com/a/57453186,Can i wait for sqlite lock to be released on the cli?,sqlite,5,True,CC BY-SA 4.0
 stackoverflow,57678708,57686991,https://stackoverflow.com/q/57678708,https://stackoverflow.com/a/57686991,How can this SQL command cause phantom read?,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,57681970,57813316,https://stackoverflow.com/q/57681970,https://stackoverflow.com/a/57813316,PSQLException and lock issue when trigger added on table,postgresql,6,True,CC BY-SA 4.0
 stackoverflow,57686036,57686630,https://stackoverflow.com/q/57686036,https://stackoverflow.com/a/57686630,"How to handle concurrent insert to DB, if insert depends on previous record?",postgresql,3,True,CC BY-SA 4.0
 stackoverflow,57703319,57705682,https://stackoverflow.com/q/57703319,https://stackoverflow.com/a/57705682,How do table locks and row locks interact with each other in PostgreSQL?,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,57705883,57717090,https://stackoverflow.com/q/57705883,https://stackoverflow.com/a/57717090,How can I update specific value from my JSON type column,postgresql,4,True,CC BY-SA 4.0
@@ -2787,8 +2570,6 @@ stackoverflow,61643550,61644295,https://stackoverflow.com/q/61643550,https://sta
 stackoverflow,61740121,61740342,https://stackoverflow.com/q/61740121,https://stackoverflow.com/a/61740342,Transactions with IF statements,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,61781595,61783446,https://stackoverflow.com/q/61781595,https://stackoverflow.com/a/61783446,Postgres read commited doesn't re read updated row,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,61859989,61869861,https://stackoverflow.com/q/61859989,https://stackoverflow.com/a/61869861,Why Pessimistic triggers a deadlock,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,62065845,62066649,https://stackoverflow.com/q/62065845,https://stackoverflow.com/a/62066649,is postgres UPSERT fully atomic/thread safe?,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,62065845,75270157,https://stackoverflow.com/q/62065845,https://stackoverflow.com/a/75270157,is postgres UPSERT fully atomic/thread safe?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,62323429,62327209,https://stackoverflow.com/q/62323429,https://stackoverflow.com/a/62327209,Multiple worker threads and Database synchronization,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,62329361,62333178,https://stackoverflow.com/q/62329361,https://stackoverflow.com/a/62333178,Query on statistics shown on pg_stat_progress_vacuum,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,62398808,62398854,https://stackoverflow.com/q/62398808,https://stackoverflow.com/a/62398854,Update rows in a summary table with min and max values from a related table using a trigger,postgresql,2,False,CC BY-SA 4.0
@@ -2810,7 +2591,6 @@ stackoverflow,62649971,73967546,https://stackoverflow.com/q/62649971,https://sta
 stackoverflow,62861964,62870187,https://stackoverflow.com/q/62861964,https://stackoverflow.com/a/62870187,PostgreSQL Gap lock by SELECT ... FOR UPDATE,postgresql,4,True,CC BY-SA 4.0
 stackoverflow,62878611,62879458,https://stackoverflow.com/q/62878611,https://stackoverflow.com/a/62879458,Postgresql auto-vacuuming taking too long,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,62878611,62880728,https://stackoverflow.com/q/62878611,https://stackoverflow.com/a/62880728,Postgresql auto-vacuuming taking too long,postgresql,3,False,CC BY-SA 4.0
-stackoverflow,63149069,63158429,https://stackoverflow.com/q/63149069,https://stackoverflow.com/a/63158429,PostgreSQL - MVCC (multi-version concurrency control) - When is actual lock acquired?,postgresql,4,True,CC BY-SA 4.0
 stackoverflow,63225904,63230536,https://stackoverflow.com/q/63225904,https://stackoverflow.com/a/63230536,Is it possible to set Postgres Isolation level for SSIS pipeline?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,63253395,63255904,https://stackoverflow.com/q/63253395,https://stackoverflow.com/a/63255904,Deadlock involving SELECT FOR UPDATE,postgresql,9,True,CC BY-SA 4.0
 stackoverflow,63302438,63303248,https://stackoverflow.com/q/63302438,https://stackoverflow.com/a/63303248,PreparedStatement Batch Insert/Update - DeadLock Issue,postgresql,1,True,CC BY-SA 4.0
@@ -2819,8 +2599,6 @@ stackoverflow,63374384,63473369,https://stackoverflow.com/q/63374384,https://sta
 stackoverflow,63374384,63499338,https://stackoverflow.com/q/63374384,https://stackoverflow.com/a/63499338,Is there a way to show everything that was changed in a PostgreSQL database during a transaction?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,63393090,63394572,https://stackoverflow.com/q/63393090,https://stackoverflow.com/a/63394572,Updating states using optimistic locking and transactions in Postgres?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,63418001,66362817,https://stackoverflow.com/q/63418001,https://stackoverflow.com/a/66362817,Debezium Embedded Engine with AWS Kinesis - PostgreSQL snapshot load and Transaction metadata stream,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,63485415,63490097,https://stackoverflow.com/q/63485415,https://stackoverflow.com/a/63490097,Schema pg_dump failed due to a Lock on a table,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,63485415,63491624,https://stackoverflow.com/q/63485415,https://stackoverflow.com/a/63491624,Schema pg_dump failed due to a Lock on a table,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,63489949,63491495,https://stackoverflow.com/q/63489949,https://stackoverflow.com/a/63491495,How to roll back a transaction on error in PostgreSQL?,postgresql,18,True,CC BY-SA 4.0
 stackoverflow,63543382,63545014,https://stackoverflow.com/q/63543382,https://stackoverflow.com/a/63545014,Postgres: Repercussions to killing a large transaction?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,63543382,63553959,https://stackoverflow.com/q/63543382,https://stackoverflow.com/a/63553959,Postgres: Repercussions to killing a large transaction?,postgresql,2,True,CC BY-SA 4.0
@@ -2858,8 +2636,6 @@ stackoverflow,64992893,64993913,https://stackoverflow.com/q/64992893,https://sta
 stackoverflow,65053753,65056932,https://stackoverflow.com/q/65053753,https://stackoverflow.com/a/65056932,How does Postgres atomically updates secondary indices?,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,65309581,65310554,https://stackoverflow.com/q/65309581,https://stackoverflow.com/a/65310554,Understanding Postres Deadlock,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,65329169,65329345,https://stackoverflow.com/q/65329169,https://stackoverflow.com/a/65329345,Ungranted access exclusive lock blocks access share lock,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,65342418,65342565,https://stackoverflow.com/q/65342418,https://stackoverflow.com/a/65342565,Different default error handling in Oracle and PostgreSQL,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,65342418,65342803,https://stackoverflow.com/q/65342418,https://stackoverflow.com/a/65342803,Different default error handling in Oracle and PostgreSQL,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,65361340,65361497,https://stackoverflow.com/q/65361340,https://stackoverflow.com/a/65361497,How to prevent concurrent function invocations?,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,65365653,65366065,https://stackoverflow.com/q/65365653,https://stackoverflow.com/a/65366065,How to write a Postgres SELECT FOR UPDATE when using the EXCEPT set operator?,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,65389027,76532933,https://stackoverflow.com/q/65389027,https://stackoverflow.com/a/76532933,Create index if not exists with locks in Postgresql,postgresql,2,False,CC BY-SA 4.0
@@ -2892,7 +2668,6 @@ stackoverflow,66416245,66422971,https://stackoverflow.com/q/66416245,https://sta
 stackoverflow,66426720,66426884,https://stackoverflow.com/q/66426720,https://stackoverflow.com/a/66426884,Create Table in transaction in SQLite in-memory database not being rolled back,sqlite,1,True,CC BY-SA 4.0
 stackoverflow,66467635,66467915,https://stackoverflow.com/q/66467635,https://stackoverflow.com/a/66467915,Resolve write after read race condition,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,66577129,66577737,https://stackoverflow.com/q/66577129,https://stackoverflow.com/a/66577737,Does transaction lock row in postgres or only select?,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,66737782,66738599,https://stackoverflow.com/q/66737782,https://stackoverflow.com/a/66738599,Doing either SELECT or INSERT,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,66780139,66781350,https://stackoverflow.com/q/66780139,https://stackoverflow.com/a/66781350,"concurrent UPDATE, make the other transactions fail when commiting",postgresql,2,False,CC BY-SA 4.0
 stackoverflow,66789782,66790435,https://stackoverflow.com/q/66789782,https://stackoverflow.com/a/66790435,Serializable Isolation Level Confusion - Write Skew (Postgres),postgresql,3,False,CC BY-SA 4.0
 stackoverflow,66807351,66813855,https://stackoverflow.com/q/66807351,https://stackoverflow.com/a/66813855,PostgreSQL transaction level guarantees for foreign key consistency in read only transactions,postgresql,2,True,CC BY-SA 4.0
@@ -2981,7 +2756,6 @@ stackoverflow,70400102,70400635,https://stackoverflow.com/q/70400102,https://sta
 stackoverflow,70416105,70417102,https://stackoverflow.com/q/70416105,https://stackoverflow.com/a/70417102,"How to select a row, lock it, update it, then select again?",postgresql,3,True,CC BY-SA 4.0
 stackoverflow,70499116,70499780,https://stackoverflow.com/q/70499116,https://stackoverflow.com/a/70499780,Performance issue when using multiple threads with sqlite3,sqlite,1,True,CC BY-SA 4.0
 stackoverflow,70545604,70545788,https://stackoverflow.com/q/70545604,https://stackoverflow.com/a/70545788,How to use results from first query in later queries within a DB Transaction,postgresql,2,False,CC BY-SA 4.0
-stackoverflow,70729375,70729563,https://stackoverflow.com/q/70729375,https://stackoverflow.com/a/70729563,How to acquire lock on a table and not let other transaction get read access?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,70733146,70733539,https://stackoverflow.com/q/70733146,https://stackoverflow.com/a/70733539,Java SQLite: Is it necessary to call rollback when auto commit is false and a transaction fails?,sqlite,1,True,CC BY-SA 4.0
 stackoverflow,70834840,70834954,https://stackoverflow.com/q/70834840,https://stackoverflow.com/a/70834954,Problem with locks while moving table to different schema in postgres,postgresql,5,True,CC BY-SA 4.0
 stackoverflow,70844225,70844398,https://stackoverflow.com/q/70844225,https://stackoverflow.com/a/70844398,Preventing double spend in insert-only postgres db/sqlalchemy,postgresql,1,True,CC BY-SA 4.0
@@ -3040,15 +2814,12 @@ stackoverflow,72373842,72375062,https://stackoverflow.com/q/72373842,https://sta
 stackoverflow,72373842,74642098,https://stackoverflow.com/q/72373842,https://stackoverflow.com/a/74642098,Are there any ways to get SQL queries by transaction id or process in PostgreSQL log?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72429643,72429757,https://stackoverflow.com/q/72429643,https://stackoverflow.com/a/72429757,Atomically update flag in Postgres?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72480465,72513550,https://stackoverflow.com/q/72480465,https://stackoverflow.com/a/72513550,How to allow only one request to perform action and reject all other concurrent requests?,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,72509513,72540710,https://stackoverflow.com/q/72509513,https://stackoverflow.com/a/72540710,Is this SQL safe enough to handle user balance transaction?,postgresql,4,True,CC BY-SA 4.0
 stackoverflow,72555152,72555542,https://stackoverflow.com/q/72555152,https://stackoverflow.com/a/72555542,Postgres - pg_statistic vacuum timeout,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,72608581,72609644,https://stackoverflow.com/q/72608581,https://stackoverflow.com/a/72609644,How to deadlock an INSERT query in PostgreSQL,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72608581,72621759,https://stackoverflow.com/q/72608581,https://stackoverflow.com/a/72621759,How to deadlock an INSERT query in PostgreSQL,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,72653327,72655070,https://stackoverflow.com/q/72653327,https://stackoverflow.com/a/72655070,SQL Error [0A000]: ERROR: FOR UPDATE cannot be applied on the nullable side of the outer join,postgresql,4,True,CC BY-SA 4.0
 stackoverflow,72685986,72713004,https://stackoverflow.com/q/72685986,https://stackoverflow.com/a/72713004,How can I do a read-create transaction with Npgsql?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,72718206,72719999,https://stackoverflow.com/q/72718206,https://stackoverflow.com/a/72719999,serializable snapshot isolation and select for update,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,72736400,72737264,https://stackoverflow.com/q/72736400,https://stackoverflow.com/a/72737264,How to ensure sum of amounts in one table is less than the amount of another?,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,72838226,72840158,https://stackoverflow.com/q/72838226,https://stackoverflow.com/a/72840158,Is it really safe that running `UPDATE t SET v=v-1 WHERE id= ? and v>0` without pessimistic row locking? (MySQL/Postgres/Oracle),postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72857679,73050085,https://stackoverflow.com/q/72857679,https://stackoverflow.com/a/73050085,Spring Transactional annotation with readOnly don't apply (+Hibernate),postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72907576,72908129,https://stackoverflow.com/q/72907576,https://stackoverflow.com/a/72908129,Why is Postgres idle transaction not terminated?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,72932231,72933050,https://stackoverflow.com/q/72932231,https://stackoverflow.com/a/72933050,"How to find tables processed by VACCUM(FULL, ANALYZE) but not VERBOSE",postgresql,2,True,CC BY-SA 4.0
@@ -3056,12 +2827,9 @@ stackoverflow,72956645,72956777,https://stackoverflow.com/q/72956645,https://sta
 stackoverflow,73156417,73157720,https://stackoverflow.com/q/73156417,https://stackoverflow.com/a/73157720,Is Two Phase Commit suitable to ensure atomicity when sending an email?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,73375100,73432051,https://stackoverflow.com/q/73375100,https://stackoverflow.com/a/73432051,SQLite3 wrong values when multithreading,sqlite,1,True,CC BY-SA 4.0
 stackoverflow,73512837,73525075,https://stackoverflow.com/q/73512837,https://stackoverflow.com/a/73525075,Do default Tranactions in postgresql provide any benefit when only the last statement is writing?,postgresql,1,False,CC BY-SA 4.0
-stackoverflow,73635216,73640668,https://stackoverflow.com/q/73635216,https://stackoverflow.com/a/73640668,Precedence graphs for transactions and MVCC databases,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,73679348,73680578,https://stackoverflow.com/q/73679348,https://stackoverflow.com/a/73680578,Is there a way to ensure that inserts do not happen until after all data is collected for that row?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,73714114,79051572,https://stackoverflow.com/q/73714114,https://stackoverflow.com/a/79051572,Trigger that is only executed once at the end of a transaction,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,73728406,73728877,https://stackoverflow.com/q/73728406,https://stackoverflow.com/a/73728877,localizing a transaction within a procedure externally,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,73754721,73982422,https://stackoverflow.com/q/73754721,https://stackoverflow.com/a/73982422,typeorm select and update lock not working,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,73785929,73789797,https://stackoverflow.com/q/73785929,https://stackoverflow.com/a/73789797,Read queries and Transactions,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,73791838,73791959,https://stackoverflow.com/q/73791838,https://stackoverflow.com/a/73791959,Using a PostgreSQL function inside a loop,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,73791838,73791993,https://stackoverflow.com/q/73791838,https://stackoverflow.com/a/73791993,Using a PostgreSQL function inside a loop,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,73803486,73803559,https://stackoverflow.com/q/73803486,https://stackoverflow.com/a/73803559,Do I need to worry about race conditions even when using a single sql update call?,postgresql,2,True,CC BY-SA 4.0
@@ -3146,14 +2914,11 @@ stackoverflow,76829803,76832363,https://stackoverflow.com/q/76829803,https://sta
 stackoverflow,76883376,76883429,https://stackoverflow.com/q/76883376,https://stackoverflow.com/a/76883429,"Postgres set local ""special case""",postgresql,3,False,CC BY-SA 4.0
 stackoverflow,76905754,76910651,https://stackoverflow.com/q/76905754,https://stackoverflow.com/a/76910651,Union insert SQL trick,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,76910177,76910283,https://stackoverflow.com/q/76910177,https://stackoverflow.com/a/76910283,Rails ActiveRecord::Base.transaction not reversing when one resource fails to create,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,76962111,76963216,https://stackoverflow.com/q/76962111,https://stackoverflow.com/a/76963216,Postgresql invalid transaction termination when calling procedure,postgresql,6,True,CC BY-SA 4.0
 stackoverflow,76996901,76997959,https://stackoverflow.com/q/76996901,https://stackoverflow.com/a/76997959,How can I have application concurrency control + no retries via postgres locks?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,77052193,77052403,https://stackoverflow.com/q/77052193,https://stackoverflow.com/a/77052403,Transactions in supabase,postgresql,13,True,CC BY-SA 4.0
 stackoverflow,77124563,77125283,https://stackoverflow.com/q/77124563,https://stackoverflow.com/a/77125283,The stored procedure blocks vacuum to remove dead row,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,77173995,77174578,https://stackoverflow.com/q/77173995,https://stackoverflow.com/a/77174578,Rails pessimistic locking strategy not working in a Rails 7 / Postgresql app,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,77215580,77215749,https://stackoverflow.com/q/77215580,https://stackoverflow.com/a/77215749,`select for update` does not return updated row when another process updated a foreign key in that row and select joins two tables,postgresql,1,True,CC BY-SA 4.0
-stackoverflow,77243796,77243832,https://stackoverflow.com/q/77243796,https://stackoverflow.com/a/77243832,How to restrict the maximum duration of Postgres transactions?,postgresql,2,True,CC BY-SA 4.0
-stackoverflow,77243796,79437412,https://stackoverflow.com/q/77243796,https://stackoverflow.com/a/79437412,How to restrict the maximum duration of Postgres transactions?,postgresql,1,False,CC BY-SA 4.0
 stackoverflow,77365070,77367191,https://stackoverflow.com/q/77365070,https://stackoverflow.com/a/77367191,Does Serializable isolation level block read queries in Postgres,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,77380297,77390852,https://stackoverflow.com/q/77380297,https://stackoverflow.com/a/77390852,"In WAL mode, does SQLite re-evaluate the WHERE-clause whenever another transaction commits first?",sqlite,1,True,CC BY-SA 4.0
 stackoverflow,77422621,77427411,https://stackoverflow.com/q/77422621,https://stackoverflow.com/a/77427411,Race condition with versioning,postgresql,1,True,CC BY-SA 4.0
@@ -3199,7 +2964,6 @@ stackoverflow,78331748,78332455,https://stackoverflow.com/q/78331748,https://sta
 stackoverflow,78429003,78429270,https://stackoverflow.com/q/78429003,https://stackoverflow.com/a/78429270,PostgreSql Row-Level Locks,postgresql,4,True,CC BY-SA 4.0
 stackoverflow,78431656,78432369,https://stackoverflow.com/q/78431656,https://stackoverflow.com/a/78432369,UNLOGGED table and ROLLBACK in PostgreSQL,postgresql,4,False,CC BY-SA 4.0
 stackoverflow,78431656,78432382,https://stackoverflow.com/q/78431656,https://stackoverflow.com/a/78432382,UNLOGGED table and ROLLBACK in PostgreSQL,postgresql,6,False,CC BY-SA 4.0
-stackoverflow,78477907,78479077,https://stackoverflow.com/q/78477907,https://stackoverflow.com/a/78479077,Transaction isolation level for financial transactions,postgresql,3,True,CC BY-SA 4.0
 stackoverflow,78487441,79757326,https://stackoverflow.com/q/78487441,https://stackoverflow.com/a/79757326,Using ctid to implement optimistic locking fails in PostgreSQL,postgresql,3,False,CC BY-SA 4.0
 stackoverflow,78493318,78493735,https://stackoverflow.com/q/78493318,https://stackoverflow.com/a/78493735,Postgresql REPEATABLE READ can see data committed after transaction begins(and do nothing before other transaction starts and commits),postgresql,2,True,CC BY-SA 4.0
 stackoverflow,78501413,78502898,https://stackoverflow.com/q/78501413,https://stackoverflow.com/a/78502898,"Postgres SELECT FOR UPDATE, actually update row when transaction is running",postgresql,1,True,CC BY-SA 4.0
@@ -3219,13 +2983,9 @@ stackoverflow,79008939,79009238,https://stackoverflow.com/q/79008939,https://sta
 stackoverflow,79028767,79030955,https://stackoverflow.com/q/79028767,https://stackoverflow.com/a/79030955,How to distinguish when FOUND is false from when row version is obsolete in a Postgres stored function,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,79075783,79076444,https://stackoverflow.com/q/79075783,https://stackoverflow.com/a/79076444,Should a single update query create multiple exclusive locks on the same table in postgres (CNPG)?,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,79122004,79122145,https://stackoverflow.com/q/79122004,https://stackoverflow.com/a/79122145,Concurrent read/writes in SQLite corrupting read results?,sqlite,1,True,CC BY-SA 4.0
-stackoverflow,79153480,79153495,https://stackoverflow.com/q/79153480,https://stackoverflow.com/a/79153495,When sanpshot is taken into consideration in transactions?,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,79184947,79185618,https://stackoverflow.com/q/79184947,https://stackoverflow.com/a/79185618,Postgres / SQL pattern for atomic SELECT and UPDATE or INSERT within a transaction,postgresql,1,True,CC BY-SA 4.0
 stackoverflow,79283068,79291307,https://stackoverflow.com/q/79283068,https://stackoverflow.com/a/79291307,Dropping a large column from a large table in postgres,postgresql,2,False,CC BY-SA 4.0
-stackoverflow,79375970,79376947,https://stackoverflow.com/q/79375970,https://stackoverflow.com/a/79376947,"Why does this multiple ""DO"" block script work in DBeaver but fail in pgAdmin?",postgresql,1,True,CC BY-SA 4.0
-stackoverflow,79375970,79378881,https://stackoverflow.com/q/79375970,https://stackoverflow.com/a/79378881,"Why does this multiple ""DO"" block script work in DBeaver but fail in pgAdmin?",postgresql,1,False,CC BY-SA 4.0
 stackoverflow,79376892,79376917,https://stackoverflow.com/q/79376892,https://stackoverflow.com/a/79376917,"If concurrent queries insert records between loops of a nested loop join, can it affect the result of the nested loop join?",postgresql,4,True,CC BY-SA 4.0
-stackoverflow,79398669,79399237,https://stackoverflow.com/q/79398669,https://stackoverflow.com/a/79399237,Postgres vs MySQL index locking: Should I expect MySQL to be more tolerant to parallel write-heavy applications?,postgresql,2,True,CC BY-SA 4.0
 stackoverflow,79411850,79414009,https://stackoverflow.com/q/79411850,https://stackoverflow.com/a/79414009,In-memory database does not like a two phase commit,sqlite,3,True,CC BY-SA 4.0
 stackoverflow,79412744,79414322,https://stackoverflow.com/q/79412744,https://stackoverflow.com/a/79414322,Performance/scalability difference between different transaction isolation levels,postgresql,2,False,CC BY-SA 4.0
 stackoverflow,79453987,79456798,https://stackoverflow.com/q/79453987,https://stackoverflow.com/a/79456798,Postgres DB throws max_pred_locks_per_transaction exceeded,postgresql,2,False,CC BY-SA 4.0

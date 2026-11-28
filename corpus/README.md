@@ -1,6 +1,6 @@
 # Corpus (tasks A1-A3)
 
-Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
+Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. It holds only the source files and their `_ingest_log.csv` files; run state (the Stack Exchange API cache and `_progress.json`) is gitignored, and `code_manifest.csv` records the commit and sha256 of every code file. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
 
 ## Rebuild
 
@@ -29,9 +29,14 @@ Existing files are skipped (`--force` refetches). Stack Exchange responses are c
 
 Every doc and code file has its URL in `sources.csv`. Every code file has its commit and sha256 (plus top-level function names for .c files) in `code_manifest.csv`. Every answer stores its answer URL, author name and profile URL, license, score, accepted flag, creation and last-edit dates, and question id. The question id lets later steps leave the evaluation questions out of the index.
 
-## For evaluation sets
+## Answers to index
 
-`stackexchange_ids.csv` lists every collected answer, 3,270 answers from 2,399 questions. Its columns are site, question and answer id, both URLs, title, system, score, accepted flag and license. Eval and trap questions should not come from these question ids. Rebuild the file with `.venv/Scripts/python corpus/export_stackexchange_ids.py`.
+`stackexchange_ids.csv` is the curated list of Stack Exchange answers to index: 3,030 answers from 2,270 questions (postgresql 2,257, sqlite 770, both 3). It is the 3,270 collected answers minus 240 removed by role C:
+
+- answers about another database (MySQL, SQL Server, Oracle and so on) whose questions also carry a `postgresql` or `sqlite` tag, so they were labeled with the wrong system, and
+- evaluation questions and close duplicates of them.
+
+`data/raw/stackexchange/answers.jsonl` keeps all 3,270 answers as collected. The index must contain exactly the answers in `stackexchange_ids.csv`, and eval and trap questions come from outside it. Edit this file by hand: `export_stackexchange_ids.py` wrote the first version and now refuses to overwrite it. `check_stackexchange.py` checks that every listed answer exists in `answers.jsonl`.
 
 ## Counts (from check_raw.py and check_stackexchange.py)
 
@@ -42,7 +47,7 @@ Every doc and code file has its URL in `sources.csv`. Every code file has its co
 | PostgreSQL source | 15 files per version | xact.c, lmgr/, snapmgr.c, heapam_visibility.c, the READMEs and more |
 | SQLite source + tests | 72 | 3 source files, 69 test files |
 | All raw files | 227, 0 failed | 8,303,914 bytes |
-| Stack Exchange answers | 3,270 | dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
+| Stack Exchange answers | 3,270 collected, 3,030 to index | collected: dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
 
 ## Gaps and differences from the source research
 
