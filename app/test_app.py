@@ -1,0 +1,103 @@
+"""Offline tests for the pipeline, citations and the query log (no LLM or index needed).
+
+    python -m pytest app/
+"""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import log_summary  # noqa: E402
+import pipeline  # noqa: E402
+import telemetry  # noqa: E402
+from llm import LLMResult  # noqa: E402
+from retrieval import BM25Retriever  # noqa: E402
+
+
+def chunk(cid, system, text, source_type="doc", version="17", title="T", **kw):
+    base = {k: None for k in ("section", "symbols", "author", "author_url", "license", "tag")}
+    return {**base, "chunk_id": cid, "source_type": source_type, "system": system, "version": version,
+            "title": title, "url": f"https://example.org/{cid}", "text": text, **kw}
+
+
+CHUNKS = [
+    chunk("pg-iso", "postgresql", "Read Committed is the default isolation level in PostgreSQL."),
+    chunk("sq-iso", "sqlite", "SQLite transactions are serializable.", version="3.54.1"),
+    chunk("se-both", "both", "Savepoint and isolation discussion.", source_type="stackexchange", version=None),
+    chunk("pg-wal", "postgresql", "Write-ahead logging makes commits durable."),
+]
+
+
+class FakeLLM:
+    def __init__(self, text):
+        self.text, self.messages = text, None
+
+    def chat(self, messages, max_tokens=512, temperature=0.0):
+        self.messages = messages
+        return LLMResult(self.text, prompt_tokens=100, completion_tokens=20, latency_s=1.5)
+
+
+def test_retriever_ranks_and_filters_by_system():
+    r = BM25Retriever(CHUNKS)
+    assert r.search("default isolation level", k=1)[0]["chunk_id"] == "pg-iso"
+    sqlite_hits = [c["chunk_id"] for c in r.search("serializable isolation", k=5, system="sqlite")]
+    assert "pg-iso" not in sqlite_hits and "sq-iso" in sqlite_hits and "se-both" in sqlite_hits
+
+
+def test_retriever_returns_nothing_for_unrelated_query():
+    assert BM25Retriever(CHUNKS).search("kubernetes", k=3) == []
+
+
+def test_cited_numbers_handles_lists_duplicates_and_out_of_range():
+    assert pipeline.cited_numbers("A [2]. B [1, 2]. C [9] [3]", n_sources=3) == [2, 1, 3]
+
+
+def test_answer_returns_only_cited_sources_in_order():
+    llm = FakeLLM("PostgreSQL defaults to Read Committed [1]. SQLite is serializable [2].")
+    out = pipeline.answer("default isolation level", BM25Retriever(CHUNKS), llm, k=3)
+    assert [c["n"] for c in out["citations"]] == [1, 2]
+    assert out["usage"] == {"prompt_tokens": 100, "completion_tokens": 20}
+    prompt = llm.messages[1]["content"]
+    assert "[1] PostgreSQL 17 docs" in prompt and "Question: default isolation level" in prompt
+
+
+def test_logged_answer_writes_one_record(tmp_path):
+    log = tmp_path / "q.jsonl"
+    llm = FakeLLM("Read Committed [1].")
+    out = telemetry.logged_answer(lambda q, **kw: pipeline.answer(q, BM25Retriever(CHUNKS), llm, **kw),
+                                  "default isolation", k=2, path=log)
+    rec = json.loads(log.read_text())
+    assert rec["total_tokens"] == 120 and rec["gpu_s"] == 1.5 and rec["n_cited"] == 1
+    assert rec["cited_chunk_ids"] == ["pg-iso"] and not rec["cold_start_suspected"]
+    assert rec["est_cost_usd"] == pytest.approx(1.5 * 1.4 / 3600, abs=1e-6)
+    assert out["log"]["query_id"] == rec["query_id"]
+
+
+def test_logged_answer_logs_errors_and_reraises(tmp_path):
+    log = tmp_path / "q.jsonl"
+
+    def boom(q, **kw):
+        raise TimeoutError("cold start")
+
+    with pytest.raises(TimeoutError):
+        telemetry.logged_answer(boom, "q", path=log)
+    rec = json.loads(log.read_text())
+    assert rec["error"] == "TimeoutError: cold start" and rec["gpu_s"] is None
+
+
+def test_summary_skips_errors_and_cold_starts_in_latency():
+    rows = [telemetry.make_record("q", {"usage": {"prompt_tokens": 10, "completion_tokens": 5},
+                                        "timings": {"retrieval_s": 0.01, "llm_s": s}}, total_s=s + 0.1)
+            for s in (1.0, 2.0, 120.0)]
+    rows.append(telemetry.make_record("q", total_s=1.0, error="boom"))
+    s = log_summary.summarize(rows)
+    assert (s["queries"], s["errors"], s["cold_starts"]) == (4, 1, 1)
+    assert s["llm_s_p95"] == 2.0 and s["gpu_s_total"] == pytest.approx(123.0)
+
+
+def test_retrieval_score_does_not_overwrite_stack_exchange_score():
+    c = chunk("se-x", "postgresql", "isolation level answer", source_type="stackexchange", score=7)
+    hit = BM25Retriever([c, *CHUNKS]).search("isolation answer", k=1)[0]
+    assert hit["score"] == 7 and "retrieval_score" in hit

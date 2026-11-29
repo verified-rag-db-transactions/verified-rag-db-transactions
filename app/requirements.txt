@@ -1,0 +1,5 @@
+streamlit==1.67.0
+openai==3.60.0
+rank_bm25==0.2.2
+requests==2.32.3
+pytest
