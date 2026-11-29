@@ -15,9 +15,9 @@ ARG VLLM_VERSION=v0.11.0
 FROM vllm/vllm-openai:${VLLM_VERSION}
 
 ARG MODEL=Qwen/Qwen2.5-7B-Instruct
-# Pin the model revision so every teammate and the deployed endpoint serve
-# the same weights. "main" works but is not reproducible; set a commit sha.
-ARG MODEL_REVISION=main
+# Pinned Hugging Face commit so every teammate and the deployed endpoint
+# serve the same weights.
+ARG MODEL_REVISION=a09a35458c702b33eeacc393d103063234e8bc28
 ARG BAKE_MODEL=1
 
 ENV MODEL=${MODEL} \

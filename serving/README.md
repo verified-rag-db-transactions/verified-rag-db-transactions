@@ -39,7 +39,7 @@ These are environment variables, overridden with `docker run -e` or Cloud Run `-
 | Variable | Default | Notes |
 |---|---|---|
 | `MODEL` | `Qwen/Qwen2.5-7B-Instruct` | build arg too; must match the baked weights |
-| `MODEL_REVISION` | `main` | set to a commit sha before the final eval for reproducibility |
+| `MODEL_REVISION` | `a09a354…` | pinned Hugging Face commit; build arg too |
 | `SERVED_MODEL_NAME` | `qwen2.5-7b-instruct` | the `model` field clients send |
 | `MAX_MODEL_LEN` | `8192` | context window; enough for question + reranked passages + answer |
 | `GPU_MEMORY_UTILIZATION` | `0.90` | weights take ~15 GB in bf16; the rest is KV cache |
