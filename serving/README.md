@@ -62,7 +62,36 @@ r = client.chat.completions.create(
 print(r.choices[0].message.content, r.usage)
 ```
 
-## Next steps
+## Deployment (Cloud Run, task D3)
 
-- D3: push the image to Artifact Registry and deploy on Cloud Run with an L4 GPU and scale-to-zero.
-- D8: run `smoke_test.py --url <public url>` on the morning of the demo.
+| | |
+|---|---|
+| Endpoint | `https://rag-llm-842332293922.europe-west1.run.app/v1` |
+| Project / region | `euphoric-loop-516021-j8` / `europe-west1` |
+| Hardware | 1x NVIDIA L4 (24 GB), 8 vCPU, 32 GiB, no zonal redundancy |
+| Scaling | `min-instances=0` (scale to zero), `max-instances=1`, concurrency 16 |
+| API key | required; ask Peihan. Never commit it. |
+
+```bash
+# Build on Cloud Build (~25 min) and deploy; ends with the smoke test
+PROJECT_ID=euphoric-loop-516021-j8 REGION=europe-west1 VLLM_API_KEY=... serving/deploy.sh
+
+# Redeploy the last image (e.g. to rotate the key) without rebuilding
+SKIP_BUILD=1 PROJECT_ID=... REGION=europe-west1 VLLM_API_KEY=<new key> serving/deploy.sh
+
+# Demo day (D8): keep one GPU warm, then check it; set back to 0 afterwards
+SKIP_BUILD=1 MIN_INSTANCES=1 PROJECT_ID=... REGION=europe-west1 VLLM_API_KEY=... serving/deploy.sh
+VLLM_API_KEY=... python serving/smoke_test.py --url https://rag-llm-842332293922.europe-west1.run.app
+```
+
+**Cold start.** After ~15 min idle the service scales to zero. The first deploy took ~11 min to become
+ready, mostly pulling the 25 GB image, so a request after idle can wait several minutes. Use a client
+timeout of at least 900 s. Warm requests take about 1-2 s.
+
+**Cost.** A running instance costs roughly $1.4/hour (L4 ~$0.67 + 8 vCPU ~$0.52 + 32 GiB ~$0.23, Tier 1
+list prices) and nothing while scaled to zero, so the $40 budget covers about 28 GPU-hours. The billing
+account has a budget alert at 50 / 90 / 100 % of $40.
+
+**First smoke test (2026-11-29):** `/health` 200, `/v1/models` serves `qwen2.5-7b-instruct`, and the test
+prompt returned "The default transaction isolation level in PostgreSQL is Read Committed." (45 prompt +
+13 completion tokens, 0.98 s warm). Requests without the key get 401.
