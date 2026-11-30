@@ -170,7 +170,7 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
                 issues += found
                 claims = report["claims"]
         attempts.append({"query": query, "precheck": pre, "issues": issues, "claims": claims, "check_ok": check_ok})
-        record = {"draft": draft, "sources": sources, "issues": issues}
+        record = {"draft": draft, "sources": sources, "issues": issues, "attempt": len(attempts) - 1}
         if best is None or len(issues) < len(best["issues"]):
             best = record
 
@@ -208,5 +208,6 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
             "steps": steps,
         },
         "verification": {"status": status, "attempts": attempts, "retries": max(len(attempts) - 1, 0),
-                         "system": sys_filter, "version": version, "budget_exhausted": exhausted, "stopped_same_sources": same_sources},
+                         "system": sys_filter, "version": version, "budget_exhausted": exhausted, "stopped_same_sources": same_sources,
+                         "final_attempt": best["attempt"]},
     }
