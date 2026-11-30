@@ -189,7 +189,9 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
         ], 60).strip().strip('"') or question
 
     text, sources = best["draft"], best["sources"]
-    if status != "passed" and best["issues"]:
+    if status == "unchecked":
+        text += "\n\nNot verified: the checker returned no usable result for this answer."
+    elif status != "passed" and best["issues"]:
         text += "\n\nNot fully verified: " + "; ".join(i.split(":")[0][:120] for i in best["issues"][:3])
     by_n = {s["n"]: s for s in sources}
     total_s = clock() - t_start

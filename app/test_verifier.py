@@ -82,6 +82,7 @@ def test_unparseable_check_is_asked_again_then_reported_as_unchecked():
     out = run(ScriptedLLM("Read Committed [1].", "I think it is fine.", "still not json"))
     assert out["verification"]["status"] == "unchecked" and not out["verification"]["attempts"][0]["check_ok"]
     assert [s["step"] for s in out["timings"]["steps"]] == ["retrieve", "draft", "check", "check_retry"]
+    assert "Not verified" in out["answer"]
 
 
 def test_malformed_check_recovers_on_second_try():
