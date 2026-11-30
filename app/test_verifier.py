@@ -48,12 +48,12 @@ def test_passes_first_time():
 
 
 def test_failed_check_rewrites_query_and_retries():
-    llm = ScriptedLLM("Wrong [1].", BAD, "PostgreSQL default isolation level", "Read Committed [1].", GOOD)
+    llm = ScriptedLLM("Wrong [1].", BAD, "write-ahead logging durable commits", "Commits are durable [1].", GOOD)
     out = run(llm)
     v = out["verification"]
     assert v["status"] == "passed" and v["retries"] == 1
-    assert v["attempts"][1]["query"] == "PostgreSQL default isolation level"
-    assert "reviewer rejected" in llm.calls[3][1]["content"]  # feedback reaches the second draft
+    assert v["attempts"][1]["query"] == "write-ahead logging durable commits"
+    assert "reviewer" not in llm.calls[3][1]["content"]  # critique never reaches the redraft
 
 
 def test_gives_up_after_two_retries_and_flags_answer():
@@ -78,9 +78,22 @@ def test_precheck_flags_cross_system_and_missing_citation():
     assert "PostgreSQL 17 but the question names PostgreSQL 15" in verifier.precheck("x [1]", srcs, "postgresql", "15")[0]
 
 
-def test_unparseable_check_is_reported_as_unchecked():
-    out = run(ScriptedLLM("Read Committed [1].", "I think it is fine."))
+def test_unparseable_check_is_asked_again_then_reported_as_unchecked():
+    out = run(ScriptedLLM("Read Committed [1].", "I think it is fine.", "still not json"))
     assert out["verification"]["status"] == "unchecked" and not out["verification"]["attempts"][0]["check_ok"]
+    assert [s["step"] for s in out["timings"]["steps"]] == ["retrieve", "draft", "check", "check_retry"]
+
+
+def test_malformed_check_recovers_on_second_try():
+    out = run(ScriptedLLM("Read Committed [1].", "oops", GOOD))
+    assert out["verification"]["status"] == "passed"
+
+
+def test_stops_when_rewrite_returns_same_sources():
+    out = run(ScriptedLLM("Wrong [1].", BAD, "default isolation level in PostgreSQL"), q="default isolation level")
+    v = out["verification"]
+    assert v["stopped_same_sources"] and v["status"] == "failed_after_retries" and v["retries"] == 0
+    assert "Not fully verified" in out["answer"]
 
 
 def test_budget_stops_retries():

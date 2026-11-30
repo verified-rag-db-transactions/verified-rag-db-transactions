@@ -111,13 +111,10 @@ def claim_issues(report):
     return issues
 
 
-def draft_messages(question, sources, feedback=None):
-    msgs = pipeline.build_messages(question, sources)
-    if feedback:
-        msgs[1]["content"] += ("\n\nA reviewer rejected an earlier draft for these reasons. "
-                               "Fix them using only the sources above, or say the sources cannot answer:\n- "
-                               + "\n- ".join(feedback))
-    return msgs
+def draft_messages(question, sources):
+    # The reviewer's critique is deliberately NOT shown to the drafting call: a 7B model answers the critique
+    # instead of the question. Feedback only steers the rewritten search query.
+    return pipeline.build_messages(question, sources)
 
 
 # ---------- the loop ----------
@@ -143,21 +140,29 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
 
     detected, version = detect_system(question), detect_version(question)
     sys_filter = system or detected
-    query, feedback = question, None
+    query, prev_ids, same_sources = question, None, False
     attempts, best = [], None
     status, exhausted = "failed_after_retries", False
 
     for attempt in range(max_retries + 1):
         loop_start = clock()
         sources = retrieve(query)
-        draft = llm_step("draft", draft_messages(question, sources, feedback), max_tokens)
+        ids = [s["chunk_id"] for s in sources]
+        if attempt and ids == prev_ids:
+            same_sources = True  # the rewrite found nothing new, so another draft cannot change the verdict
+            break
+        prev_ids = ids
+        draft = llm_step("draft", draft_messages(question, sources), max_tokens)
         cited = pipeline.cited_numbers(draft, len(sources))
         pre = precheck(draft, sources, sys_filter, version)
 
         claims, issues = [], list(pre)
         check_ok = True
         if cited:
-            report = parse_json(llm_step("check", check_messages(question, draft, [s for s in sources if s["n"] in cited]), 700))
+            msgs = check_messages(question, draft, [s for s in sources if s["n"] in cited])
+            report = parse_json(llm_step("check", msgs, 700))
+            if claim_issues(report) is None:  # malformed JSON from the 7B model: ask once more
+                report = parse_json(llm_step("check_retry", msgs, 700))
             found = claim_issues(report)
             if found is None:
                 check_ok = False
@@ -182,7 +187,6 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
             {"role": "system", "content": REWRITE_PROMPT},
             {"role": "user", "content": f"Question: {question}\nProblems found:\n- " + "\n- ".join(issues[:4])},
         ], 60).strip().strip('"') or question
-        feedback = issues[:4]
 
     text, sources = best["draft"], best["sources"]
     if status != "passed" and best["issues"]:
@@ -201,6 +205,6 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
             "total_s": total_s,
             "steps": steps,
         },
-        "verification": {"status": status, "attempts": attempts, "retries": len(attempts) - 1,
-                         "system": sys_filter, "version": version, "budget_exhausted": exhausted},
+        "verification": {"status": status, "attempts": attempts, "retries": max(len(attempts) - 1, 0),
+                         "system": sys_filter, "version": version, "budget_exhausted": exhausted, "stopped_same_sources": same_sources},
     }
