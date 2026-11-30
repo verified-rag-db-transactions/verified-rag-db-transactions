@@ -17,6 +17,7 @@ assert functions(SAMPLE) == "g;f;h;one;LOCK_PRINT", functions(SAMPLE)
 stats = defaultdict(lambda: [0, 0, 0])  # (kind, system, version) -> ok, failed, bytes
 logs = {"doc": read_log(RAW / "docs" / "_ingest_log.csv"),
         "code": read_log(RAW / "code" / "_ingest_log.csv")}
+listed = set()
 for r in read_sources("doc", "code", "test"):
     if r["kind"] == "doc":
         path, url, log = RAW / "docs" / r["system"] / r["version"] / doc_rel(r), r["url"], logs["doc"]
@@ -24,14 +25,29 @@ for r in read_sources("doc", "code", "test"):
         repo, _, p = BLOB.match(r["url"]).groups()
         path = RAW / "code" / r["system"] / r["version"] / p
         url, log = f"https://raw.githubusercontent.com/{repo}/{r['pin']}/{p}", logs["code"]
+    listed.add(path)
     s = stats[("code" if r["kind"] != "doc" else "doc", r["system"], r["version"])]
     if path.exists():
         assert path.stat().st_size > 0, f"empty file {path}"
         s[0] += 1
         s[2] += path.stat().st_size
+        if r["kind"] == "doc":   # code files are checked against code_manifest.csv below
+            data, row = path.read_bytes(), log.get(url)
+            assert row and row["local_path"] == path.relative_to(ROOT).as_posix() \
+                and int(row["bytes"]) == len(data) and row["sha256"] == sha256(data), \
+                f"doc file differs from its latest ingest log row: {url}"
+            # a failed --force refetch keeps the old file and logs it with an error status
+            assert row["status"] == "ok", f"latest fetch of {url} failed ({row['status']}); the kept file is the older copy"
     else:
         assert url in log and log[url]["status"] != "ok", f"neither file nor failure logged: {url}"
         s[1] += 1
+
+# docs/ and code/ hold only the sources in sources.csv and their two ingest logs: no marker,
+# cache or stray files (stackexchange/ is checked by check_stackexchange.py)
+logs_ok = {RAW / "docs" / "_ingest_log.csv", RAW / "code" / "_ingest_log.csv"}
+unlisted = sorted(p.relative_to(ROOT).as_posix() for d in ("docs", "code") for p in (RAW / d).rglob("*")
+                  if p.is_file() and p not in logs_ok and p not in listed)
+assert not unlisted, f"files under data/raw/ not in sources.csv: {unlisted}"
 
 with open(ROOT / "corpus" / "code_manifest.csv", newline="", encoding="utf-8") as f:
     man = list(csv.DictReader(f))
