@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <title>PostgreSQL: Documentation: 17: 45.5. Visibility of Data Changes</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta http-equiv="Content-Type" content="text/xhtml; charset=utf-8" />
+   
+  <meta name="theme-color" content="#336791"/>
+  <meta name="copyright" content="The PostgreSQL Global Development Group" />
+  <meta property="og:url" content="https://www.postgresql.org/docs/17/spi-visibility.html" />
+  <meta property="og:type" content="article" />
+
+  <meta property="article:published_time" content="2026-11-12T14:06:04.993518" />
+  <meta property="og:image" content="https://www.postgresql.org/media/img/about/press/elephant.png" />
+  <meta property="og:title" content="45.5. Visibility of Data Changes" />
+  <meta property="og:description" content="45.5.&amp;nbsp;Visibility of Data Changes # The following rules govern the visibility of data changes in functions that use SPI (or …" />
+  <meta property="og:site_name" content="PostgreSQL Documentation" />
+  <link href="/media/css/fontawesome.css?aea0bc1f" rel="stylesheet">
+  <link rel="stylesheet" href="/media/css/bootstrap-4.4.1.min.css">
+  <link rel="shortcut icon" href="/favicon.ico" />
+  
+  <link rel="stylesheet" type="text/css" href="/dyncss/base.css?aea0bc1f">
+
+  <script src="/media/js/theme.js?aea0bc1f"></script>
+
+  
+
+
+  <link rel="canonical" href="https://www.postgresql.org/docs/current/spi-visibility.html" />
+
+
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row justify-content-md-center">
+        <div class="col">
+          <!-- Header -->
+          <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <a class="navbar-brand p-0" href="/">
+              <img class="logo" src="/media/img/about/press/elephant.png" alt="PostgreSQL Elephant Logo">
+            </a>
+            <input type="checkbox" id="navbar-toggler" aria-controls="pgNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <label for="navbar-toggler" id="navbar-toggler-label" class="navbar-toggler" tabindex="0"><span class="navbar-toggler-icon"></span></label>
+            <div class="navbar-collapse" id="pgNavbar">
+              <ul class="navbar-nav mr-auto">
+                <li class="nav-item p-2"><a href="/" title="Home">Home</a></li>
+                <li class="nav-item p-2"><a href="/about/" title="About">About</a></li>
+                <li class="nav-item p-2"><a href="/download/" title="Download">Download</a></li>
+                <li class="nav-item p-2"><a href="/docs/" title="Documentation">Documentation</a></li>
+                <li class="nav-item p-2"><a href="/community/" title="Community">Community</a></li>
+                <li class="nav-item p-2"><a href="/developer/" title="Developers">Developers</a></li>
+                <li class="nav-item p-2"><a href="/support/" title="Support">Support</a></li>
+                <li class="nav-item p-2"><a href="/about/donate/" title="Donate">Donate</a></li>
+                <li class="nav-item p-2"><a href="/account/" title="Your account">Your account</a></li>
+              </ul>
+              <form role="search" method="get" action="/search/">
+                <div class="input-group">
+                  <input id="q" name="q" type="text" size="20" maxlength="255" accesskey="s"  class="form-control" placeholder="Search for...">
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit"><i class="fas fa-search"></i></button>
+                  </span>
+                </div><!-- /input-group -->
+              </form>
+              <form id="form-theme" class="form-inline d-none">
+                <button id="btn-theme" class="btn btn-default ml-1" type="button"></button>
+              </form>
+            </div>
+          </nav>
+        </div>
+      </div>
+      <div class="row justify-content-center pg-shout-box">
+        <div class="col text-white text-center">November 19, 2026: <a href="/about/news/postgresql-19-released-3449/">PostgreSQL 19 Released!</a>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="container-fluid margin">
+      <div class="row">
+        <div id="pgContentWrap" class="col-11">
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <div class="row">
+                <div class="col">
+                  <div>
+                    <a href="/docs/" title="Documentation">Documentation</a> &rarr; <a href="/docs/17/index.html">PostgreSQL 17</a>
+                  </div>
+                </div>
+              </div>
+              
+                <div class="row">
+                  <div class="col">
+                    Supported Versions:
+                      
+                        
+                        
+                          <a href="/docs/current/spi-visibility.html" title="PostgreSQL 19 - 45.5. Visibility of Data Changes" >Current</a>
+                          (<a href="/docs/19/spi-visibility.html" title="PostgreSQL 19 - 45.5. Visibility of Data Changes" >19</a>)
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/18/spi-visibility.html" title="PostgreSQL 18 - 45.5. Visibility of Data Changes" >18</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/17/spi-visibility.html" title="PostgreSQL 17 - 45.5. Visibility of Data Changes" class="docs-version-selected">17</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/16/spi-visibility.html" title="PostgreSQL 16 - 45.5. Visibility of Data Changes" >16</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/15/spi-visibility.html" title="PostgreSQL 15 - 45.5. Visibility of Data Changes" >15</a>
+                        
+                      
+                  </div>
+                </div>
+              
+              
+                <div class="row">
+                  <div class="col">
+                    Development Versions:
+                    
+                      
+                      <a href="/docs/devel/spi-visibility.html" title="PostgreSQL devel - 45.5. Visibility of Data Changes"  rel="nofollow">devel</a>
+                    
+                  </div>
+                </div>
+              
+              
+                <div class="row">
+                  <div class="col-12">
+                    Unsupported versions:
+                    
+                      
+                      <a href="/docs/14/spi-visibility.html" title="PostgreSQL 14 - 45.5. Visibility of Data Changes"  rel="nofollow">14</a>
+                    
+                       / 
+                      <a href="/docs/13/spi-visibility.html" title="PostgreSQL 13 - 45.5. Visibility of Data Changes"  rel="nofollow">13</a>
+                    
+                       / 
+                      <a href="/docs/12/spi-visibility.html" title="PostgreSQL 12 - 45.5. Visibility of Data Changes"  rel="nofollow">12</a>
+                    
+                       / 
+                      <a href="/docs/11/spi-visibility.html" title="PostgreSQL 11 - 45.5. Visibility of Data Changes"  rel="nofollow">11</a>
+                    
+                       / 
+                      <a href="/docs/10/spi-visibility.html" title="PostgreSQL 10 - 45.5. Visibility of Data Changes"  rel="nofollow">10</a>
+                    
+                       / 
+                      <a href="/docs/9.6/spi-visibility.html" title="PostgreSQL 9.6 - 45.5. Visibility of Data Changes"  rel="nofollow">9.6</a>
+                    
+                       / 
+                      <a href="/docs/9.5/spi-visibility.html" title="PostgreSQL 9.5 - 45.5. Visibility of Data Changes"  rel="nofollow">9.5</a>
+                    
+                       / 
+                      <a href="/docs/9.4/spi-visibility.html" title="PostgreSQL 9.4 - 45.5. Visibility of Data Changes"  rel="nofollow">9.4</a>
+                    
+                       / 
+                      <a href="/docs/9.3/spi-visibility.html" title="PostgreSQL 9.3 - 45.5. Visibility of Data Changes"  rel="nofollow">9.3</a>
+                    
+                       / 
+                      <a href="/docs/9.2/spi-visibility.html" title="PostgreSQL 9.2 - 45.5. Visibility of Data Changes"  rel="nofollow">9.2</a>
+                    
+                       / 
+                      <a href="/docs/9.1/spi-visibility.html" title="PostgreSQL 9.1 - 45.5. Visibility of Data Changes"  rel="nofollow">9.1</a>
+                    
+                       / 
+                      <a href="/docs/9.0/spi-visibility.html" title="PostgreSQL 9.0 - 45.5. Visibility of Data Changes"  rel="nofollow">9.0</a>
+                    
+                       / 
+                      <a href="/docs/8.4/spi-visibility.html" title="PostgreSQL 8.4 - 45.5. Visibility of Data Changes"  rel="nofollow">8.4</a>
+                    
+                       / 
+                      <a href="/docs/8.3/spi-visibility.html" title="PostgreSQL 8.3 - 45.5. Visibility of Data Changes"  rel="nofollow">8.3</a>
+                    
+                       / 
+                      <a href="/docs/8.2/spi-visibility.html" title="PostgreSQL 8.2 - 45.5. Visibility of Data Changes"  rel="nofollow">8.2</a>
+                    
+                       / 
+                      <a href="/docs/8.1/spi-visibility.html" title="PostgreSQL 8.1 - 45.5. Visibility of Data Changes"  rel="nofollow">8.1</a>
+                    
+                       / 
+                      <a href="/docs/8.0/spi-visibility.html" title="PostgreSQL 8.0 - 45.5. Visibility of Data Changes"  rel="nofollow">8.0</a>
+                    
+                       / 
+                      <a href="/docs/7.4/spi-visibility.html" title="PostgreSQL 7.4 - 45.5. Visibility of Data Changes"  rel="nofollow">7.4</a>
+                    
+                       / 
+                      <a href="/docs/7.3/spi-visibility.html" title="PostgreSQL 7.3 - 45.5. Visibility of Data Changes"  rel="nofollow">7.3</a>
+                    
+                       / 
+                      <a href="/docs/7.2/spi-visibility.html" title="PostgreSQL 7.2 - 45.5. Visibility of Data Changes"  rel="nofollow">7.2</a>
+                    
+                       / 
+                      <a href="/docs/7.1/spi-visibility.html" title="PostgreSQL 7.1 - 45.5. Visibility of Data Changes"  rel="nofollow">7.1</a>
+                    
+                  </div>
+                </div>
+              
+            </div>
+            <div class="col-md-6 col-lg-5 offset-lg-1">
+              <form id="docSearchForm" role="search" method="get" action="/search/">
+                <input type="hidden" name="u" value="/docs/17/" />
+                <div class="input-group">
+                  <input type="text" id="q" name="q" class="form-control" placeholder="Search the documentation for..."/>
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit"><i class="fas fa-search"></i></button>
+                  </span>
+                </div><!-- /input-group -->
+              </form>
+            </div>
+          </div>
+
+          <div id="docContent">
+            <div class="navheader">
+  <table width="100%" summary="Navigation header">
+    <tr>
+      <th colspan="5" align="center">45.5.&nbsp;Visibility of Data Changes</th>
+    </tr>
+    <tr>
+      <td width="10%" align="left"><a accesskey="p" href="spi-spi-start-transaction.html" title="SPI_start_transaction">Prev</a>&nbsp;</td>
+      <td width="10%" align="left"><a accesskey="u" href="spi.html" title="Chapter&nbsp;45.&nbsp;Server Programming Interface">Up</a></td>
+      <th width="60%" align="center">Chapter&nbsp;45.&nbsp;Server Programming Interface</th>
+      <td width="10%" align="right"><a accesskey="h" href="index.html" title="PostgreSQL 17.12 Documentation">Home</a></td>
+      <td width="10%" align="right">&nbsp;<a accesskey="n" href="spi-examples.html" title="45.6.&nbsp;Examples">Next</a></td>
+    </tr>
+  </table>
+  <hr />
+</div>
+<div class="sect1" id="SPI-VISIBILITY">
+  <div class="titlepage">
+    <div>
+      <div>
+        <h2 class="title" style="clear: both">45.5.&nbsp;Visibility of Data Changes <a href="#SPI-VISIBILITY" class="id_link">#</a></h2>
+      </div>
+    </div>
+  </div>
+  <p>The following rules govern the visibility of data changes in functions that use SPI (or any other C function):</p>
+  <div class="itemizedlist">
+    <ul class="itemizedlist" style="list-style-type: disc;">
+      <li class="listitem">
+        <p>During the execution of an SQL command, any data changes made by the command are invisible to the command itself. For example, in:</p>
+        <pre class="programlisting">
+INSERT INTO a SELECT * FROM a;
+</pre>
+        <p>the inserted rows are invisible to the <code class="command">SELECT</code> part.</p>
+      </li>
+      <li class="listitem">
+        <p>Changes made by a command C are visible to all commands that are started after C, no matter whether they are started inside C (during the execution of C) or after C is done.</p>
+      </li>
+      <li class="listitem">
+        <p>Commands executed via SPI inside a function called by an SQL command (either an ordinary function or a trigger) follow one or the other of the above rules depending on the read/write flag passed to SPI. Commands executed in read-only mode follow the first rule: they cannot see changes of the calling command. Commands executed in read-write mode follow the second rule: they can see all changes made so far.</p>
+      </li>
+      <li class="listitem">
+        <p>All standard procedural languages set the SPI read-write mode depending on the volatility attribute of the function. Commands of <code class="literal">STABLE</code> and <code class="literal">IMMUTABLE</code> functions are done in read-only mode, while commands of <code class="literal">VOLATILE</code> functions are done in read-write mode. While authors of C functions are able to violate this convention, it's unlikely to be a good idea to do so.</p>
+      </li>
+    </ul>
+  </div>
+  <p>The next section contains an example that illustrates the application of these rules.</p>
+</div>
+<div class="navfooter">
+  <hr />
+  <table width="100%" summary="Navigation footer">
+    <tr>
+      <td width="40%" align="left"><a accesskey="p" href="spi-spi-start-transaction.html" title="SPI_start_transaction">Prev</a>&nbsp;</td>
+      <td width="20%" align="center"><a accesskey="u" href="spi.html" title="Chapter&nbsp;45.&nbsp;Server Programming Interface">Up</a></td>
+      <td width="40%" align="right">&nbsp;<a accesskey="n" href="spi-examples.html" title="45.6.&nbsp;Examples">Next</a></td>
+    </tr>
+    <tr>
+      <td width="40%" align="left" valign="top">SPI_start_transaction&nbsp;</td>
+      <td width="20%" align="center"><a accesskey="h" href="index.html" title="PostgreSQL 17.12 Documentation">Home</a></td>
+      <td width="40%" align="right" valign="top">&nbsp;45.6.&nbsp;Examples</td>
+    </tr>
+  </table>
+</div>
+
+          </div>
+          
+            <div id="docComments">
+              <h2>Submit correction</h2>
+              <p>
+              If you see anything in the documentation that is not correct, does not match
+              your experience with the particular feature or requires further clarification,
+              please use
+              <a href="/account/comments/new/17/spi-visibility.html/" rel="nofollow">this form</a>
+              to report a documentation issue.
+              </p>
+            </div>
+          
+        </div> <!-- pgContentWrap -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+      <!-- Copyright -->
+      <div class="container">
+        <a href="/about/policies/">Policies</a> |
+        <a href="/about/policies/coc/">Code of Conduct</a> |
+        <a href="/about/">About PostgreSQL</a> |
+        <a href="/about/contact/">Contact</a><br/>
+        <p>Copyright &copy; 1996-2026 The PostgreSQL Global Development Group</p>
+      </div>
+    </footer>
+    <script src="/media/js/main.js?aea0bc1f"></script>
+
+  </body>
+</html>

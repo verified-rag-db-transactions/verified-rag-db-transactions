@@ -72,27 +72,31 @@ Every doc and code file has its URL in `sources.csv`. Every code file has its co
 
 ## Answers to index
 
-`stackexchange_ids.csv` is the curated list of Stack Exchange answers to index: 3,030 answers from 2,270 questions (postgresql 2,257, sqlite 770, both 3). It is the 3,270 collected answers minus 240 removed by role C:
+`stackexchange_ids.csv` is the curated list of Stack Exchange answers to index: 2,927 answers from 2,211 questions (postgresql 2,197, sqlite 727, both 3). It is the 3,270 collected answers minus 343 removed by role C, in two groups:
 
-- answers about another database (MySQL, SQL Server, Oracle and so on) whose questions also carry a `postgresql` or `sqlite` tag, so they were labeled with the wrong system, and
-- evaluation questions and close duplicates of them.
+- 240 removed in the earlier curation:
+  - answers about another database (MySQL, SQL Server, Oracle and so on) whose questions also carry a `postgresql` or `sqlite` tag, so they were labeled with the wrong system, and
+  - evaluation questions and close duplicates of them.
+- 103 answers from 59 questions held out for the trap set. They are listed, with the same columns, in `stackexchange_holdout_ids.csv`.
 
-`data/raw/stackexchange/answers.jsonl` keeps all 3,270 answers as collected. The index must contain exactly the answers in `stackexchange_ids.csv`, and eval and trap questions come from outside it. Edit this file by hand: `export_stackexchange_ids.py` wrote the first version and now refuses to overwrite it. `check_stackexchange.py` checks that every listed answer exists in `answers.jsonl`.
+`data/raw/stackexchange/answers.jsonl` keeps all 3,270 answers as collected. The index must contain exactly the answers in `stackexchange_ids.csv`, and eval and trap questions come from outside it. Edit this file by hand: `export_stackexchange_ids.py` wrote the first version and now refuses to overwrite it. `check_stackexchange.py` checks that every listed answer exists in `answers.jsonl` and that the held-out answers and their questions are not in the list.
 
 ## Counts (from check_raw.py and check_stackexchange.py)
 
 | Part | Files / answers | Notes |
 |---|---|---|
-| PostgreSQL docs | 13: 31, 15: 33, 17: 33 | plus the license page |
-| SQLite docs | 11 | plus the copyright page |
-| PostgreSQL source | 15 files per version | xact.c, lmgr/, snapmgr.c, heapam_visibility.c, the READMEs and more |
+| PostgreSQL docs | 13: 34, 15: 33, 17: 47 | plus the license page |
+| SQLite docs | 18 | plus the copyright page |
+| PostgreSQL source | 13: 15, 15: 15, 17: 16 | xact.c, lmgr/, snapmgr.c, heapam_visibility.c, the READMEs and more; 17 also has executor/execProcnode.c |
 | SQLite source + tests | 72 | 3 source files, 69 test files |
-| All raw files | 227, 0 failed | 8,303,914 bytes |
-| Stack Exchange answers | 3,270 collected, 3,030 to index | collected: dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
+| All raw files | 252, 0 failed | 10,181,641 bytes |
+| Stack Exchange answers | 3,270 collected, 2,927 to index, 103 held out for the trap set | collected: dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
+
+The doc and source sets were widened once at the evaluation lead's request, so that trap answers on ON CONFLICT, vacuum and SQLite threading are backed by corpus sources. The additions are 14 PostgreSQL 17 pages (sql-insert, routine-vacuuming, queries-with, plpgsql-transactions, plpgsql-structure, protocol-flow, spi-visibility, sql-createtrigger, sql-prepare, storage-fsm, warm-standby, monitoring-stats, app-psql, app-pgdump), 3 PostgreSQL 13 pages (sql-call, plpgsql-transactions, sql-createtablespace), `src/backend/executor/execProcnode.c` for PostgreSQL 17, and 7 SQLite pages (threadsafe, rescode, c3ref/step, c3ref/busy_handler, lang_createtrigger, lang_conflict, cli). They were fetched with the same scripts and pins as the rest.
 
 ## Gaps and differences from the source research
 
-- PostgreSQL 13 has no `checksums.html` and no `mvcc-serialization-failure-handling.html`, so it has 31 pages, not 33.
+- PostgreSQL 13 has no `checksums.html` and no `mvcc-serialization-failure-handling.html`, so its base set is 31 pages, not 33.
 - PostgreSQL publishes no HTML tarball (PDF only), so docs are fetched per page from the live site. The version in the URL is the major version, and the page shows its latest minor release.
 - SQLite `pragma.html` covers journal_mode and locking_mode as anchors. It is one file.
 - Stack Exchange: the Data Explorer returned 403, and the data dump now requires a separate usage agreement, so the API is used instead.

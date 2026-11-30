@@ -45,4 +45,19 @@ for r in ids:
 print("to index (stackexchange_ids.csv):", len(ids), "answers from",
       len({(r["site"], r["question_id"]) for r in ids}), "questions,",
       dict(collections.Counter(r["system"] for r in ids)))
+
+# answers held out for the trap set: collected, and kept out of the list with their whole question
+with open(ROOT / "corpus" / "stackexchange_holdout_ids.csv", newline="", encoding="utf-8") as f:
+    held = list(csv.DictReader(f))
+held_keys = {(r["site"], int(r["answer_id"])) for r in held}
+assert len(held_keys) == len(held), "duplicate answer in stackexchange_holdout_ids.csv"
+for r in held:
+    a = by_key.get((r["site"], int(r["answer_id"])))
+    assert a and a["question_id"] == int(r["question_id"]) and a["system"] == r["system"], r["answer_id"]
+assert not held_keys & picked, ("held-out answer in the list", sorted(held_keys & picked))
+held_q = {(r["site"], int(r["question_id"])) for r in held}
+picked_q = {(r["site"], int(r["question_id"])) for r in ids}
+assert not held_q & picked_q, ("held-out question in the list", sorted(held_q & picked_q))
+print("held out (stackexchange_holdout_ids.csv):", len(held), "answers from", len(held_q),
+      "questions, none in the list")
 print("OK")
