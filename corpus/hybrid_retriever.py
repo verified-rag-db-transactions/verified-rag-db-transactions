@@ -115,7 +115,8 @@ def load_index(chunks_path, index_dir):
     for key in ("embeddings_sha256", "format_sha256"):
         if key not in meta:
             problems.append(f"meta.json has no {key} (written by an older build_index.py)")
-    if "format_sha256" in meta and meta["format_sha256"] != format_sha256(chunks):
+    # only blame the code when the chunks themselves match the build
+    if "format_sha256" in meta and meta.get("chunks_sha256") == sha and meta["format_sha256"] != format_sha256(chunks):
         what = "query instruction" if meta.get("query_instruction", QUERY_INSTRUCTION) != QUERY_INSTRUCTION \
             else "passage text or query instruction"
         problems.append(f"{what} differs from the build (format_sha256)")
@@ -237,7 +238,7 @@ class HybridRetriever:
         top = sorted(fused, key=lambda i: (-fused[i], i))[:rerank_n]
         if self.reranker is not None and top:
             scores = self.reranker.predict([(query, passage_text(self.chunks[i])) for i in top],
-                                           batch_size=rerank_n, show_progress_bar=False)
+                                           batch_size=min(rerank_n, 32), show_progress_bar=False)
             scores = [float(s) for s in np.asarray(scores).reshape(-1)]
         else:
             scores = [fused[i] for i in top]

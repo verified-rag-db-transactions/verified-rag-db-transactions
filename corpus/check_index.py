@@ -9,8 +9,9 @@ from the pinned model revision with the current passage text and query instructi
 The retriever must refuse a stale index: changed chunks, another revision, an altered or
 missing embeddings_sha256 or format_sha256, a changed embeddings.npy, passage text or query
 instruction. Library versions in meta.json and in this environment must equal the pins in
-requirements.txt, and every pinned model revision must be complete in the local Hugging
-Face cache (only the embedder and the default reranker are loaded). No held-out (trap set)
+requirements.txt. The embedder and the default reranker must be in the local Hugging Face
+cache at their pinned revisions (config and weights present, each file hashed against its
+blob name where the cache stores blobs by hash); bge-reranker-base is only reported. No held-out (trap set)
 answer may be in the index, and the sample queries must not copy a Stack Exchange title.
 
 Then retrieval: for 50 random chunks (fixed seed) the query is the chunk's section or title
