@@ -1,0 +1,118 @@
+# Corpus EDA (A7)
+
+Written by `corpus/eda.py`. Do not edit by hand.
+
+## 1. Chunks by source type, system and version
+
+| source_type | system | version | chunks |
+|---|---|---|---:|
+| doc | postgresql | 13 | 338 |
+| doc | postgresql | 15 | 342 |
+| doc | postgresql | 17 | 742 |
+| doc | sqlite | 3.54.1 | 589 |
+| code | postgresql | 13 | 1,093 |
+| code | postgresql | 15 | 1,111 |
+| code | postgresql | 17 | 1,148 |
+| code | sqlite | 3.54.1 | 1,466 |
+| stackexchange | postgresql | - | 2,782 |
+| stackexchange | sqlite | - | 866 |
+| stackexchange | both | - | 4 |
+| **total** |  |  | 10,481 |
+
+Stack Exchange chunks have no version (`-`).
+
+## 2. Chunk length in characters of `text`
+
+| source_type | chunks | min | median | p90 | max |
+|---|---:|---:|---:|---:|---:|
+| doc | 2,011 | 15 | 1046.0 | 1408.0 | 1,500 |
+| code | 4,818 | 72 | 1064.5 | 1412.0 | 1,500 |
+| stackexchange | 3,652 | 6 | 751.0 | 1305.0 | 1,500 |
+| all | 10,481 | 6 | 958.0 | 1391.0 | 1,500 |
+
+p90 uses linear interpolation (numpy default).
+
+## 3. Stack Exchange answers
+
+### 3a. Collected, indexed and held out, by site and system
+
+| site | system | collected | indexed | held out | excluded (other DB or eval) |
+|---|---|---:|---:|---:|---:|
+| dba | postgresql | 644 | 588 | 17 | 39 |
+| dba | sqlite | 9 | 8 | 1 | 0 |
+| dba | both | 1 | 1 | 0 | 0 |
+| stackoverflow | postgresql | 1,791 | 1,609 | 43 | 139 |
+| stackoverflow | sqlite | 822 | 719 | 42 | 61 |
+| stackoverflow | both | 3 | 2 | 0 | 1 |
+| **total** |  | 3,270 | 2,927 | 103 | 240 |
+
+`collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; `held out` = `stackexchange_holdout_ids.csv`; excluded = the rest.
+
+### 3b. Answer score and accepted share
+
+| set | answers | min score | median | p90 | max | accepted | accepted share |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| indexed | 2,927 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% |
+| held out | 103 | 1 | 4.0 | 15.6 | 64 | 40 | 38.8% |
+
+Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores.
+
+### 3c. License counts
+
+| license | collected | indexed |
+|---|---:|---:|
+| CC BY-SA 2.5 | 248 | 205 |
+| CC BY-SA 3.0 | 1,643 | 1,461 |
+| CC BY-SA 4.0 | 1,379 | 1,261 |
+
+Indexed answers produce 3,652 chunks (1.25 per answer, max 7).
+
+## 4. Raw files and bytes by part
+
+| kind | system | version | files | bytes |
+|---|---|---|---:|---:|
+| code | postgresql | 13 | 15 | 1,121,121 |
+| code | postgresql | 15 | 15 | 1,145,260 |
+| code | postgresql | 17 | 16 | 1,170,611 |
+| code | sqlite | 3.54.1 | 72 | 1,387,052 |
+| docs | postgresql | 13 | 34 | 990,446 |
+| docs | postgresql | 15 | 33 | 998,247 |
+| docs | postgresql | 17 | 47 | 2,077,915 |
+| docs | postgresql | all | 1 | 8,058 |
+| docs | sqlite | 3.54.1 | 19 | 1,604,553 |
+| docs | sqlite | all | 1 | 8,351 |
+| **total** |  |  | 253 | 10,511,614 |
+
+Doc and code files only (docs/ and code/ without the ingest logs); the total matches `check_raw.py` (253 files, 10,511,614 bytes). `answers.jsonl` (6,093,718 bytes) is not in that total.
+
+## 5. Code files with the most chunks (top 15 of 118)
+
+| system | version | file | chunks |
+|---|---|---|---:|
+| sqlite | 3.54.1 | src/btree.c | 397 |
+| sqlite | 3.54.1 | src/pager.c | 284 |
+| postgresql | 17 | src/backend/access/transam/xact.c | 187 |
+| postgresql | 15 | src/backend/access/transam/xact.c | 179 |
+| postgresql | 13 | src/backend/access/transam/xact.c | 175 |
+| sqlite | 3.54.1 | src/wal.c | 174 |
+| postgresql | 13 | src/backend/storage/lmgr/predicate.c | 160 |
+| postgresql | 15 | src/backend/storage/lmgr/predicate.c | 160 |
+| postgresql | 17 | src/backend/storage/lmgr/predicate.c | 158 |
+| postgresql | 13 | src/backend/storage/lmgr/lock.c | 136 |
+| postgresql | 15 | src/backend/storage/lmgr/lock.c | 136 |
+| postgresql | 17 | src/backend/storage/lmgr/lock.c | 136 |
+| postgresql | 17 | src/backend/access/transam/multixact.c | 121 |
+| postgresql | 15 | src/backend/access/transam/multixact.c | 114 |
+| postgresql | 13 | src/backend/access/transam/multixact.c | 110 |
+
+## 6. Doc pages per system and version
+
+| system | version | pages in sources.csv | pages with chunks | doc chunks | chunks per page |
+|---|---|---:|---:|---:|---:|
+| postgresql | 13 | 34 | 34 | 338 | 9.9 |
+| postgresql | 15 | 33 | 33 | 342 | 10.4 |
+| postgresql | 17 | 47 | 47 | 742 | 15.8 |
+| sqlite | 3.54.1 | 19 | 19 | 589 | 31.0 |
+| **total** |  | 135 | 133 | 2,011 |  |
+
+The sources.csv total also counts the two license/copyright pages (`all`), which have no chunks.

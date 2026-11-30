@@ -148,3 +148,18 @@ The SQLite UPSERT page (`lang_upsert.html`) was added later, because a retrieval
   - Tag names differ by site: dba uses `transaction`, Stack Overflow uses `transactions`, and only Stack Overflow has `wal`.
   - The API's `has_more` can be false before the last page, so paging uses `total`.
 - The plan targeted about 5k answers. Questions that pair `postgresql` or `sqlite` with a transaction tag (transactions, isolation, locking, MVCC, deadlocks, savepoints, VACUUM and so on) yield 3,270 answers with score >= 1. The other options were score-0 answers or answers about other databases, so we stopped there.
+
+## EDA (A7)
+
+```
+.venv/Scripts/python corpus/eda.py     # needs data/chunks/chunks.jsonl (build_chunks.py), writes corpus/eda/
+```
+
+PNG export uses kaleido, which needs a Chromium. If it finds none, point it at one: `BROWSER_PATH=/path/to/chrome`.
+
+Outputs in `corpus/eda/`: `eda_tables.md` (chunks by source type x system x version, chunk length, Stack Exchange collected/indexed/held out, scores and licenses, raw files and bytes, top code files, doc pages) and four figures made with plotly, each as a static PNG for the report (1000x600, scale 2) and an interactive HTML (loads plotly.js from the CDN): `chunks_by_source_system`, `chunk_length_hist`, `se_score_distribution` (share of answers with score >= x, indexed vs held out) and `chunks_per_pg_version`. The script asserts the totals from the checks (10,481 chunks, 2,927 indexed and 103 held-out answers, 253 raw files) and gives the same bytes on every run on one machine. Key facts, all from `eda_tables.md`:
+
+- Code is the largest source (4,818 chunks), then Stack Exchange (3,652) and docs (2,011); the PostgreSQL 17 docs have 742 chunks against 338 for 13 and 342 for 15, mostly because of 13 pages fetched only for 17 (such as app-psql and monitoring-stats), which add 388 chunks; the 31 pages shared by all three versions give 322, 337 and 346.
+- Median chunk length is 751 characters for Stack Exchange, 1,046 for docs and 1,064.5 for code; the longest chunk is 1,500 in all three.
+- Of 3,270 collected answers, 2,927 are indexed, 103 held out and 240 excluded. Indexed answers have median score 2 (p90 11) and 50.1% are accepted; held-out answers have median score 4 and 38.8% accepted.
+- `btree.c` (397), `pager.c` (284) and the three `xact.c` files (175 to 187) have the most chunks of the 118 code files.

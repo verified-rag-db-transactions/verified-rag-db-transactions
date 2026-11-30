@@ -15,3 +15,6 @@ scikit-learn==1.9.1
 # torch: install the CPU wheel first, e.g. uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
 # (the default PyPI wheel on Linux pulls the CUDA libraries); 2.15.0+cpu satisfies this pin.
 torch==2.15.0
+# A7 EDA (corpus/eda.py); kaleido exports PNGs and needs a Chromium (set BROWSER_PATH if it finds none)
+plotly==7.2.0
+kaleido==1.5.2
