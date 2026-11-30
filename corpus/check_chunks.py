@@ -6,11 +6,14 @@
 Every chunk must have a unique id, a URL and non-empty text of at most MAX_CHARS.
 Code chunks must match their lines in the raw file exactly, and doc anchors must
 exist in their page, so every citation can be checked against its source.
+No doc chunk may contain text from an <svg> syntax diagram.
 """
 import collections
 import csv
 import json
 import re
+
+from bs4 import BeautifulSoup, Comment
 
 from build_chunks import KEYS, MAX_CHARS, OUT, indexed_answers
 from common import ROOT, RAW, doc_rel, read_sources
@@ -66,6 +69,50 @@ for row in read_sources("doc"):
         p = (RAW / "docs" / row["system"] / row["version"] / doc_rel(row)).relative_to(ROOT).as_posix()
         assert p in pages, f"no chunks for {p}"
 
+# docs: no chunk text comes from an <svg> syntax diagram (SQLite draws its grammar as SVG,
+# and the diagram labels are keyword lists that would outrank the real prose).
+# Criterion: take every run of SVG_RUN consecutive label tokens (whitespace-split text of
+# one <svg>, in document order) that does not occur anywhere in the page's own non-SVG text
+# (script, style and comments removed too). Such a run can only have come from the diagram,
+# so no chunk of that page may contain it. Ordinary keywords (ON, CONFLICT, expr) and
+# phrases that the prose also uses are not flagged, because they occur outside the SVG.
+# Backticks that the chunker adds around inline code are ignored when matching.
+SVG_RUN = 3
+SVG_TAGS = {"path", "polygon", "polyline", "circle", "ellipse", "rect", "line", "text", "tspan",
+            "g", "title", "desc", "defs", "marker"}
+svg_pages = svg_count = svg_runs = 0
+svg_bad = []
+doc_by_path = collections.defaultdict(list)
+for c in (c for c in chunks if c["source_type"] == "doc"):
+    doc_by_path[c["path"]].append(c)
+for path, page_chunks in sorted(doc_by_path.items()):
+    if not re.search(r"<svg\b", pages[path], re.I):
+        continue
+    soup = BeautifulSoup(pages[path], "html.parser")
+    svgs = soup.find_all("svg")
+    if not svgs:
+        continue
+    svg_pages += 1
+    svg_count += len(svgs)
+    for s in svgs:   # a diagram holds only drawing elements, so skipping <svg> drops no prose
+        other = {d.name for d in s.find_all(True)} - SVG_TAGS
+        assert not other, f"{path}: <svg> contains non-drawing elements {sorted(other)}"
+    labels = [s.get_text(" ").split() for s in svgs]
+    for junk in soup.find_all(["svg", "script", "style"]):
+        junk.decompose()
+    for comment in soup.find_all(string=lambda t: isinstance(t, Comment)):
+        comment.extract()
+    page_text = " " + " ".join(soup.get_text(" ").split()) + " "
+    runs = {" ".join(L[i:i + SVG_RUN]) for L in labels for i in range(len(L) - SVG_RUN + 1)}
+    runs = {r for r in runs if f" {r} " not in page_text}
+    svg_runs += len(runs)
+    for c in page_chunks:
+        text = " " + " ".join(c["text"].replace("`", " ").split()) + " "
+        found = sorted(r for r in runs if f" {r} " in text)
+        if found:
+            svg_bad.append(f"{c['chunk_id']} ({len(found)} runs, e.g. {found[0]!r})")
+assert not svg_bad, f"{len(svg_bad)} chunks contain SVG diagram text:\n  " + "\n  ".join(svg_bad)
+
 # Stack Exchange: the index holds exactly the answers in the curated list
 answers = indexed_answers()
 se = [c for c in chunks if c["source_type"] == "stackexchange"]
@@ -82,5 +129,7 @@ print("by source and version", dict(sorted(collections.Counter(
     (c["source_type"], c["system"], c["version"]) for c in chunks if c["source_type"] != "stackexchange").items())))
 sizes = sorted(len(c["text"]) for c in chunks)
 print("chars per chunk: median", sizes[len(sizes) // 2], "p90", sizes[9 * len(sizes) // 10], "max", sizes[-1])
+print("SVG syntax diagrams", svg_count, "on", svg_pages, "doc pages,", svg_runs,
+      f"diagram-only label runs of {SVG_RUN}, none in a chunk")
 print("Stack Exchange answers indexed", len(covered), "(all of stackexchange_ids.csv, nothing else)")
 print("check_chunks passed")

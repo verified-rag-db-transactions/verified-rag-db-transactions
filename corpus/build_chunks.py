@@ -3,10 +3,11 @@
 # Nguyen Ha - 002591929
 """A4: split the raw corpus into tagged chunks, written to data/chunks/chunks.jsonl.
 
-Docs are split by section (each chunk links to its #anchor), code by top-level
-C function or test group (each chunk links to its lines at the pinned commit),
-and Stack Exchange answers by paragraph. No chunk crosses a section, function
-or answer. Every chunk has the same keys; fields that do not apply are null.
+Docs are split by section (each chunk links to its #anchor; <svg> syntax diagrams
+are skipped), code by top-level C function or test group (each chunk links to its
+lines at the pinned commit), and Stack Exchange answers by paragraph. No chunk
+crosses a section, function or answer. Every chunk has the same keys; fields that
+do not apply are null.
 
 Only the answers listed in corpus/stackexchange_ids.csv (the curated list, which
 leaves out eval questions) are indexed, not every answer in answers.jsonl.
@@ -96,7 +97,9 @@ class Walker:
             self.buf.append(str(node))
             return
         name = node.name
-        if name in ("script", "style"):
+        # <svg>: SQLite's syntax diagrams. Their shapes are attributes and their text labels
+        # repeat the grammar as bare keyword lists, which would outrank the prose.
+        if name in ("script", "style", "svg"):
             return
         if name == "pre":
             self.flush()

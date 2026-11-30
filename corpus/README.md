@@ -24,13 +24,13 @@ Existing files are skipped (`--force` refetches). Stack Exchange responses are c
 .venv/Scripts/python corpus/check_chunks.py
 ```
 
-`build_chunks.py` splits `data/raw/` into 9,973 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
+`build_chunks.py` splits `data/raw/` into 10,478 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
 
-- Docs (1,381): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor.
-- Code (4,794): C files split by top-level function, together with the comment above it. Test files are split by test group, and READMEs by heading. Long functions are cut at blank lines into about equal parts. `url` is a GitHub permalink to the exact lines at the pinned commit.
-- Stack Exchange (3,798): the 3,030 answers in `stackexchange_ids.csv`, split by paragraph when long. Answers not in that list are not indexed. Each chunk keeps its author, license and question id.
+- Docs (2,008): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor. SVG syntax diagrams (53 on 5 SQLite pages, such as `lang_createtrigger.html`) are skipped: their labels repeat the grammar as bare keyword lists, which would outrank the real page for a question like ON CONFLICT.
+- Code (4,818): C files split by top-level function, together with the comment above it. Test files are split by test group, and READMEs by heading. Long functions are cut at blank lines into about equal parts. `url` is a GitHub permalink to the exact lines at the pinned commit.
+- Stack Exchange (3,652): the 2,927 answers in `stackexchange_ids.csv`, split by paragraph when long. Answers not in that list are not indexed. Each chunk keeps its author, license and question id.
 
-No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, and that the index holds exactly the answers in `stackexchange_ids.csv`.
+No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, that no doc chunk contains text from an `<svg>` diagram, and that the index holds exactly the answers in `stackexchange_ids.csv`.
 
 ### Chunk fields
 
@@ -38,7 +38,7 @@ Every chunk has all of these keys. A field that does not apply is null.
 
 | Field | Doc | Code | Stack Exchange |
 |---|---|---|---|
-| `chunk_id` | `doc:postgresql:17:transaction-iso.html#XACT-SERIALIZABLE:0` | `code:postgresql:17:src/.../xact.c:L2189-L2229` | `se:dba:2160:0` |
+| `chunk_id` | `doc:postgresql:17:transaction-iso.html#XACT-SERIALIZABLE:0` | `code:postgresql:17:src/.../xact.c:L2189-L2229` | `se:dba:23945:0` |
 | `source_type` | `doc` | `code` | `stackexchange` |
 | `system` | `postgresql` or `sqlite` | same | same, or `both` |
 | `version` | `13` / `15` / `17` / `3.54.1` | same | null (see `versions_mentioned`) |
