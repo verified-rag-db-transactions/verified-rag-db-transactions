@@ -1,4 +1,4 @@
-# Corpus (tasks A1-A4)
+# Corpus (tasks A1-A5)
 
 Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. It holds only the source files and their `_ingest_log.csv` files; run state (the Stack Exchange API cache and `_progress.json`) is gitignored, and `code_manifest.csv` records the commit and sha256 of every code file. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
 
@@ -57,6 +57,43 @@ Every chunk has all of these keys. A field that does not apply is null.
 | `text` | chunk text; code blocks fenced with ``` | exact source lines | answer text |
 
 For embedding, put `title` and `section` (or `symbols`) before `text`. The text alone often does not name its page or function.
+
+## Index (A5)
+
+```
+uv pip install -p .venv torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu   # CPU wheel, before requirements.txt
+.venv/Scripts/python corpus/build_index.py        # writes data/index/ (gitignored)
+.venv/Scripts/python corpus/check_index.py
+.venv/Scripts/python corpus/sample_retrieval.py   # top 5 for the 10 queries in sample_queries.txt
+```
+
+`build_index.py` embeds every chunk (title, section and symbols, then the text) with bge-base-en-v1.5 and writes `data/index/embeddings.npy` (one L2-normalized float32 row of 768 per chunk, in chunk order) and `meta.json` (chunks file sha256, chunk id hash, model and revision, library versions, build time). `data/index/` is not committed: it is rebuilt from `data/chunks/` (A6 runs the build in Docker). For 10,478 chunks the build took 2,267 s (38 min) on 4 CPU threads, and the index is 31 MB.
+
+`hybrid_retriever.py` has `HybridRetriever` with the same `search(query, k=6, system=None)` as the app's `BM25Retriever`, and `from_file(chunks_path)` loads the index from `data/index/` next to `data/chunks/`. A search:
+
+1. applies the system filter (`postgresql` or `sqlite`; chunks tagged `both` match either),
+2. takes the BM25 top 50 (same tokenizer and text as `app/retrieval.py`) and the dense top 50 (query prefixed with `Represent this sentence for searching relevant passages: `),
+3. fuses the two lists with reciprocal rank fusion (k = 60),
+4. reranks the top 30 with a cross-encoder and returns the top k.
+
+Each hit is the chunk plus `retrieval_score` (reranker logit), `bm25_rank` and `dense_rank`. The retriever refuses an index whose meta does not match the chunks file or the embedding revision (`StaleIndexError`), so rebuild the index after every chunk change. It imports only numpy, rank_bm25 and sentence-transformers.
+
+| Role | Model | Pinned revision |
+|---|---|---|
+| Embeddings | `BAAI/bge-base-en-v1.5` | `a5beb1e3e68b9ab74eb54cfd186867f64f240e1a` |
+| Reranker (default) | `cross-encoder/ms-marco-MiniLM-L-6-v2` | `233902d25c440f23af6f7d6e94d2946bac0bee0a` |
+| Reranker (option) | `BAAI/bge-reranker-base` | `2cfc18c9415c912f9d8155881c133215df768a70` |
+
+`RERANK_MODEL` picks the reranker (`none` returns the fused order). Per-query time on 4 CPU threads over the 10 sample queries, model already loaded:
+
+| Reranker | Search median | Search max | Rerank of 30 chunks, median |
+|---|---|---|---|
+| ms-marco-MiniLM-L-6-v2 | 1.36 s | 1.76 s | 1.22 s |
+| bge-reranker-base | 9.70 s | 21.98 s | 9.58 s |
+
+MiniLM is the default: it is about 7 times faster, and bge-reranker-base gave no better top 5 on the sample queries. Loading the retriever (chunks, BM25, both models) takes about 7 s.
+
+`check_index.py` checks the row count, order (chunk id hash), dimension and normalization, the pinned revisions, that a stale index is refused, that no held-out answer is indexed, and that no sample query shares 5 words in a row with a Stack Exchange title. It then queries 50 random chunks with their own section or title and first sentence (50/50 in the hybrid top 10, and 50/50 with dense alone), checks that the system filter returns no chunk of the other system, re-embeds 256 chunks and compares them with the stored rows (max abs difference 2.2e-07), and rebuilds BM25 to compare its scores.
 
 ## Sources and licenses
 

@@ -1,0 +1,12 @@
+# A5 sample queries: system<TAB>question. Written for A5; not taken from Stack Exchange titles
+# (check_index.py checks that none shares 5 words in a row with a held-out or indexed title).
+postgresql	In PostgreSQL 13, can I COMMIT inside a procedure that was called from within an explicit transaction block?
+postgresql	Why does my REPEATABLE READ transaction in Postgres abort with a serialization failure after a concurrent update, and how should the application retry it?
+postgresql	Can several workers use FOR UPDATE SKIP LOCKED to take jobs from a queue table in Postgres without blocking each other?
+postgresql	Why can autovacuum not remove dead tuples while a long-running transaction is still open?
+postgresql	How does PostgreSQL decide whether a row version is visible to a snapshot using xmin and xmax?
+sqlite	How do I write an upsert in SQLite that updates the existing row when the primary key already exists, using ON CONFLICT DO UPDATE?
+sqlite	My SQLite app gets SQLITE_BUSY "database is locked" when two threads write at the same time; how do busy_timeout and a busy handler help?
+sqlite	Is it safe to share one SQLite connection between threads, and what do the single-thread, multi-thread and serialized threading modes mean?
+sqlite	In WAL mode, can SQLite readers keep reading while a writer commits, and when does a checkpoint run?
+both	How do SAVEPOINT and ROLLBACK TO behave differently in PostgreSQL and SQLite?
