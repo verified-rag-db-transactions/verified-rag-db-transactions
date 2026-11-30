@@ -243,3 +243,4 @@ fetched_at_utc,system,version,pin,url,local_path,bytes,sha256,license,status
 2026-11-29T19:10:08Z,sqlite,3.54.1,live-html,https://sqlite.org/lang_createtrigger.html,data/raw/docs/sqlite/3.54.1/lang_createtrigger.html,535078,e9fee81d281f5bb8dc62f665d90a63a61ac943ef7da740f2ffbba99a8f73d257,Public domain,ok
 2026-11-29T19:10:09Z,sqlite,3.54.1,live-html,https://sqlite.org/lang_conflict.html,data/raw/docs/sqlite/3.54.1/lang_conflict.html,16855,85cd3841677272e498d729eb0d1f6b0c82482d9569df4e5a6c4486610538b1db,Public domain,ok
 2026-11-29T19:10:10Z,sqlite,3.54.1,live-html,https://sqlite.org/cli.html,data/raw/docs/sqlite/3.54.1/cli.html,101232,9d0381b9fd03f4dbe9ef35560e85e852c8cda85691d416e4792018c825d8d56a,Public domain,ok
+2026-11-30T21:11:56Z,sqlite,3.54.1,live-html,https://sqlite.org/lang_upsert.html,data/raw/docs/sqlite/3.54.1/lang_upsert.html,329973,32b85ae78ce6d6aa8cf759ecc32a8b3a80f0d3600be89c2fef1952fed38a9307,Public domain,ok

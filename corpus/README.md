@@ -15,7 +15,7 @@ uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements.txt
 .venv/Scripts/python corpus/check_stackexchange.py
 ```
 
-Existing files are skipped (`--force` refetches). Stack Exchange responses are cached in `data/raw/stackexchange/api_cache/` (gitignored), so a rerun only spends API quota on new requests (300 per day without a key).
+Existing files are skipped (`--force` refetches). Stack Exchange responses are cached in `data/raw/stackexchange/api_cache/` (gitignored), so a rerun only spends API quota on new requests (300 per day without a key). `check_raw.py` checks that every source in `sources.csv` has its file or a logged failure, that every doc page matches the size and sha256 of its latest ingest log row, that every code file matches `code_manifest.csv`, and that `data/raw/docs/` and `data/raw/code/` hold no file other than the sources in `sources.csv` and their two `_ingest_log.csv` files.
 
 ## Chunks (A4)
 
@@ -24,13 +24,13 @@ Existing files are skipped (`--force` refetches). Stack Exchange responses are c
 .venv/Scripts/python corpus/check_chunks.py
 ```
 
-`build_chunks.py` splits `data/raw/` into 10,478 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
+`build_chunks.py` splits `data/raw/` into 10,481 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
 
-- Docs (2,008): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor. SVG syntax diagrams (53 on 5 SQLite pages, such as `lang_createtrigger.html`) are skipped: their labels repeat the grammar as bare keyword lists, which would outrank the real page for a question like ON CONFLICT.
+- Docs (2,011): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor. SVG syntax diagrams (78 on 6 SQLite pages, such as `lang_createtrigger.html`) are skipped: their labels repeat the grammar as bare keyword lists, which would outrank the real page for a question like ON CONFLICT. The show/hide toggles above the diagrams (77 on 6 pages, each a paragraph such as `conflict-clause: hide`) are removed too.
 - Code (4,818): C files split by top-level function, together with the comment above it. Test files are split by test group, and READMEs by heading. Long functions are cut at blank lines into about equal parts. `url` is a GitHub permalink to the exact lines at the pinned commit.
 - Stack Exchange (3,652): the 2,927 answers in `stackexchange_ids.csv`, split by paragraph when long. Answers not in that list are not indexed. Each chunk keeps its author, license and question id.
 
-No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, that no doc chunk contains text from an `<svg>` diagram, and that the index holds exactly the answers in `stackexchange_ids.csv`.
+No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, that no doc chunk contains a diagram-only label run (3 consecutive `<svg>` label words that occur nowhere else in the page) or a show/hide toggle line (`name: show` or `name: hide`), and that the index holds exactly the answers in `stackexchange_ids.csv`.
 
 ### Chunk fields
 
@@ -123,13 +123,15 @@ Every doc and code file has its URL in `sources.csv`. Every code file has its co
 | Part | Files / answers | Notes |
 |---|---|---|
 | PostgreSQL docs | 13: 34, 15: 33, 17: 47 | plus the license page |
-| SQLite docs | 18 | plus the copyright page |
+| SQLite docs | 19 | plus the copyright page |
 | PostgreSQL source | 13: 15, 15: 15, 17: 16 | xact.c, lmgr/, snapmgr.c, heapam_visibility.c, the READMEs and more; 17 also has executor/execProcnode.c |
 | SQLite source + tests | 72 | 3 source files, 69 test files |
-| All raw files | 252, 0 failed | 10,181,641 bytes |
+| All raw files | 253, 0 failed | 10,511,614 bytes |
 | Stack Exchange answers | 3,270 collected, 2,927 to index, 103 held out for the trap set | collected: dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
 
 The doc and source sets were widened once at the evaluation lead's request, so that trap answers on ON CONFLICT, vacuum and SQLite threading are backed by corpus sources. The additions are 14 PostgreSQL 17 pages (sql-insert, routine-vacuuming, queries-with, plpgsql-transactions, plpgsql-structure, protocol-flow, spi-visibility, sql-createtrigger, sql-prepare, storage-fsm, warm-standby, monitoring-stats, app-psql, app-pgdump), 3 PostgreSQL 13 pages (sql-call, plpgsql-transactions, sql-createtablespace), `src/backend/executor/execProcnode.c` for PostgreSQL 17, and 7 SQLite pages (threadsafe, rescode, c3ref/step, c3ref/busy_handler, lang_createtrigger, lang_conflict, cli). They were fetched with the same scripts and pins as the rest.
+
+The SQLite UPSERT page (`lang_upsert.html`) was added later, because a retrieval spot check on `INSERT ... ON CONFLICT DO UPDATE` in SQLite found no page that documents it: `lang_conflict.html` covers the ON CONFLICT conflict-resolution clause on constraints (ROLLBACK, ABORT, FAIL, IGNORE, REPLACE), a different feature that the page itself tells apart from UPSERT. It was fetched with `fetch_docs.py`, which skipped every existing file.
 
 ## Gaps and differences from the source research
 

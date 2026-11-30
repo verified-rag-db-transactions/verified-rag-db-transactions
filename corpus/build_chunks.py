@@ -4,10 +4,10 @@
 """A4: split the raw corpus into tagged chunks, written to data/chunks/chunks.jsonl.
 
 Docs are split by section (each chunk links to its #anchor; <svg> syntax diagrams
-are skipped), code by top-level C function or test group (each chunk links to its
-lines at the pinned commit), and Stack Exchange answers by paragraph. No chunk
-crosses a section, function or answer. Every chunk has the same keys; fields that
-do not apply are null.
+and their show/hide toggles are skipped), code by top-level C function or test group
+(each chunk links to its lines at the pinned commit), and Stack Exchange answers by
+paragraph. No chunk crosses a section, function or answer. Every chunk has the same
+keys; fields that do not apply are null.
 
 Only the answers listed in corpus/stackexchange_ids.csv (the curated list, which
 leaves out eval questions) are indexed, not every answer in answers.jsonl.
@@ -244,6 +244,13 @@ def doc_chunks():
             root = soup.body
             for junk in root.select("div.nosearch"):
                 junk.decompose()
+            # Show/hide toggles of the syntax diagrams: each is a <p> holding only
+            # <b>name:</b> and the button, which would leave stubs like "conflict-clause: hide".
+            for btn in root.select("button[onclick^=hideorshow]"):
+                p = btn.find_parent("p")
+                assert p is not None and p.b is not None and clean(p.get_text(" ")) == \
+                    clean(p.b.get_text(" ") + " " + btn.get_text(" ")), (rel, clean(p.get_text(" ")))
+                p.decompose()
             page_title = clean(soup.title.get_text())
             w = Walker("sqlite", page_title)
         w.walk(root)
