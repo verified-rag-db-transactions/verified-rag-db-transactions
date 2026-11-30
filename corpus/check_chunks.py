@@ -6,7 +6,8 @@
 Every chunk must have a unique id, a URL and non-empty text of at most MAX_CHARS.
 Code chunks must match their lines in the raw file exactly, and doc anchors must
 exist in their page, so every citation can be checked against its source.
-No doc chunk may contain text from an <svg> syntax diagram.
+No doc chunk may contain a diagram-only label run from an <svg> syntax diagram,
+or a show/hide toggle line of one.
 """
 import collections
 import csv
@@ -113,6 +114,25 @@ for path, page_chunks in sorted(doc_by_path.items()):
             svg_bad.append(f"{c['chunk_id']} ({len(found)} runs, e.g. {found[0]!r})")
 assert not svg_bad, f"{len(svg_bad)} chunks contain SVG diagram text:\n  " + "\n  ".join(svg_bad)
 
+# docs: no chunk holds the show/hide toggle of a SQLite syntax diagram. Each toggle is a
+# <p><b>name:</b><button onclick=hideorshow(...)>show|hide</button></p> that renders as a
+# line such as "conflict-clause: hide", which is UI text, not documentation.
+TOGGLE = re.compile(r"^[\w-]+: (show|hide)$")
+toggle_bad = collections.Counter()
+for c in (c for c in chunks if c["source_type"] == "doc"):
+    n = sum(1 for line in c["text"].split("\n") if TOGGLE.match(line))
+    if n:
+        toggle_bad[c["chunk_id"]] = n
+assert not toggle_bad, (f"{sum(toggle_bad.values())} toggle lines in {len(toggle_bad)} doc chunks:\n  "
+                        + "\n  ".join(f"{k} ({n})" for k, n in sorted(toggle_bad.items())))
+toggle_pages = toggle_count = 0   # toggles in the source pages, for the printout
+for path in sorted(doc_by_path):
+    if "hideorshow" not in pages[path]:
+        continue
+    n = len(BeautifulSoup(pages[path], "html.parser").select("button[onclick^=hideorshow]"))
+    toggle_pages += n > 0
+    toggle_count += n
+
 # Stack Exchange: the index holds exactly the answers in the curated list
 answers = indexed_answers()
 se = [c for c in chunks if c["source_type"] == "stackexchange"]
@@ -131,5 +151,6 @@ sizes = sorted(len(c["text"]) for c in chunks)
 print("chars per chunk: median", sizes[len(sizes) // 2], "p90", sizes[9 * len(sizes) // 10], "max", sizes[-1])
 print("SVG syntax diagrams", svg_count, "on", svg_pages, "doc pages,", svg_runs,
       f"diagram-only label runs of {SVG_RUN}, none in a chunk")
+print("syntax diagram show/hide toggles", toggle_count, "on", toggle_pages, "doc pages, none in a chunk")
 print("Stack Exchange answers indexed", len(covered), "(all of stackexchange_ids.csv, nothing else)")
 print("check_chunks passed")

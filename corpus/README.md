@@ -24,13 +24,13 @@ Existing files are skipped (`--force` refetches). Stack Exchange responses are c
 .venv/Scripts/python corpus/check_chunks.py
 ```
 
-`build_chunks.py` splits `data/raw/` into 10,478 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
+`build_chunks.py` splits `data/raw/` into 10,474 chunks of at most 1,500 characters (about 400 tokens, under the 512-token limit of bge-base and the reranker). The output is the same on every run, so chunk ids are stable.
 
-- Docs (2,008): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor. SVG syntax diagrams (53 on 5 SQLite pages, such as `lang_createtrigger.html`) are skipped: their labels repeat the grammar as bare keyword lists, which would outrank the real page for a question like ON CONFLICT.
+- Docs (2,004): split by section. PostgreSQL sections come from `<div class="sect2" id=...>`, SQLite sections from headings and the per-PRAGMA markers. `url` links to the section anchor. SVG syntax diagrams (53 on 5 SQLite pages, such as `lang_createtrigger.html`) are skipped: their labels repeat the grammar as bare keyword lists, which would outrank the real page for a question like ON CONFLICT. The show/hide toggles above the diagrams (52 on 5 pages, each a paragraph such as `conflict-clause: hide`) are removed too.
 - Code (4,818): C files split by top-level function, together with the comment above it. Test files are split by test group, and READMEs by heading. Long functions are cut at blank lines into about equal parts. `url` is a GitHub permalink to the exact lines at the pinned commit.
 - Stack Exchange (3,652): the 2,927 answers in `stackexchange_ids.csv`, split by paragraph when long. Answers not in that list are not indexed. Each chunk keeps its author, license and question id.
 
-No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, that no doc chunk contains text from an `<svg>` diagram, and that the index holds exactly the answers in `stackexchange_ids.csv`.
+No chunk crosses a section, function or answer. `check_chunks.py` checks that every code chunk matches its lines in the raw file, that every non-blank code line and every manifest function is in a chunk, that every doc anchor exists in its page, that no doc chunk contains a diagram-only label run (3 consecutive `<svg>` label words that occur nowhere else in the page) or a show/hide toggle line (`name: show` or `name: hide`), and that the index holds exactly the answers in `stackexchange_ids.csv`.
 
 ### Chunk fields
 
