@@ -1,0 +1,64 @@
+# Corpus (tasks A1-A3)
+
+Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. It holds only the source files and their `_ingest_log.csv` files; run state (the Stack Exchange API cache and `_progress.json`) is gitignored, and `code_manifest.csv` records the commit and sha256 of every code file. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
+
+## Rebuild
+
+Only needed to refresh the snapshot. A fresh clone already has the data.
+
+```
+uv venv -p 3.12 .venv && uv pip install -p .venv -r requirements.txt
+.venv/Scripts/python corpus/fetch_docs.py            # A1: doc pages
+.venv/Scripts/python corpus/fetch_source.py          # A2: pinned source + tests, writes code_manifest.csv
+.venv/Scripts/python corpus/check_raw.py
+.venv/Scripts/python corpus/fetch_stackexchange.py run 10   # A3: Stack Exchange answers
+.venv/Scripts/python corpus/check_stackexchange.py
+```
+
+Existing files are skipped (`--force` refetches). Stack Exchange responses are cached in `data/raw/stackexchange/api_cache/` (gitignored), so a rerun only spends API quota on new requests (300 per day without a key).
+
+## Sources and licenses
+
+| Part | Source | Pin | License |
+|---|---|---|---|
+| PostgreSQL docs 13 / 15 / 17 | postgresql.org/docs/&lt;ver&gt;/, one HTML page per URL | live page, fetch time in the ingest log | PostgreSQL License |
+| PostgreSQL source | github.com/postgres/postgres | REL_17_12 `702b3dc`, REL_15_20 `6a84c51`, REL_13_23 `89df812` (13 is end of life; 13.23 is its final release) | PostgreSQL License |
+| SQLite docs | sqlite.org, one HTML page per URL | live page (3.54.1 at fetch time) | Public domain |
+| SQLite source + tests | github.com/sqlite/sqlite | version-3.54.1, git `5752022`, Fossil check-in `555e07ef` | Public domain |
+| Q&amp;A | Stack Overflow and DBA Stack Exchange, API v2.3 | answer id + fetch time | CC BY-SA 2.5 / 3.0 / 4.0, per answer from the API's `content_license` |
+
+Every doc and code file has its URL in `sources.csv`. Every code file has its commit and sha256 (plus top-level function names for .c files) in `code_manifest.csv`. Every answer stores its answer URL, author name and profile URL, license, score, accepted flag, creation and last-edit dates, and question id. The question id lets later steps leave the evaluation questions out of the index.
+
+## Answers to index
+
+`stackexchange_ids.csv` is the curated list of Stack Exchange answers to index: 2,927 answers from 2,211 questions (postgresql 2,197, sqlite 727, both 3). It is the 3,270 collected answers minus 343 removed by role C, in two groups:
+
+- 240 removed in the earlier curation:
+  - answers about another database (MySQL, SQL Server, Oracle and so on) whose questions also carry a `postgresql` or `sqlite` tag, so they were labeled with the wrong system, and
+  - evaluation questions and close duplicates of them.
+- 103 answers from 59 questions held out for the trap set. They are listed, with the same columns, in `stackexchange_holdout_ids.csv`.
+
+`data/raw/stackexchange/answers.jsonl` keeps all 3,270 answers as collected. The index must contain exactly the answers in `stackexchange_ids.csv`, and eval and trap questions come from outside it. Edit this file by hand: `export_stackexchange_ids.py` wrote the first version and now refuses to overwrite it. `check_stackexchange.py` checks that every listed answer exists in `answers.jsonl` and that the held-out answers and their questions are not in the list.
+
+## Counts (from check_raw.py and check_stackexchange.py)
+
+| Part | Files / answers | Notes |
+|---|---|---|
+| PostgreSQL docs | 13: 34, 15: 33, 17: 47 | plus the license page |
+| SQLite docs | 18 | plus the copyright page |
+| PostgreSQL source | 13: 15, 15: 15, 17: 16 | xact.c, lmgr/, snapmgr.c, heapam_visibility.c, the READMEs and more; 17 also has executor/execProcnode.c |
+| SQLite source + tests | 72 | 3 source files, 69 test files |
+| All raw files | 252, 0 failed | 10,181,641 bytes |
+| Stack Exchange answers | 3,270 collected, 2,927 to index, 103 held out for the trap set | collected: dba 654, stackoverflow 2,616; postgresql 2,435, sqlite 831, both 4; CC BY-SA 3.0: 1,643, 4.0: 1,379, 2.5: 248 |
+
+The doc and source sets were widened once at the evaluation lead's request, so that trap answers on ON CONFLICT, vacuum and SQLite threading are backed by corpus sources. The additions are 14 PostgreSQL 17 pages (sql-insert, routine-vacuuming, queries-with, plpgsql-transactions, plpgsql-structure, protocol-flow, spi-visibility, sql-createtrigger, sql-prepare, storage-fsm, warm-standby, monitoring-stats, app-psql, app-pgdump), 3 PostgreSQL 13 pages (sql-call, plpgsql-transactions, sql-createtablespace), `src/backend/executor/execProcnode.c` for PostgreSQL 17, and 7 SQLite pages (threadsafe, rescode, c3ref/step, c3ref/busy_handler, lang_createtrigger, lang_conflict, cli). They were fetched with the same scripts and pins as the rest.
+
+## Gaps and differences from the source research
+
+- PostgreSQL 13 has no `checksums.html` and no `mvcc-serialization-failure-handling.html`, so its base set is 31 pages, not 33.
+- PostgreSQL publishes no HTML tarball (PDF only), so docs are fetched per page from the live site. The version in the URL is the major version, and the page shows its latest minor release.
+- SQLite `pragma.html` covers journal_mode and locking_mode as anchors. It is one file.
+- Stack Exchange: the Data Explorer returned 403, and the data dump now requires a separate usage agreement, so the API is used instead.
+  - Tag names differ by site: dba uses `transaction`, Stack Overflow uses `transactions`, and only Stack Overflow has `wal`.
+  - The API's `has_more` can be false before the last page, so paging uses `total`.
+- The plan targeted about 5k answers. Questions that pair `postgresql` or `sqlite` with a transaction tag (transactions, isolation, locking, MVCC, deadlocks, savepoints, VACUUM and so on) yield 3,270 answers with score >= 1. The other options were score-0 answers or answers about other databases, so we stopped there.
