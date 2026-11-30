@@ -4,24 +4,31 @@
 """A5: hybrid retriever over the A4 chunks (BM25 + bge-base-en-v1.5 + cross-encoder reranker).
 
 search(query, k, system) runs:
-  1. the system filter (system None, "postgresql" or "sqlite"; chunks tagged "both" match either),
-  2. BM25 top 50 (same tokenizer and passage text as app/retrieval.py) and dense top 50
-     (bge-base-en-v1.5 with its query instruction, cosine against data/index/embeddings.npy),
+  1. the system filter (system None or "" for all, "postgresql" or "sqlite"; chunks tagged
+     "both" match either), applied before any cut,
+  2. BM25 top max(50, k) (same tokenizer and passage text as app/retrieval.py) and dense top
+     max(50, k) (bge-base-en-v1.5 with its query instruction, cosine against data/index/embeddings.npy),
   3. reciprocal rank fusion (k = 60) of the two lists,
-  4. a cross-encoder rerank of the top 30 fused chunks, and returns the top k.
+  4. a cross-encoder rerank of the top max(30, k) fused chunks, and returns the top k.
+It returns k hits whenever the filter allows at least k chunks, never fewer because of the
+query: there is no score threshold, so an off-topic query still gets k hits (see search()).
 Each hit is the chunk dict plus `retrieval_score` (reranker score, a logit), `bm25_rank` and
 `dense_rank` (1-based rank in each first-stage list after the filter, None if not in it).
 
 Model revisions are pinned so a rebuild and every query use the same weights. The
 reranker is chosen with the RERANK_MODEL environment variable (one of RERANKERS, or
-"none" to return the fused order). The index must match the chunks file: a changed
-chunks.jsonl or another embedding revision raises StaleIndexError.
+"none" to return the fused order). The index must match the chunks file and this code:
+load_index raises StaleIndexError if chunks.jsonl, the embedding revision, embeddings.npy
+(embeddings_sha256), the passage text or the query instruction (format_sha256) differ from
+the build, or if meta.json predates one of these fields.
 
-This module needs only numpy, rank_bm25 and sentence-transformers, so the app can
-import it without the corpus helpers.
+This module imports numpy and rank_bm25; load_embedder and load_reranker also import
+sentence-transformers and torch. It does not need the corpus helpers, so the app can import it.
 """
 import hashlib
+import io
 import json
+import operator
 import os
 import re
 import time
@@ -61,6 +68,18 @@ def passage_text(chunk):
     return " ".join(head) + " " + chunk["text"]
 
 
+def format_sha256(chunks):
+    """sha256 of what the index was built from besides the weights: every passage as embedded
+    (passage_text, in chunk order) and the query instruction used against those passages.
+
+    A change to passage_text or QUERY_INSTRUCTION changes it; an edit to comments does not.
+    """
+    h = hashlib.sha256(json.dumps({"query_instruction": QUERY_INSTRUCTION}).encode("utf-8"))
+    for c in chunks:
+        h.update(b"\0" + passage_text(c).encode("utf-8"))
+    return h.hexdigest()
+
+
 def ids_sha256(ids):
     return hashlib.sha256("\n".join(ids).encode("utf-8")).hexdigest()
 
@@ -72,7 +91,8 @@ def read_chunks(path):
 
 
 def load_index(chunks_path, index_dir):
-    """(chunks, embeddings, meta), or StaleIndexError if the index does not belong to the chunks."""
+    """(chunks, embeddings, meta), or StaleIndexError if the index does not belong to the chunks
+    or was built with another embedding revision, passage text or query instruction."""
     index_dir = Path(index_dir)
     for p in (index_dir / "meta.json", index_dir / "embeddings.npy"):
         if not p.exists():
@@ -89,9 +109,22 @@ def load_index(chunks_path, index_dir):
     if (meta.get("embed_model"), meta.get("embed_revision")) != (EMBED_MODEL, EMBED_REVISION):
         problems.append(f"index built with {meta.get('embed_model')}@{meta.get('embed_revision')}, "
                         f"retriever uses {EMBED_MODEL}@{EMBED_REVISION}")
+    if (meta.get("max_seq_length"), meta.get("normalized")) != (MAX_SEQ_LENGTH, True):
+        problems.append(f"index built with max_seq_length {meta.get('max_seq_length')}, normalized "
+                        f"{meta.get('normalized')}; retriever uses {MAX_SEQ_LENGTH}, True")
+    for key in ("embeddings_sha256", "format_sha256"):
+        if key not in meta:
+            problems.append(f"meta.json has no {key} (written by an older build_index.py)")
+    if "format_sha256" in meta and meta["format_sha256"] != format_sha256(chunks):
+        what = "query instruction" if meta.get("query_instruction", QUERY_INSTRUCTION) != QUERY_INSTRUCTION \
+            else "passage text or query instruction"
+        problems.append(f"{what} differs from the build (format_sha256)")
+    data = (index_dir / "embeddings.npy").read_bytes()
+    if "embeddings_sha256" in meta and meta["embeddings_sha256"] != hashlib.sha256(data).hexdigest():
+        problems.append("embeddings.npy differs from the file the build wrote (embeddings_sha256)")
     if problems:
         raise StaleIndexError("stale index, rebuild with corpus/build_index.py: " + "; ".join(problems))
-    emb = np.load(index_dir / "embeddings.npy")
+    emb = np.load(io.BytesIO(data))
     if emb.shape != (len(chunks), EMBED_DIM) or emb.dtype != np.float32:
         raise StaleIndexError(f"embeddings {emb.shape} {emb.dtype}, expected ({len(chunks)}, {EMBED_DIM}) float32")
     return chunks, emb, meta
@@ -148,7 +181,7 @@ class HybridRetriever:
         index_dir = Path(index_dir)
         return cls.from_files(chunks_path or index_dir.parent / "chunks" / "chunks.jsonl", index_dir, reranker)
 
-    def _bm25(self, query, allowed):
+    def _bm25(self, query, allowed, n=FIRST_STAGE_K):
         q = tokenize(query)
         if not q:
             return []
@@ -159,37 +192,52 @@ class HybridRetriever:
             # BM25 idf can be <= 0 for very common words, so require a shared word (as app/retrieval.py does).
             if allowed[i] and q & self.token_sets[i]:
                 out.append(int(i))
-                if len(out) == FIRST_STAGE_K:
+                if len(out) == n:
                     break
         return out
 
-    def _dense(self, query, allowed):
+    def _dense(self, query, allowed, n=FIRST_STAGE_K):
         q = self.embedder.encode([QUERY_INSTRUCTION + query], normalize_embeddings=True,
                                  convert_to_numpy=True, show_progress_bar=False)[0].astype(np.float32)
         sims = np.where(allowed, self.embeddings @ q, -np.inf)
-        return [int(i) for i in np.argsort(-sims, kind="stable")[:FIRST_STAGE_K] if allowed[i]]
+        return [int(i) for i in np.argsort(-sims, kind="stable")[:n] if allowed[i]]
 
     def search(self, query, k=6, system=None):
         """Top-k chunks for the query as dicts with `retrieval_score`, `bm25_rank` and `dense_rank`.
 
-        system: None, "postgresql" or "sqlite". Chunks tagged "both" match either.
+        system: None (or "", as in app/retrieval.py) for all chunks, "postgresql" or "sqlite".
+        Chunks tagged "both" match either. Any other value raises ValueError, as does k < 1.
+
+        Always returns k hits (fewer only if the filter allows fewer than k chunks): there is no
+        relevance cut-off, so an off-topic query also gets k hits. `retrieval_score` is the raw
+        reranker logit (no sigmoid), a score of the (query, chunk) pair that is not normalized
+        within the query, so a caller can use it as an off-topic signal: e.g. treat a top hit
+        below a threshold tuned on labelled questions as "no answer in the corpus". This module
+        sets no threshold. It depends on the reranker (RERANK_MODEL); with RERANK_MODEL=none the
+        score is the fused RRF score, which is rank-based and useless for this.
         """
+        if system == "":
+            system = None
         if system not in self.allowed:
-            raise ValueError(f"system must be None, 'postgresql' or 'sqlite', not {system!r}")
+            raise ValueError(f"system must be None, '', 'postgresql' or 'sqlite', not {system!r}")
+        k = operator.index(k)
+        if k < 1:
+            raise ValueError(f"k must be at least 1, not {k}")
         allowed = self.allowed[system]
+        first_k, rerank_n = max(FIRST_STAGE_K, k), max(RERANK_TOP, k)
         t0 = time.perf_counter()
-        bm25 = self._bm25(query, allowed)
+        bm25 = self._bm25(query, allowed, first_k)
         t1 = time.perf_counter()
-        dense = self._dense(query, allowed)
+        dense = self._dense(query, allowed, first_k)
         t2 = time.perf_counter()
         fused = {}
         for ranked in (bm25, dense):
             for rank, i in enumerate(ranked, 1):
                 fused[i] = fused.get(i, 0.0) + 1.0 / (RRF_K + rank)
-        top = sorted(fused, key=lambda i: (-fused[i], i))[:RERANK_TOP]
+        top = sorted(fused, key=lambda i: (-fused[i], i))[:rerank_n]
         if self.reranker is not None and top:
             scores = self.reranker.predict([(query, passage_text(self.chunks[i])) for i in top],
-                                           batch_size=RERANK_TOP, show_progress_bar=False)
+                                           batch_size=rerank_n, show_progress_bar=False)
             scores = [float(s) for s in np.asarray(scores).reshape(-1)]
         else:
             scores = [fused[i] for i in top]
@@ -197,6 +245,7 @@ class HybridRetriever:
         order = sorted(range(len(top)), key=lambda j: (-scores[j], j))[:k]   # ties keep the fused order
         bm25_rank = {i: r for r, i in enumerate(bm25, 1)}
         dense_rank = {i: r for r, i in enumerate(dense, 1)}
-        self.last_timings = {"bm25_s": t1 - t0, "dense_s": t2 - t1, "rerank_s": t3 - t2, "total_s": t3 - t0}
+        self.last_timings = {"bm25_s": t1 - t0, "dense_s": t2 - t1, "rerank_s": t3 - t2, "total_s": t3 - t0,
+                             "reranked": len(top) if self.reranker is not None else 0}
         return [{**self.chunks[top[j]], "retrieval_score": scores[j],
                  "bm25_rank": bm25_rank.get(top[j]), "dense_rank": dense_rank.get(top[j])} for j in order]

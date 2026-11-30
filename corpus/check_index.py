@@ -4,14 +4,25 @@
 """Check the A5 index in data/index/ against data/chunks/chunks.jsonl and print counts.
 
 The embeddings must have one L2-normalized 768-dim row per chunk, in chunk order, built
-from the pinned model revision. The retriever must refuse a stale index (chunks changed
-after the build). No held-out (trap set) answer may be in the index, and the sample
-queries must not copy a Stack Exchange title. Then a self-retrieval test: for 50 random
-chunks (fixed seed) the query is the chunk's section or title plus the first sentence
-of its text, and the chunk must be in the hybrid top 10 for at least SELF_MIN of them.
-The system filter must never return a chunk of the other system. Determinism: 256 chunks
-(the longest 32 plus a seeded draw) are re-embedded and must match their stored rows, and
-a second BM25 build must give identical scores.
+from the pinned model revision with the current passage text and query instruction
+(format_sha256), and embeddings.npy must be the file the build wrote (embeddings_sha256).
+The retriever must refuse a stale index: changed chunks, another revision, an altered or
+missing embeddings_sha256 or format_sha256, a changed embeddings.npy, passage text or query
+instruction. Library versions in meta.json and in this environment must equal the pins in
+requirements.txt, and every pinned model revision must be complete in the local Hugging
+Face cache (only the embedder and the default reranker are loaded). No held-out (trap set)
+answer may be in the index, and the sample queries must not copy a Stack Exchange title.
+
+Then retrieval: for 50 random chunks (fixed seed) the query is the chunk's section or title
+plus the first sentence of its text, and the chunk must be in the hybrid top 10 for at least
+SELF_MIN of them (BM25 alone also finds almost all, so this is a wiring test, not a quality
+measure). search() must treat system "" as None, reject unknown systems and k < 1, rerank
+max(30, k) candidates, and return k hits. The system filter must never return a chunk of
+the other system, must be applied before the top-50 cut (the filtered first-stage lists are
+the top 50 of the allowed chunks, and a query whose unfiltered top 50 holds few chunks of
+the filtered system still gets k of them), and must keep "both" chunks under either system.
+Determinism: 256 chunks (the longest 32 plus a seeded draw) are re-embedded and must match
+their stored rows, and a second BM25 build must give identical scores.
 
 Usage: python corpus/check_index.py [index_dir]
 """
@@ -19,17 +30,21 @@ import collections
 import csv
 import hashlib
 import json
+import os
+import platform
 import random
 import re
 import sys
 import tempfile
 import time
+from importlib.metadata import version
 from pathlib import Path
 
 import numpy as np
 
 import hybrid_retriever as hr
 from build_chunks import OUT as CHUNKS, indexed_answers
+from build_index import LIBS
 from common import ROOT
 
 INDEX = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data" / "index"
@@ -46,15 +61,39 @@ SELF_MIN = 0.90
 DENSE_SELF_MIN = 0.80
 NGRAM = 5   # a sample query may not share a run of this many words with a Stack Exchange title
 REEMBED_N, REEMBED_LONG, REEMBED_TOL = 256, 32, 1e-4
+NEW_META_KEYS = ("embeddings_sha256", "format_sha256", "query_instruction")
+
+
+def rel(p):
+    return p.relative_to(ROOT) if p.is_relative_to(ROOT) else p
+
 
 for p in (INDEX / "meta.json", INDEX / "embeddings.npy"):
-    assert p.exists(), f"missing {p.relative_to(ROOT) if p.is_relative_to(ROOT) else p}: run corpus/build_index.py"
+    assert p.exists(), f"missing {rel(p)}: run corpus/build_index.py"
 
 raw = CHUNKS.read_bytes()
 chunks = [json.loads(line) for line in raw.decode("utf-8").split("\n") if line]
 ids = [c["chunk_id"] for c in chunks]
 meta = json.loads((INDEX / "meta.json").read_text(encoding="utf-8"))
+emb_bytes = (INDEX / "embeddings.npy").read_bytes()
 emb = np.load(INDEX / "embeddings.npy")
+
+# an index from before embeddings_sha256 / format_sha256 were checked must be rebuilt, and the
+# retriever itself must say so (not only this script)
+missing = [key for key in NEW_META_KEYS if key not in meta]
+if missing:
+    try:
+        hr.load_index(CHUNKS, INDEX)
+        loader = "hybrid_retriever.load_index LOADED it"
+    except hr.StaleIndexError as e:
+        loader = f"hybrid_retriever.load_index refused it: {e}"
+    raise AssertionError(f"{rel(INDEX / 'meta.json')} has no {', '.join(missing)}: the index was built by an "
+                         f"older build_index.py, rebuild it with corpus/build_index.py. {loader}")
+
+# the retriever's own load check passes on this index (and how long it takes)
+t = time.perf_counter()
+hr.load_index(CHUNKS, INDEX)
+load_index_s = time.perf_counter() - t
 
 # the index belongs to this chunks file, row for row
 assert meta["chunk_count"] == len(chunks), f"stale index: {meta['chunk_count']} rows in meta, {len(chunks)} chunks"
@@ -65,8 +104,9 @@ assert emb.dtype == np.float32, emb.dtype
 assert np.isfinite(emb).all(), "non-finite embedding"
 norms = np.linalg.norm(emb, axis=1)
 assert np.abs(norms - 1).max() < 1e-3, f"rows not L2-normalized: {norms.min()}..{norms.max()}"
-assert meta["embeddings_sha256"] == hashlib.sha256((INDEX / "embeddings.npy").read_bytes()).hexdigest(), \
+assert meta["embeddings_sha256"] == hashlib.sha256(emb_bytes).hexdigest(), \
     "embeddings.npy differs from the file the build wrote"
+assert meta["query_instruction"] == hr.QUERY_INSTRUCTION, "index meta has another query instruction"
 
 # models: pinned revisions, and the index was built with the revision the retriever uses
 HEX40 = re.compile(r"[0-9a-f]{40}")
@@ -77,8 +117,62 @@ for name, rev in hr.RERANKERS.items():
     assert HEX40.fullmatch(rev), (name, rev)
 assert hr.DEFAULT_RERANKER in hr.RERANKERS
 assert meta["max_seq_length"] == hr.MAX_SEQ_LENGTH and meta["normalized"] is True
-for lib in ("python", "numpy", "torch", "transformers", "sentence-transformers"):
-    assert meta["versions"].get(lib), f"meta has no version for {lib}"
+
+# library versions: requirements.txt pins every library the index depends on, this environment
+# has exactly those versions, and meta.json recorded the same ones at build time
+pins = {}
+for line in (ROOT / "requirements.txt").read_text(encoding="utf-8").splitlines():
+    m = re.fullmatch(r"([A-Za-z0-9_.\-]+)==(\S+)", line.split("#", 1)[0].strip())
+    if m:
+        pins[re.sub(r"[-_.]+", "-", m[1].lower())] = m[2]
+assert platform.python_version().startswith("3.12.") and meta["versions"]["python"].startswith("3.12."), \
+    (platform.python_version(), meta["versions"]["python"])
+version_problems = []
+for lib in LIBS:
+    installed = version(lib)
+    if lib not in pins:
+        version_problems.append(f"{lib} not pinned in requirements.txt")
+    elif installed.split("+")[0] != pins[lib]:
+        version_problems.append(f"{lib} {installed} installed, {pins[lib]} pinned")
+    if meta["versions"].get(lib) != installed:
+        version_problems.append(f"{lib} {meta['versions'].get(lib)} in meta.json, {installed} installed")
+assert not version_problems, "; ".join(version_problems)
+
+# every pinned model revision is complete in the local cache: the snapshot directory named by the
+# commit exists, has its config and weights, and every file hashes to its blob name (sha256 for
+# LFS files, git blob sha1 for the rest). bge-reranker-base is checked this way without loading it.
+from huggingface_hub.constants import HF_HUB_CACHE   # noqa: E402  (installed with sentence-transformers)
+
+
+def snapshot_status(repo, rev):
+    snap = Path(HF_HUB_CACHE) / f"models--{repo.replace('/', '--')}" / "snapshots" / rev
+    if not snap.is_dir():
+        return None, f"not in the cache {HF_HUB_CACHE}"
+    files = sorted(p for p in snap.rglob("*") if p.is_file())
+    names = {p.name for p in files}
+    assert "config.json" in names and names & {"model.safetensors", "pytorch_model.bin"}, (repo, sorted(names))
+    verified = 0
+    for p in files:
+        if not p.is_symlink():
+            continue   # caches without symlinks (Windows without developer mode) keep no blob names
+        # the snapshot link names the repo blob (huggingface_hub 2 may link that on to a shared blob)
+        blob, data = Path(os.readlink(p)).name, p.read_bytes()
+        if len(blob) == 64:
+            got = hashlib.sha256(data).hexdigest()
+        else:
+            got = hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+        assert got == blob, f"{repo}@{rev}: {p.relative_to(snap)} hashes to {got}, blob {blob}"
+        verified += 1
+    return verified, f"{len(files)} files, {verified} hash-verified"
+
+
+t = time.perf_counter()
+snapshots = {}
+for repo, rev in {hr.EMBED_MODEL: hr.EMBED_REVISION, **hr.RERANKERS}.items():
+    verified, snapshots[repo] = snapshot_status(repo, rev)
+    if repo in (hr.EMBED_MODEL, hr.DEFAULT_RERANKER):
+        assert verified is not None, f"{repo}@{rev} {snapshots[repo]}"
+snapshot_s = time.perf_counter() - t
 
 # no held-out answer or question, and nothing outside the curated list, is in the index
 with open(ROOT / "corpus" / "stackexchange_holdout_ids.csv", newline="", encoding="utf-8") as f:
@@ -111,25 +205,56 @@ for _, q in samples:
         shared = ngrams(q) & grams
         assert not shared, f"sample query shares {NGRAM} words with a {kind} title: {q!r} {sorted(shared)[:1]}"
 
-# the retriever refuses a stale index: a changed chunks file, and a meta from another build
+# the retriever refuses a stale index. Each case loads a copy of the index with one thing changed;
+# the unchanged copy must load, so a refusal comes from the change and not from the copy.
+refusals = {}
 with tempfile.TemporaryDirectory() as tmp:
     tmp = Path(tmp)
     (tmp / "chunks.jsonl").write_bytes(raw[:raw.rindex(b"\n", 0, len(raw) - 1) + 1])   # last chunk dropped
-    try:
-        hr.load_index(tmp / "chunks.jsonl", INDEX)
-        raise AssertionError("loaded an index for a different chunks file")
-    except hr.StaleIndexError as e:
-        stale_msg = str(e)
     (tmp / "index").mkdir()
-    (tmp / "index" / "meta.json").write_text(json.dumps({**meta, "embed_revision": "0" * 40}), encoding="utf-8")
-    (tmp / "index" / "embeddings.npy").write_bytes((INDEX / "embeddings.npy").read_bytes())
-    try:
-        hr.load_index(CHUNKS, tmp / "index")
-        raise AssertionError("loaded an index built with another model revision")
-    except hr.StaleIndexError:
-        pass
 
-# self-retrieval with the hybrid retriever, and the system filter
+    def attempt(case, meta_copy=None, emb_copy=None, chunks_path=CHUNKS):
+        (tmp / "index" / "meta.json").write_text(json.dumps(meta if meta_copy is None else meta_copy), encoding="utf-8")
+        (tmp / "index" / "embeddings.npy").write_bytes(emb_bytes if emb_copy is None else emb_copy)
+        try:
+            hr.load_index(chunks_path, tmp / "index")
+            refusals[case] = None
+        except hr.StaleIndexError as e:
+            refusals[case] = str(e)
+
+    def without(key):
+        return {k: v for k, v in meta.items() if k != key}
+
+    attempt("control: unchanged copy")
+    assert refusals.pop("control: unchanged copy") is None, "an unchanged copy of the index was refused"
+    attempt("chunks file changed (last chunk dropped)", chunks_path=tmp / "chunks.jsonl")
+    attempt("embed_revision altered", {**meta, "embed_revision": "0" * 40})
+    attempt("max_seq_length altered", {**meta, "max_seq_length": 256})
+    attempt("embeddings_sha256 altered", {**meta, "embeddings_sha256": "0" * 64})
+    attempt("format_sha256 altered", {**meta, "format_sha256": "0" * 64})
+    attempt("embeddings_sha256 missing (old meta)", without("embeddings_sha256"))
+    attempt("format_sha256 missing (old meta)", without("format_sha256"))
+    flipped = bytearray(emb_bytes)
+    flipped[-4] ^= 0x01   # lowest mantissa bit of the last float (little-endian): same shape, dtype and norm
+    attempt("embeddings.npy changed by one bit", emb_copy=bytes(flipped))
+    orig_passage_text, orig_instruction = hr.passage_text, hr.QUERY_INSTRUCTION
+    try:
+        hr.passage_text = lambda c: orig_passage_text(c).replace(" ", "\n", 1)
+        attempt("passage_text changed (one space)")
+    finally:
+        hr.passage_text = orig_passage_text
+    try:
+        hr.QUERY_INSTRUCTION = orig_instruction.rstrip()
+        attempt("QUERY_INSTRUCTION changed (trailing space)")
+    finally:
+        hr.QUERY_INSTRUCTION = orig_instruction
+loaded = [case for case, err in refusals.items() if err is None]
+assert not loaded, f"stale index loaded in {len(loaded)} of {len(refusals)} cases: {loaded}"
+assert all("rebuild" in err for err in refusals.values()), refusals
+assert "embeddings_sha256" in refusals["embeddings_sha256 missing (old meta)"]
+assert "format_sha256" in refusals["format_sha256 missing (old meta)"]
+
+# self-retrieval with the hybrid retriever
 t = time.perf_counter()
 r = hr.HybridRetriever.from_dir(INDEX, CHUNKS)
 load_s = time.perf_counter() - t
@@ -156,14 +281,95 @@ dense_found = sum(i in r._dense(self_query(chunks[i]), r.allowed[None])[:SELF_K]
 bm25_found = sum(i in r._bm25(self_query(chunks[i]), r.allowed[None])[:SELF_K] for i in picked)
 assert dense_found / SELF_N >= DENSE_SELF_MIN, f"dense-only self-retrieval {dense_found}/{SELF_N}"
 
+# search(): system "" means no filter (as in app/retrieval.py), unknown systems and k < 1 are
+# errors, the default reranks RERANK_TOP, and k above it reranks k candidates and returns k hits
+q0 = samples[0][1]
+
+
+def ranked(hits):
+    return [(h["chunk_id"], h["retrieval_score"]) for h in hits]
+
+
+base = r.search(q0)
+assert len(base) == 6 and r.last_timings["reranked"] == hr.RERANK_TOP, (len(base), r.last_timings)
+assert ranked(r.search(q0)) == ranked(base), "the same search gave another result"
+assert ranked(r.search(q0, system="")) == ranked(base), 'system="" differs from system=None'
+assert ranked(r.search(q0, k=6, system=None)) == ranked(base)
+for bad in ("mysql", "both", "PostgreSQL", " sqlite"):
+    try:
+        r.search(q0, system=bad)
+        raise AssertionError(f"system {bad!r} accepted")
+    except ValueError:
+        pass
+for bad in (0, -1):
+    try:
+        r.search(q0, k=bad)
+        raise AssertionError(f"k={bad} accepted")
+    except ValueError:
+        pass
+big_k = {}
+for k in (hr.RERANK_TOP + 10, hr.FIRST_STAGE_K + 10):
+    hits = r.search(q0, k=k)
+    scores = [h["retrieval_score"] for h in hits]
+    assert len(hits) == k == len({h["chunk_id"] for h in hits}), (k, len(hits))
+    assert r.last_timings["reranked"] == k, (k, r.last_timings)
+    assert scores == sorted(scores, reverse=True), k
+    big_k[k] = r.last_timings["reranked"]
+
+# the system filter: each mask is exactly that system plus "both"
+systems = np.array([c["system"] for c in chunks])
+for s in ("postgresql", "sqlite"):
+    assert np.array_equal(r.allowed[s], np.isin(systems, (s, "both"))), s
+both_idx = [i for i, c in enumerate(chunks) if c["system"] == "both"]
+assert both_idx, "no chunk is tagged both"
+
+# the filter never returns the other system
 wrong = checked = 0
 for i in picked[:10]:
     for system in ("postgresql", "sqlite"):
         hits = r.search(self_query(chunks[i]), k=SELF_K, system=system)
-        assert hits, (system, chunks[i]["chunk_id"])
+        assert len(hits) == SELF_K, (system, chunks[i]["chunk_id"], len(hits))
         wrong += sum(h["system"] not in (system, "both") for h in hits)
         checked += len(hits)
 assert wrong == 0, f"{wrong} results of the wrong system"
+
+# the filter is applied before the top-50 cut: under a filter each first-stage list is the top 50
+# of the allowed chunks, computed here independently from the BM25 scores and the cosines
+pool_checked = 0
+sparse = []   # (query, system, allowed chunks in the unfiltered first-stage lists)
+for _, q in samples:
+    tokens = hr.tokenize(q)
+    bm25_scores = r.bm25.get_scores(tokens)
+    qv = r.embedder.encode([hr.QUERY_INSTRUCTION + q], normalize_embeddings=True, convert_to_numpy=True,
+                           show_progress_bar=False)[0].astype(np.float32)
+    sims = emb @ qv
+    unfiltered = set(r._bm25(q, r.allowed[None])) | set(r._dense(q, r.allowed[None]))
+    for s in ("postgresql", "sqlite"):
+        allowed = r.allowed[s]
+        got_bm25, got_dense = r._bm25(q, allowed), r._dense(q, allowed)
+        want_bm25 = sorted((i for i in np.flatnonzero(allowed) if set(tokens) & r.token_sets[i]),
+                           key=lambda i: (-bm25_scores[i], i))[:hr.FIRST_STAGE_K]
+        want_dense = sorted(np.flatnonzero(allowed), key=lambda i: (-sims[i], i))[:hr.FIRST_STAGE_K]
+        assert got_bm25 == [int(i) for i in want_bm25], (q, s, "bm25")
+        assert got_dense == [int(i) for i in want_dense], (q, s, "dense")
+        assert len(got_bm25) == len(got_dense) == hr.FIRST_STAGE_K, (q, s)
+        pool_checked += 2
+        n_allowed = sum(bool(allowed[i]) for i in unfiltered)
+        if n_allowed < SELF_K:
+            sparse.append((q, s, n_allowed))
+# a filter after the cut would leave these queries with fewer than SELF_K hits
+assert sparse, "no sample query has fewer than SELF_K chunks of the other system in its unfiltered top 50"
+for q, s, n_allowed in sparse:
+    hits = r.search(q, k=SELF_K, system=s)
+    assert len(hits) == SELF_K and all(h["system"] in (s, "both") for h in hits), (q, s, len(hits))
+
+# "both" chunks are kept under either filter: each is found by its own query under each system
+both_found = 0
+for i in both_idx:
+    for s in ("postgresql", "sqlite"):
+        hits = r.search(self_query(chunks[i]), k=SELF_K, system=s)
+        assert chunks[i]["chunk_id"] in [h["chunk_id"] for h in hits], (chunks[i]["chunk_id"], s)
+        both_found += 1
 
 # determinism without a full rebuild: re-embed the REEMBED_LONG longest passages (most truncation
 # and padding) plus seeded random chunks with the pinned model and compare with the stored rows.
@@ -186,18 +392,31 @@ assert bm25_again.idf == r.bm25.idf and bm25_again.doc_len == r.bm25.doc_len, "B
 for _, q in samples:
     assert np.array_equal(bm25_again.get_scores(hr.tokenize(q)), r.bm25.get_scores(hr.tokenize(q))), q
 
-print("index", INDEX.relative_to(ROOT) if INDEX.is_relative_to(ROOT) else INDEX,
-      "rows", emb.shape[0], "dim", emb.shape[1], "norm min/max", f"{norms.min():.6f}/{norms.max():.6f}")
+print("index", rel(INDEX), "rows", emb.shape[0], "dim", emb.shape[1], "norm min/max", f"{norms.min():.6f}/{norms.max():.6f}",
+      "; bytes", len(emb_bytes) + (INDEX / "meta.json").stat().st_size)
 print("embed model", meta["embed_model"], meta["embed_revision"], "built in", meta["build_seconds"], "s")
+print("embeddings_sha256", meta["embeddings_sha256"], "; format_sha256", meta["format_sha256"])
 print("rerankers pinned", hr.RERANKERS, "in use", r.reranker_name)
+print(f"model snapshots in the local cache ({snapshot_s:.1f} s):", snapshots)
+print("versions = requirements.txt pins = meta.json:", {lib: meta["versions"][lib] for lib in LIBS},
+      "python", meta["versions"]["python"])
 print("held-out answers indexed 0 of", len(held), "; indexed answers", len(se_answers), "= stackexchange_ids.csv")
 print("sample queries", len(samples), dict(collections.Counter(s for s, _ in samples)),
       f"; none shares {NGRAM} words with a Stack Exchange title")
-print("stale index refused:", stale_msg)
+print(f"stale index refused in {len(refusals)} of {len(refusals)} cases (unchanged copy loads):")
+for case, err in refusals.items():
+    print(f"  {case}: {err}")
 print(f"self-retrieval {found}/{SELF_N} = {rate:.0%} in top {SELF_K} (min {SELF_MIN:.0%}); misses {misses}; "
-      f"dense alone {dense_found}/{SELF_N} (min {DENSE_SELF_MIN:.0%}), BM25 alone {bm25_found}/{SELF_N}")
-print("system filter: 0 wrong-system results in", checked, "hits checked")
-print(f"load {load_s:.1f} s; search median {sorted(times)[len(times) // 2]:.2f} s, max {max(times):.2f} s")
+      f"dense alone {dense_found}/{SELF_N} (min {DENSE_SELF_MIN:.0%}), BM25 alone {bm25_found}/{SELF_N} "
+      "(a wiring test, not a quality measure)")
+print(f'search: system "" = None, unknown systems and k < 1 raise ValueError, default reranks {hr.RERANK_TOP}, '
+      f"k -> reranked {big_k}, all return k hits")
+print("system filter: 0 wrong-system results in", checked, "hits checked;", pool_checked,
+      f"filtered first-stage lists equal the top {hr.FIRST_STAGE_K} of the allowed chunks;",
+      f"{len(sparse)} query/filter pairs with < {SELF_K} allowed chunks unfiltered still get {SELF_K}:",
+      [(s, n) for _, s, n in sparse], f'; {len(both_idx)} "both" chunks found under each filter ({both_found} searches)')
+print(f"load_index {load_index_s:.2f} s; retriever load {load_s:.1f} s; "
+      f"search median {sorted(times)[len(times) // 2]:.2f} s, max {max(times):.2f} s")
 print(f"re-embedded {len(redo)} chunks ({REEMBED_LONG} longest + {REEMBED_N - REEMBED_LONG} random) in {reembed_s:.0f} s: "
       f"max abs diff {reembed_diff:.2e} (max {REEMBED_TOL:.0e}), min cosine {reembed_cos:.7f}")
 print("BM25 rebuilt: idf, doc lengths and scores for the", len(samples), "sample queries identical")

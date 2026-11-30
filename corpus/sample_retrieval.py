@@ -6,9 +6,10 @@
 Queries run without the system filter, so a hit from the other system shows up (marked
 WRONG-SYSTEM) instead of being hidden; --filter passes each query's system instead.
 The last line is a sha256 of every query's ranked chunk ids, to compare runs.
-The reranker comes from RERANK_MODEL (see hybrid_retriever.py).
+The reranker comes from RERANK_MODEL (see hybrid_retriever.py). --index reads the index
+from another directory (default data/index/).
 
-Usage: python corpus/sample_retrieval.py [--filter]
+Usage: python corpus/sample_retrieval.py [--filter] [--index DIR]
 """
 import hashlib
 import json
@@ -23,13 +24,15 @@ K = 5
 
 
 def main():
-    use_filter = "--filter" in sys.argv[1:]
+    args = sys.argv[1:]
+    use_filter = "--filter" in args
+    index = Path(args[args.index("--index") + 1]) if "--index" in args else ROOT / "data" / "index"
     queries = [line.split("\t", 1) for line in
                (ROOT / "corpus" / "sample_queries.txt").read_text(encoding="utf-8").splitlines()
                if line.strip() and not line.startswith("#")]
     t = time.perf_counter()
-    r = HybridRetriever.from_dir(ROOT / "data" / "index", ROOT / "data" / "chunks" / "chunks.jsonl")
-    print(f"reranker {r.reranker_name}; loaded in {time.perf_counter() - t:.1f} s; filter {use_filter}")
+    r = HybridRetriever.from_dir(index, ROOT / "data" / "chunks" / "chunks.jsonl")
+    print(f"reranker {r.reranker_name}; loaded in {time.perf_counter() - t:.1f} s; filter {use_filter}; index {index}")
     r.search("warm up", k=1)
     ranked, totals, reranks = [], [], []
     for n, (system, query) in enumerate(queries, 1):
