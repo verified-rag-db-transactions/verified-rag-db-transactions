@@ -83,3 +83,57 @@ def test_failed_record_and_json_roundtrip():
     assert rec["status"] == "failed" and rec["error"] == "TimeoutError: cold start" and rec["claims"] == []
     ok = eval_format.to_eval_record("q", Q, "verify", verified("Read Committed [1].", GOOD))
     assert json.loads(json.dumps(ok)) == ok
+
+
+def quote_llm(*quotes):
+    """LLM that answers the quote step with the given (claim, source, quote) triples."""
+    body = json.dumps({"quotes": [{"claim": c, "source": n, "quote": q} for c, n, q in quotes]})
+    return ScriptedLLM(body)
+
+
+def plain_result(text):
+    return pipeline.answer(Q, BM25Retriever(CHUNKS), FakeLLM(text), k=3)
+
+
+def test_verbatim_llm_quote_replaces_sentence_excerpt():
+    res = plain_result("Read Committed is the default [1].")
+    first = res["sources"][0]
+    quote = first["text"][:30].strip()
+    rec = eval_format.to_eval_record("q", Q, "plain", res, llm=quote_llm((1, 1, quote)))
+    cit = rec["claims"][0]["citations"][0]
+    assert cit["excerpt"] == quote and first["text"][cit["start"]:cit["end"]] == quote
+    base = eval_format.to_eval_record("q", Q, "plain", res)["cost"]
+    assert rec["cost"]["llm_calls"] == base["llm_calls"] + 1
+    assert rec["cost"]["total_tokens"] == base["total_tokens"] + 110  # the scripted quote call: 100 + 10 tokens
+    assert rec["cost"]["gpu_seconds"] == base["gpu_seconds"] + 1.0
+
+
+def test_paraphrased_quote_is_rejected_and_sentence_excerpt_kept():
+    res = plain_result("Read Committed is the default [1].")
+    plain = eval_format.to_eval_record("q", Q, "plain", res)
+    fake = eval_format.to_eval_record("q", Q, "plain", res, llm=quote_llm((1, 1, "Read Committed is what PostgreSQL uses by default.")))
+    assert fake["claims"][0]["citations"][0] == plain["claims"][0]["citations"][0]
+
+
+def test_quote_matching_ignores_whitespace_differences():
+    text = "Read Committed   is the default\nisolation level in PostgreSQL."
+    a, b = eval_format.find_verbatim("Read Committed is the default isolation level", text)
+    assert text[a:b] == "Read Committed   is the default\nisolation level"
+    assert eval_format.find_verbatim("short", text) is None and eval_format.find_verbatim("not in the text at all here", text) is None
+
+
+def test_quote_step_failure_falls_back_and_costs_are_added():
+    res = plain_result("Read Committed is the default [1].")
+    base = eval_format.to_eval_record("q", Q, "plain", res)
+    broken = eval_format.to_eval_record("q", Q, "plain", res, llm=ScriptedLLM("not json"))
+    assert broken["claims"] == base["claims"]
+    assert broken["cost"]["llm_calls"] == base["cost"]["llm_calls"] + 1
+    assert broken["cost"]["total_tokens"] == base["cost"]["total_tokens"] + 110
+
+
+def test_both_chunk_uses_the_question_system():
+    se = chunk("se-both", "both", "Savepoint and isolation discussion in both engines.", source_type="stackexchange", version=None)
+    res = {"answer": "Savepoints exist [1].", "sources": [{**se, "n": 1}], "usage": {"prompt_tokens": 1, "completion_tokens": 1},
+           "timings": {"retrieval_s": 0, "llm_s": 1.0}}
+    assert eval_format.to_eval_record("q", "sq q", "plain", res, question_system="sqlite")["claims"][0]["citations"][0]["system"] == "sqlite"
+    assert eval_format.to_eval_record("q", "pg q", "plain", res, question_system="postgresql")["claims"][0]["citations"][0]["system"] == "postgresql"

@@ -25,6 +25,7 @@ def main():
     ap.add_argument("--out", default=str(ROOT / "b_eval" / "results" / "sample.jsonl"))
     ap.add_argument("--eval-out", default=str(ROOT / "b_eval" / "results" / "sample_eval.jsonl"),
                     help="same runs in the C4 eval-harness format (answer_format.md)")
+    ap.add_argument("--no-quotes", action="store_true", help="skip the LLM quote step; excerpts are best-matching sentences")
     ap.add_argument("--budget", type=float, default=90.0)
     args = ap.parse_args()
 
@@ -49,7 +50,8 @@ def main():
                     print(f"{q['id']} {mode:8s} FAILED {type(e).__name__}: {e}")
                     continue
                 wall = time.perf_counter() - t0
-                ef.write(json.dumps(eval_format.to_eval_record(q["id"], q["question"], eval_mode, r, latency_s=wall)) + "\n")
+                ef.write(json.dumps(eval_format.to_eval_record(q["id"], q["question"], eval_mode, r, latency_s=wall,
+                                                                             llm=None if args.no_quotes else llm)) + "\n")
                 ef.flush()
                 v = r.get("verification", {})
                 rec = {"id": q["id"], "mode": mode, "question": q["question"], "expect": q["expect"],
