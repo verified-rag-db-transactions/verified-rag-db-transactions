@@ -3,17 +3,24 @@
 # Nguyen Ha - 002591929
 """A5: hybrid retriever over the A4 chunks (BM25 + bge-base-en-v1.5 + cross-encoder reranker).
 
-search(query, k, system) runs:
+search(query, k, system, version) runs:
   1. the system filter (system None or "" for all, "postgresql" or "sqlite"; chunks tagged
      "both" match either), applied before any cut,
   2. BM25 top max(50, k) (same tokenizer and passage text as app/retrieval.py) and dense top
      max(50, k) (bge-base-en-v1.5 with its query instruction, cosine against data/index/embeddings.npy),
   3. reciprocal rank fusion (k = 60) of the two lists,
-  4. a cross-encoder rerank of the top max(30, k) fused chunks, and returns the top k.
-It returns k hits whenever the filter allows at least k chunks, never fewer because of the
-query: there is no score threshold, so an off-topic query still gets k hits (see search()).
+  4. the version collapse: PostgreSQL doc and code chunks of the same page or file with the
+     same text in 13, 15 and 17 become one candidate, the version the query names (version=,
+     else query_version(query)) or else the newest that has the text; if fewer than max(30, k)
+     candidates are left, both first-stage lists are doubled and steps 2-4 repeat,
+  5. a cross-encoder rerank of the top max(30, k) candidates, and returns the top k.
+It returns k hits whenever the filter allows at least k distinct texts, never fewer because of
+the query: there is no score threshold, so an off-topic query still gets k hits (see search()).
 Each hit is the chunk dict plus `retrieval_score` (reranker score, a logit), `bm25_rank` and
-`dense_rank` (1-based rank in each first-stage list after the filter, None if not in it).
+`dense_rank` (1-based rank in each first-stage list after the filter, None if not in it; for a
+collapsed text, the best rank of any of its versions), and `versions`: every version that has this
+exact text on this page or in this file, as [{"version", "chunk_id"}] from oldest to newest, so a
+citation can name them all (one entry for a text found in one version, [] for Stack Exchange).
 
 Model revisions are pinned so a rebuild and every query use the same weights. The
 reranker is chosen with the RERANK_MODEL environment variable (one of RERANKERS, or
@@ -52,6 +59,11 @@ RRF_K = 60
 RERANK_TOP = 30
 
 TOKEN = re.compile(r"[a-z0-9_]+")
+# A version named with the product: "PostgreSQL 13", "Postgres v15", "PG17", "pg 13", "postgresql
+# version 13", "postgresql-13.4". Not inside another name ("node-postgres v13", "pg_dump 13"). A bare
+# "version 15" or "v13" does not count: it is often a client's or another product's version
+# ("Npgsql version 15", "version 13 of pgbouncer"); a caller that knows the version passes version=.
+VERSION_PG = re.compile(r"(?<![\w-])(?:postgres(?:ql)?|pg)\s*-?\s*(?:version\s*|v)?(\d+)(?:\.\d+)*\b", re.I)
 
 
 class StaleIndexError(RuntimeError):
@@ -66,6 +78,28 @@ def passage_text(chunk):
     # Same as index_text in app/retrieval.py: the text alone often does not name its page or function.
     head = [chunk.get("title") or "", chunk.get("section") or "", " ".join(chunk.get("symbols") or [])]
     return " ".join(head) + " " + chunk["text"]
+
+
+def version_key(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+def query_version(query, versions):
+    """The first PostgreSQL major version in `versions` that the query names with the product
+    (VERSION_PG), or None."""
+    for m in VERSION_PG.finditer(query):
+        if m[1] in versions:
+            return m[1]
+    return None
+
+
+def twin_key(chunk):
+    """Chunks with the same key hold the same text on the same page or file in another version:
+    PostgreSQL docs and code only (Stack Exchange answers have no version, SQLite has one)."""
+    if chunk["system"] != "postgresql" or chunk["version"] is None:
+        return None
+    page = chunk["path"].replace(f"/{chunk['system']}/{chunk['version']}/", "/", 1)
+    return chunk["source_type"], page, chunk["text"]
 
 
 def format_sha256(chunks):
@@ -161,6 +195,19 @@ class HybridRetriever:
         self.allowed = {None: np.ones(len(chunks), bool)}
         for s in ("postgresql", "sqlite"):
             self.allowed[s] = (systems == s) | (systems == "both")
+        # version twins: group[i] lists the chunks with chunk i's text, oldest version first
+        by_key = {}
+        for i, c in enumerate(chunks):
+            key = twin_key(c)
+            if key is not None:
+                by_key.setdefault(key, []).append(i)
+        self.group = {}
+        for members in by_key.values():
+            members.sort(key=lambda i: version_key(chunks[i]["version"]))
+            for i in members:
+                self.group[i] = members
+        self.pg_versions = sorted({c["version"] for c in chunks if twin_key(c) is not None}, key=version_key)
+        self._query_cache = {}
         self.embedder = load_embedder()
         self.reranker_name = reranker or os.environ.get("RERANK_MODEL") or DEFAULT_RERANKER
         self.reranker = load_reranker(self.reranker_name)
@@ -182,11 +229,18 @@ class HybridRetriever:
         index_dir = Path(index_dir)
         return cls.from_files(chunks_path or index_dir.parent / "chunks" / "chunks.jsonl", index_dir, reranker)
 
+    def _cached(self, kind, query, compute):
+        # one entry per kind: a search that widens its first stage scores the query only once
+        hit = self._query_cache.get(kind)
+        if hit is None or hit[0] != query:
+            hit = self._query_cache[kind] = (query, compute())
+        return hit[1]
+
     def _bm25(self, query, allowed, n=FIRST_STAGE_K):
         q = tokenize(query)
         if not q:
             return []
-        scores = self.bm25.get_scores(q)
+        scores = self._cached("bm25", query, lambda: self.bm25.get_scores(q))
         q = set(q)
         out = []
         for i in np.argsort(-scores, kind="stable"):
@@ -198,18 +252,42 @@ class HybridRetriever:
         return out
 
     def _dense(self, query, allowed, n=FIRST_STAGE_K):
-        q = self.embedder.encode([QUERY_INSTRUCTION + query], normalize_embeddings=True,
-                                 convert_to_numpy=True, show_progress_bar=False)[0].astype(np.float32)
+        q = self._cached("dense", query, lambda: self.embedder.encode(
+            [QUERY_INSTRUCTION + query], normalize_embeddings=True, convert_to_numpy=True,
+            show_progress_bar=False)[0].astype(np.float32))
         sims = np.where(allowed, self.embeddings @ q, -np.inf)
         return [int(i) for i in np.argsort(-sims, kind="stable")[:n] if allowed[i]]
 
-    def search(self, query, k=6, system=None):
-        """Top-k chunks for the query as dicts with `retrieval_score`, `bm25_rank` and `dense_rank`.
+    def _keep(self, members, version):
+        """The version of a text to return: the asked one if it has the text, else the newest."""
+        for i in members:
+            if self.chunks[i]["version"] == version:
+                return i
+        return members[-1]
+
+    def versions(self, i):
+        if i in self.group:
+            return [{"version": self.chunks[j]["version"], "chunk_id": self.chunks[j]["chunk_id"]}
+                    for j in self.group[i]]
+        c = self.chunks[i]
+        return [] if c["version"] is None else [{"version": c["version"], "chunk_id": c["chunk_id"]}]
+
+    def search(self, query, k=6, system=None, version=None):
+        """Top-k chunks for the query as dicts with `retrieval_score`, `bm25_rank`, `dense_rank`
+        and `versions`.
 
         system: None (or "", as in app/retrieval.py) for all chunks, "postgresql" or "sqlite".
         Chunks tagged "both" match either. Any other value raises ValueError, as does k < 1.
 
-        Always returns k hits (fewer only if the filter allows fewer than k chunks): there is no
+        version: the PostgreSQL version to keep when the same text is in several versions
+        ("13", "15", "17" or the int; None or "" to use the version the query names, as found by
+        query_version, else the newest). Another value raises ValueError. It only picks among
+        identical texts: it is not a filter, so chunks found in one version only still come back.
+        Without a version named or passed, a text shared across versions comes back as its
+        newest copy; an evaluation whose items carry a version should pass version=item.version,
+        and `versions` lists every copy (chunk_id per version) so a scorer can accept any of them.
+
+        Always returns k hits (fewer only if the filter allows fewer than k distinct texts): there is no
         relevance cut-off, so an off-topic query also gets k hits. `retrieval_score` is the raw
         reranker logit (no sigmoid), a score of the (query, chunk) pair that is not normalized
         within the query, so a caller can use it as an off-topic signal: e.g. treat a top hit
@@ -224,29 +302,60 @@ class HybridRetriever:
         k = operator.index(k)
         if k < 1:
             raise ValueError(f"k must be at least 1, not {k}")
+        if version == "":
+            version = None
+        if version is not None:
+            version = str(version)
+            if version not in self.pg_versions:
+                raise ValueError(f"version must be None, '' or one of {self.pg_versions}, not {version!r}")
+        version = version or query_version(query, self.pg_versions)
         allowed = self.allowed[system]
         first_k, rerank_n = max(FIRST_STAGE_K, k), max(RERANK_TOP, k)
+        self._query_cache.clear()
         t0 = time.perf_counter()
-        bm25 = self._bm25(query, allowed, first_k)
-        t1 = time.perf_counter()
-        dense = self._dense(query, allowed, first_k)
+        t_bm25 = t_dense = 0.0
+        while True:
+            t = time.perf_counter()
+            bm25 = self._bm25(query, allowed, first_k)
+            t_bm25 += time.perf_counter() - t
+            t = time.perf_counter()
+            dense = self._dense(query, allowed, first_k)
+            t_dense += time.perf_counter() - t
+            fused = {}
+            for ranked in (bm25, dense):
+                for rank, i in enumerate(ranked, 1):
+                    fused[i] = fused.get(i, 0.0) + 1.0 / (RRF_K + rank)
+            # one candidate per text: it takes the place of the first of its versions in the fused order
+            candidates, seen = [], set()
+            for i in sorted(fused, key=lambda i: (-fused[i], i)):
+                members = self.group.get(i, [i])
+                if members[0] in seen:
+                    continue
+                seen.add(members[0])
+                candidates.append((self._keep(members, version), members, fused[i]))
+            if len(candidates) >= rerank_n or (len(bm25) < first_k and len(dense) < first_k):
+                break
+            first_k *= 2   # the collapse left too few candidates: widen both first-stage lists
+        top = [i for i, _, _ in candidates[:rerank_n]]
         t2 = time.perf_counter()
-        fused = {}
-        for ranked in (bm25, dense):
-            for rank, i in enumerate(ranked, 1):
-                fused[i] = fused.get(i, 0.0) + 1.0 / (RRF_K + rank)
-        top = sorted(fused, key=lambda i: (-fused[i], i))[:rerank_n]
         if self.reranker is not None and top:
             scores = self.reranker.predict([(query, passage_text(self.chunks[i])) for i in top],
                                            batch_size=min(rerank_n, 32), show_progress_bar=False)
             scores = [float(s) for s in np.asarray(scores).reshape(-1)]
         else:
-            scores = [fused[i] for i in top]
+            scores = [score for _, _, score in candidates[:rerank_n]]   # the best fused score of the text
         t3 = time.perf_counter()
         order = sorted(range(len(top)), key=lambda j: (-scores[j], j))[:k]   # ties keep the fused order
         bm25_rank = {i: r for r, i in enumerate(bm25, 1)}
         dense_rank = {i: r for r, i in enumerate(dense, 1)}
-        self.last_timings = {"bm25_s": t1 - t0, "dense_s": t2 - t1, "rerank_s": t3 - t2, "total_s": t3 - t0,
-                             "reranked": len(top) if self.reranker is not None else 0}
+
+        def best(ranks, members):
+            found = [ranks[i] for i in members if i in ranks]
+            return min(found) if found else None
+
+        self.last_timings = {"bm25_s": t_bm25, "dense_s": t_dense, "rerank_s": t3 - t2, "total_s": t3 - t0,
+                             "reranked": len(top) if self.reranker is not None else 0, "first_stage_k": first_k,
+                             "collapsed": len(fused) - len(candidates), "version": version}
         return [{**self.chunks[top[j]], "retrieval_score": scores[j],
-                 "bm25_rank": bm25_rank.get(top[j]), "dense_rank": dense_rank.get(top[j])} for j in order]
+                 "bm25_rank": best(bm25_rank, candidates[j][1]), "dense_rank": best(dense_rank, candidates[j][1]),
+                 "versions": self.versions(top[j])} for j in order]

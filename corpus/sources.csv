@@ -113,6 +113,9 @@ pg-docs-17-app-pgdump.html,postgresql,17,doc,https://www.postgresql.org/docs/17/
 pg-docs-13-sql-call.html,postgresql,13,doc,https://www.postgresql.org/docs/13/sql-call.html,live-html,PostgreSQL License
 pg-docs-13-plpgsql-transactions.html,postgresql,13,doc,https://www.postgresql.org/docs/13/plpgsql-transactions.html,live-html,PostgreSQL License
 pg-docs-13-sql-createtablespace.html,postgresql,13,doc,https://www.postgresql.org/docs/13/sql-createtablespace.html,live-html,PostgreSQL License
+pg-docs-13-sql-vacuum.html,postgresql,13,doc,https://www.postgresql.org/docs/13/sql-vacuum.html,live-html,PostgreSQL License
+pg-docs-15-sql-vacuum.html,postgresql,15,doc,https://www.postgresql.org/docs/15/sql-vacuum.html,live-html,PostgreSQL License
+pg-docs-17-sql-vacuum.html,postgresql,17,doc,https://www.postgresql.org/docs/17/sql-vacuum.html,live-html,PostgreSQL License
 pg-license-all-licence,postgresql,all,doc,https://www.postgresql.org/about/licence/,live-html,PostgreSQL License
 sqlite-docs-3.54.1-lang_transaction.html,sqlite,3.54.1,doc,https://sqlite.org/lang_transaction.html,live-html,Public domain
 sqlite-docs-3.54.1-lang_savepoint.html,sqlite,3.54.1,doc,https://sqlite.org/lang_savepoint.html,live-html,Public domain

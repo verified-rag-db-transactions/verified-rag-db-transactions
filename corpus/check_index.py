@@ -22,6 +22,9 @@ max(30, k) candidates, and return k hits. The system filter must never return a 
 the other system, must be applied before the top-50 cut (the filtered first-stage lists are
 the top 50 of the allowed chunks, and a query whose unfiltered top 50 holds few chunks of
 the filtered system still gets k of them), and must keep "both" chunks under either system.
+PostgreSQL chunks of the same page or file with the same text in several versions must come
+back as one hit: the version the query names (query_version, or version=), else the newest,
+with a `versions` list of every version and chunk id of that text, and still k hits.
 Determinism: 256 chunks (the longest 32 plus a seeded draw) are re-embedded and must match
 their stored rows, and a second BM25 build must give identical scores.
 
@@ -195,7 +198,7 @@ def ngrams(text):
 samples = [line.split("\t", 1) for line in
            (ROOT / "corpus" / "sample_queries.txt").read_text(encoding="utf-8").splitlines()
            if line.strip() and not line.startswith("#")]
-assert len(samples) == 10 and all(s in ("postgresql", "sqlite", "both") for s, _ in samples), samples
+assert len(samples) == 12 and all(s in ("postgresql", "sqlite", "both") for s, _ in samples), samples
 title_grams = {"held out": set(), "indexed": set()}
 for r in held:
     title_grams["held out"] |= ngrams(r["question_title"])
@@ -266,14 +269,69 @@ def self_query(c):
     return f"{c['section'] or c['title']} {first}"
 
 
+# PostgreSQL versions: chunks of the same page or file with the same text in 13, 15 and 17 are one
+# search candidate (Quanxing, PR #43: the three copies took slots a cross-system question needs).
+# Computed here independently of the retriever: the twins of a chunk are the PostgreSQL chunks with
+# its source type, page or file path (version directory removed) and exact text.
+def page_key(c):
+    return c["path"].replace(f"/{c['system']}/{c['version']}/", "/", 1)
+
+
+def vkey(v):
+    return tuple(int(x) for x in v.split("."))
+
+
+twins = collections.defaultdict(list)
+for i, c in enumerate(chunks):
+    if c["system"] == "postgresql" and c["version"] is not None:   # docs and code; answers have no version
+        twins[(c["source_type"], page_key(c), c["text"])].append(i)
+expected_versions = {}
+for members in twins.values():
+    vs = [chunks[i]["version"] for i in members]
+    assert len(vs) == len(set(vs)), f"same text twice in one version: {[chunks[i]['chunk_id'] for i in members]}"
+    listing = [{"version": chunks[i]["version"], "chunk_id": chunks[i]["chunk_id"]}
+               for i in sorted(members, key=lambda i: vkey(chunks[i]["version"]))]
+    for i in members:
+        expected_versions[chunks[i]["chunk_id"]] = listing
+for c in chunks:
+    if c["chunk_id"] not in expected_versions:   # SQLite (one version) and Stack Exchange (none)
+        expected_versions[c["chunk_id"]] = [] if c["version"] is None else \
+            [{"version": c["version"], "chunk_id": c["chunk_id"]}]
+twin_groups = [m for m in twins.values() if len(m) > 1]
+twin_chunks = sum(len(m) for m in twin_groups)
+
+
+def hit_key(h):
+    return (h["source_type"], page_key(h), h["text"]) if h["system"] == "postgresql" and h["version"] else h["chunk_id"]
+
+
+collapsed_checked = 0
+
+
+def assert_collapsed(hits, where):
+    """No text twice among the hits, and each hit lists every version of its text."""
+    global collapsed_checked
+    keys = [hit_key(h) for h in hits]
+    assert len(keys) == len(set(keys)), f"{where}: the same text in two versions"
+    for h in hits:
+        assert h["versions"] == expected_versions[h["chunk_id"]], (where, h["chunk_id"], h["versions"])
+    collapsed_checked += len(hits)
+
+
+def covers(hits, chunk_id):
+    return any(chunk_id == h["chunk_id"] or chunk_id in [v["chunk_id"] for v in h["versions"]] for h in hits)
+
+
 picked = random.Random(SEED).sample(range(len(chunks)), SELF_N)
-found, misses, times = 0, [], []
+found, found_as_twin, misses, times = 0, 0, [], []
 for i in picked:
     t = time.perf_counter()
     hits = r.search(self_query(chunks[i]), k=SELF_K)
     times.append(time.perf_counter() - t)
-    if chunks[i]["chunk_id"] in [h["chunk_id"] for h in hits]:
+    assert_collapsed(hits, chunks[i]["chunk_id"])
+    if covers(hits, chunks[i]["chunk_id"]):   # itself, or the kept version of its text
         found += 1
+        found_as_twin += chunks[i]["chunk_id"] not in [h["chunk_id"] for h in hits]
     else:
         misses.append(chunks[i]["chunk_id"])
 rate = found / SELF_N
@@ -315,7 +373,70 @@ for k in (hr.RERANK_TOP + 10, hr.FIRST_STAGE_K + 10):
     assert len(hits) == k == len({h["chunk_id"] for h in hits}), (k, len(hits))
     assert r.last_timings["reranked"] == k, (k, r.last_timings)
     assert scores == sorted(scores, reverse=True), k
+    assert_collapsed(hits, f"k={k}")
     big_k[k] = r.last_timings["reranked"]
+
+# version collapse. query_version finds the version a query names.
+VERSION_CASES = {"In PostgreSQL 13, can I COMMIT in a procedure?": "13", "Postgres 15 autovacuum": "15",
+                 "PG17 savepoints": "17", "pg 13 row locks": "13", "postgresql 13.4 VACUUM": "13",
+                 "Postgres v15": "15", "PostgreSQL version 13 savepoints": "13", "Postgres 9.6 VACUUM": None,
+                 "PostgreSQL 16 MERGE": None, "SQLite 3.54.1 WAL mode": None, "page 15 of the manual": None,
+                 "how does VACUUM work": None,
+                 # only a version named with the product counts: a bare "version N" / "vN" is often a
+                 # client or another product's version, so it never counts (pass version= instead)
+                 "Npgsql version 15 with PostgreSQL 13": "13", "node-postgres v13": None,
+                 "Npgsql version 15": None, "pg_dump 13 options": None,
+                 "with v13 of node-postgres": None, "version 13 of pgbouncer with PostgreSQL": None,
+                 "tested on version 15 of SQLite and Postgres": None,
+                 "since version 17, does PostgreSQL allow it?": None, "In version 15, can VACUUM run in a transaction?": None}
+for q, v in VERSION_CASES.items():
+    assert hr.query_version(q, r.pg_versions) == v, (q, hr.query_version(q, r.pg_versions), v)
+assert r.pg_versions == ["13", "15", "17"], r.pg_versions
+for bad in ("16", "3.54.1", "latest"):
+    try:
+        r.search(q0, version=bad)
+        raise AssertionError(f"version {bad!r} accepted")
+    except ValueError:
+        pass
+assert ranked(r.search(q0, version=None)) == ranked(base) and ranked(r.search(q0, version="")) == ranked(base)
+assert_collapsed(base, "q0")
+
+
+def fused_order(q, allowed):
+    """The fused candidate list before the collapse, recomputed here from the first-stage lists."""
+    fused = {}
+    for lst in (r._bm25(q, allowed), r._dense(q, allowed)):
+        for rank, i in enumerate(lst, 1):
+            fused[i] = fused.get(i, 0.0) + 1.0 / (hr.RRF_K + rank)
+    return sorted(fused, key=lambda i: (-fused[i], i))
+
+
+# a text in all three versions, all three in the fused top RERANK_TOP of its own query: it comes back
+# once; the query naming 13 keeps the 13 chunk, version="15" keeps 15 (and wins over the query), no
+# version keeps 17; `versions` lists all three; k hits are still returned
+triples = sorted((m for m in twin_groups if len(m) == 3), key=lambda m: m[-1])
+collapse_case = None
+for members in triples:
+    by_v = {chunks[i]["version"]: chunks[i]["chunk_id"] for i in members}
+    q = self_query(chunks[members[-1]])
+    top = fused_order(q, r.allowed[None])[:hr.RERANK_TOP]
+    if not all(i in top for i in members):
+        continue
+    runs = {"17": r.search(q, k=SELF_K), "13": r.search(f"In PostgreSQL 13: {q}", k=SELF_K),
+            "15": r.search(f"In PostgreSQL 13: {q}", k=SELF_K, version="15"), "15 kw": r.search(q, k=SELF_K, version=15)}
+    kept = {name: [h for h in hits if h["chunk_id"] in by_v.values()] for name, hits in runs.items()}
+    if not all(kept.values()):
+        continue   # the text is not in the top k of one of the queries: try the next group
+    for name, hits in runs.items():
+        assert len(hits) == SELF_K, (name, len(hits))
+        assert_collapsed(hits, f"collapse {name}")
+        assert len(kept[name]) == 1, (name, [h["chunk_id"] for h in kept[name]])
+        want = by_v[name.split()[0]]
+        assert kept[name][0]["chunk_id"] == want, (name, kept[name][0]["chunk_id"], want)
+        assert [v["chunk_id"] for v in kept[name][0]["versions"]] == [by_v[v] for v in ("13", "15", "17")]
+    collapse_case = (by_v, sum(i in top for i in members))
+    break
+assert collapse_case, "no text in three versions is in its own fused top list and top k"
 
 # the system filter: each mask is exactly that system plus "both"
 systems = np.array([c["system"] for c in chunks])
@@ -330,6 +451,7 @@ for i in picked[:10]:
     for system in ("postgresql", "sqlite"):
         hits = r.search(self_query(chunks[i]), k=SELF_K, system=system)
         assert len(hits) == SELF_K, (system, chunks[i]["chunk_id"], len(hits))
+        assert_collapsed(hits, (system, chunks[i]["chunk_id"]))
         wrong += sum(h["system"] not in (system, "both") for h in hits)
         checked += len(hits)
 assert wrong == 0, f"{wrong} results of the wrong system"
@@ -407,9 +529,15 @@ print("sample queries", len(samples), dict(collections.Counter(s for s, _ in sam
 print(f"stale index refused in {len(refusals)} of {len(refusals)} cases (unchanged copy loads):")
 for case, err in refusals.items():
     print(f"  {case}: {err}")
-print(f"self-retrieval {found}/{SELF_N} = {rate:.0%} in top {SELF_K} (min {SELF_MIN:.0%}); misses {misses}; "
+print(f"self-retrieval {found}/{SELF_N} = {rate:.0%} in top {SELF_K} (min {SELF_MIN:.0%}; {found_as_twin} found as "
+      f"another version listing it in `versions`); misses {misses}; "
       f"dense alone {dense_found}/{SELF_N} (min {DENSE_SELF_MIN:.0%}), BM25 alone {bm25_found}/{SELF_N} "
       "(a wiring test, not a quality measure)")
+print(f"PostgreSQL versions collapsed: {twin_chunks} chunks share their page and text with another version "
+      f"({len(twin_groups)} texts); {len(VERSION_CASES)} query_version cases; a text in 13/15/17 in the fused "
+      f"top {hr.RERANK_TOP} comes back once: no version -> {collapse_case[0]['17']}, 'PostgreSQL 13' -> "
+      f"{collapse_case[0]['13']}, version=15 -> {collapse_case[0]['15']}; {collapsed_checked} hits checked for "
+      "one text per hit and a full `versions` list")
 print(f'search: system "" = None, unknown systems and k < 1 raise ValueError, default reranks {hr.RERANK_TOP}, '
       f"k -> reranked {big_k}, all return k hits")
 print("system filter: 0 wrong-system results in", checked, "hits checked;", pool_checked,
