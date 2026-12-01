@@ -5,6 +5,7 @@
 
 Queries run without the system filter, so a hit from the other system shows up (marked
 WRONG-SYSTEM) instead of being hidden; --filter passes each query's system instead.
+A hit whose text is the same in several PostgreSQL versions (collapsed by the retriever) lists them.
 The last line is a sha256 of every query's ranked chunk ids, to compare runs.
 The reranker comes from RERANK_MODEL (see hybrid_retriever.py). --index reads the index
 from another directory (default data/index/).
@@ -48,7 +49,8 @@ def main():
             wrong = system != "both" and h["system"] not in (system, "both")
             label = h["section"] or h["title"]
             print(f"  {i}. {h['retrieval_score']:7.3f}  bm25 {h['bm25_rank'] or '-':>2} dense {h['dense_rank'] or '-':>2}  "
-                  f"{h['system']} {h['version'] or '-'}{'  WRONG-SYSTEM' if wrong else ''}")
+                  f"{h['system']} {h['version'] or '-'}{'  WRONG-SYSTEM' if wrong else ''}"
+                  + (f"  same text in {'/'.join(v['version'] for v in h['versions'])}" if len(h["versions"]) > 1 else ""))
             print(f"     {h['chunk_id']}")
             print(f"     {label[:110]}")
             print(f"     {h['url']}")
