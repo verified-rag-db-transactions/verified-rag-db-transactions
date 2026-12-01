@@ -6,10 +6,10 @@ Written by `corpus/eda.py`. Do not edit by hand.
 
 | source_type | system | version | chunks |
 |---|---|---|---:|
-| doc | postgresql | 13 | 338 |
-| doc | postgresql | 15 | 342 |
-| doc | postgresql | 17 | 742 |
-| doc | sqlite | 3.54.1 | 589 |
+| doc | postgresql | 13 | 351 |
+| doc | postgresql | 15 | 363 |
+| doc | postgresql | 17 | 785 |
+| doc | sqlite | 3.54.1 | 592 |
 | code | postgresql | 13 | 1,093 |
 | code | postgresql | 15 | 1,111 |
 | code | postgresql | 17 | 1,148 |
@@ -17,7 +17,7 @@ Written by `corpus/eda.py`. Do not edit by hand.
 | stackexchange | postgresql | - | 2,782 |
 | stackexchange | sqlite | - | 864 |
 | stackexchange | both | - | 4 |
-| **total** |  |  | 10,479 |
+| **total** |  |  | 10,559 |
 
 Stack Exchange chunks have no version (`-`).
 
@@ -25,10 +25,10 @@ Stack Exchange chunks have no version (`-`).
 
 | source_type | chunks | min | median | p90 | max |
 |---|---:|---:|---:|---:|---:|
-| doc | 2,011 | 15 | 1046.0 | 1408.0 | 1,500 |
+| doc | 2,091 | 33 | 995.0 | 1389.0 | 1,500 |
 | code | 4,818 | 72 | 1064.5 | 1412.0 | 1,500 |
 | stackexchange | 3,650 | 6 | 750.5 | 1305.0 | 1,500 |
-| all | 10,479 | 6 | 958.0 | 1391.0 | 1,500 |
+| all | 10,559 | 6 | 950.0 | 1387.0 | 1,500 |
 
 p90 uses linear interpolation (numpy default).
 
@@ -75,13 +75,13 @@ Indexed answers produce 3,650 chunks (1.25 per answer, max 7).
 | code | postgresql | 15 | 15 | 1,145,260 |
 | code | postgresql | 17 | 16 | 1,170,611 |
 | code | sqlite | 3.54.1 | 72 | 1,387,052 |
-| docs | postgresql | 13 | 34 | 990,446 |
-| docs | postgresql | 15 | 33 | 998,247 |
-| docs | postgresql | 17 | 47 | 2,077,915 |
+| docs | postgresql | 13 | 35 | 1,020,789 |
+| docs | postgresql | 15 | 34 | 1,031,091 |
+| docs | postgresql | 17 | 48 | 2,115,002 |
 | docs | postgresql | all | 1 | 8,058 |
 | docs | sqlite | 3.54.1 | 19 | 1,604,553 |
 | docs | sqlite | all | 1 | 8,351 |
-| **total** |  |  | 253 | 10,511,614 |
+| **total** |  |  | 256 | 10,611,888 |
 
 Doc and code files only (docs/ and code/ without the ingest logs); the total matches `check_raw.py` (253 files, 10,511,614 bytes). `answers.jsonl` (6,093,718 bytes) is not in that total.
 
@@ -109,10 +109,10 @@ Doc and code files only (docs/ and code/ without the ingest logs); the total mat
 
 | system | version | pages in sources.csv | pages with chunks | doc chunks | chunks per page |
 |---|---|---:|---:|---:|---:|
-| postgresql | 13 | 34 | 34 | 338 | 9.9 |
-| postgresql | 15 | 33 | 33 | 342 | 10.4 |
-| postgresql | 17 | 47 | 47 | 742 | 15.8 |
-| sqlite | 3.54.1 | 19 | 19 | 589 | 31.0 |
-| **total** |  | 135 | 133 | 2,011 |  |
+| postgresql | 13 | 35 | 35 | 351 | 10.0 |
+| postgresql | 15 | 34 | 34 | 363 | 10.7 |
+| postgresql | 17 | 48 | 48 | 785 | 16.4 |
+| sqlite | 3.54.1 | 19 | 19 | 592 | 31.2 |
+| **total** |  | 138 | 136 | 2,091 |  |
 
 The sources.csv total also counts the two license/copyright pages (`all`), which have no chunks.

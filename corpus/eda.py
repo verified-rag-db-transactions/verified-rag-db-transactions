@@ -41,14 +41,14 @@ manifest = read_csv("code_manifest.csv")
 
 # ---- the EDA fails if the data changes: totals from check_chunks.py, check_stackexchange.py, check_raw.py
 by_type = Counter(c["source_type"] for c in chunks)
-assert len(chunks) == 10479, len(chunks)
-assert by_type == {"doc": 2011, "code": 4818, "stackexchange": 3650}, by_type
+assert len(chunks) == 10559, len(chunks)
+assert by_type == {"doc": 2091, "code": 4818, "stackexchange": 3650}, by_type
 assert len(answers) == 3270 and len(indexed) == 2925 and len(heldout) == 103
 assert {int(r["answer_id"]) for r in indexed} == {c["answer_id"] for c in chunks if c["source_type"] == "stackexchange"}
 assert not {r["answer_id"] for r in indexed} & {r["answer_id"] for r in heldout}
 files = sorted(p for d in ("docs", "code") for p in (RAW / d).rglob("*")
                if p.is_file() and p.name != "_ingest_log.csv")
-assert len(files) == 253, len(files)
+assert len(files) == 256, len(files)
 assert len(files) == len([r for r in sources if r["kind"] in ("doc", "code", "test")])
 
 SYSTEMS = ["postgresql", "sqlite", "both"]
@@ -133,7 +133,7 @@ for p in files:
     parts[(kind, system, version)][1] += p.stat().st_size
 rows = [(k, s, v, fmt(f), fmt(b)) for (k, s, v), (f, b) in sorted(parts.items())]
 tf, tb = sum(v[0] for v in parts.values()), sum(v[1] for v in parts.values())
-assert (tf, tb) == (253, 10511614), (tf, tb)
+assert (tf, tb) == (256, 10611888), (tf, tb)
 rows.append(("**total**", "", "", fmt(tf), fmt(tb)))
 se_bytes = (RAW / "stackexchange" / "answers.jsonl").stat().st_size
 md += ["## 4. Raw files and bytes by part", "",
