@@ -49,7 +49,7 @@ from build_chunks import write_chunks
 from common import RAW, ROOT
 
 HERE = Path(__file__).resolve().parent
-BUILD_NOTE = "about 40 min on CPU (2,283 s for 10,481 chunks on 4 threads)"
+BUILD_NOTE = "about 40 min on CPU (2,412 s for 10,479 chunks on 4 threads)"
 
 
 class Failed(Exception):
