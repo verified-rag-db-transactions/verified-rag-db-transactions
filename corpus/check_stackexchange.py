@@ -63,6 +63,9 @@ assert not held_keys & picked, ("held-out answer in the list", sorted(held_keys 
 held_q = {(r["site"], int(r["question_id"])) for r in held}
 picked_q = {(r["site"], int(r["question_id"])) for r in ids}
 assert not held_q & picked_q, ("held-out question in the list", sorted(held_q & picked_q))
+# near-duplicates of held-out questions that role C asked to remove (not trap posts themselves)
+NEAR_DUP_Q = {("stackoverflow", 13531115)}  # shares a long quote with held-out question 2776934
+assert not NEAR_DUP_Q & picked_q, ("near-duplicate of a held-out question in the list", sorted(NEAR_DUP_Q & picked_q))
 print("held out (stackexchange_holdout_ids.csv):", len(held), "answers from", len(held_q),
       "questions, none in the list")
 print("OK")

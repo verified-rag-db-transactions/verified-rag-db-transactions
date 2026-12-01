@@ -1217,8 +1217,6 @@ stackoverflow,13462475,13462633,https://stackoverflow.com/q/13462475,https://sta
 stackoverflow,13462475,13462942,https://stackoverflow.com/q/13462475,https://stackoverflow.com/a/13462942,Is it possible to wrap DDL changes in a transaction in PostgreSQL?,postgresql,22,False,CC BY-SA 3.0
 stackoverflow,13525235,13526304,https://stackoverflow.com/q/13525235,https://stackoverflow.com/a/13526304,SGE+ sqlite3 : Error: database is locked,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,13525235,16226323,https://stackoverflow.com/q/13525235,https://stackoverflow.com/a/16226323,SGE+ sqlite3 : Error: database is locked,sqlite,1,False,CC BY-SA 3.0
-stackoverflow,13531115,13531862,https://stackoverflow.com/q/13531115,https://stackoverflow.com/a/13531862,Mono SQLite fails to open database,sqlite,4,False,CC BY-SA 3.0
-stackoverflow,13531115,13564405,https://stackoverflow.com/q/13531115,https://stackoverflow.com/a/13564405,Mono SQLite fails to open database,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,13606992,13607082,https://stackoverflow.com/q/13606992,https://stackoverflow.com/a/13607082,Using same instance of SQLiteDatabase across different instances of SQLiteOpenHelper,sqlite,1,False,CC BY-SA 3.0
 stackoverflow,13617192,13620274,https://stackoverflow.com/q/13617192,https://stackoverflow.com/a/13620274,postgresql.conf max_prepared_transactions doesn't work,postgresql,6,False,CC BY-SA 3.0
 stackoverflow,13617192,35312742,https://stackoverflow.com/q/13617192,https://stackoverflow.com/a/35312742,postgresql.conf max_prepared_transactions doesn't work,postgresql,3,False,CC BY-SA 3.0
