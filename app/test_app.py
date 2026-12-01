@@ -11,6 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import log_summary  # noqa: E402
 import pipeline  # noqa: E402
+import render  # noqa: E402
 import telemetry  # noqa: E402
 from llm import LLMResult  # noqa: E402
 from retrieval import BM25Retriever  # noqa: E402
@@ -101,3 +102,47 @@ def test_retrieval_score_does_not_overwrite_stack_exchange_score():
     c = chunk("se-x", "postgresql", "isolation level answer", source_type="stackexchange", score=7)
     hit = BM25Retriever([c, *CHUNKS]).search("isolation answer", k=1)[0]
     assert hit["score"] == 7 and "retrieval_score" in hit
+
+
+ANSWER_WITH_CODE = (
+    "Use arrays carefully [1]. Inline `a[1]` is code.\n"
+    "```sql\nSELECT arr[2] FROM t; -- [3]\n```\n"
+    "Also see [2], [12]."
+)
+
+
+def test_citations_inside_code_are_ignored():
+    assert pipeline.cited_numbers(ANSWER_WITH_CODE, n_sources=3) == [1, 2]
+    assert pipeline.invalid_numbers(ANSWER_WITH_CODE, n_sources=3) == [12]
+    assert [m.group(0) for m in pipeline.find_citations(ANSWER_WITH_CODE)] == ["[1]", "[2]", "[12]"]
+
+
+def test_unterminated_fence_masks_to_the_end():
+    assert pipeline.cited_numbers("See [1].\n```\nx[2]", n_sources=3) == [1]
+
+
+def test_answer_reports_invalid_citations_and_log_keeps_them(tmp_path):
+    llm = FakeLLM("Read Committed [1] [7].")
+    out = telemetry.logged_answer(lambda q, **kw: pipeline.answer(q, BM25Retriever(CHUNKS), llm, **kw),
+                                  "default isolation", k=2, path=tmp_path / "q.jsonl")
+    assert out["invalid_citations"] == [7] and out["log"]["invalid_citations"] == [7]
+
+
+def test_linkify_leaves_code_alone_and_flags_invalid():
+    sources = [{**c, "n": i} for i, c in enumerate(CHUNKS[:3], 1)]
+    md = render.linkify(ANSWER_WITH_CODE, sources)
+    assert "`a[1]`" in md and "SELECT arr[2] FROM t; -- [3]" in md
+    assert "[\\[1\\]](https://example.org/pg-iso" in md and "[\\[2\\]](https://example.org/sq-iso" in md
+    assert ":red[~~\\[12\\]~~]" in md
+
+
+def test_dollars_escaped_outside_code_only():
+    assert render.escape_dollars("costs $1 and `$2` then $3") == "costs \\$1 and `$2` then \\$3"
+
+
+@pytest.mark.parametrize("title,lang", [
+    ("src/backend/access/transam/xact.c", "c"), ("src/include/access/xact.h", "c"),
+    ("test/savepoint.test", "tcl"), ("README", "text"), ("src/test/README.md", "text"),
+])
+def test_code_language_from_extension(title, lang):
+    assert render.code_language({"title": title}) == lang

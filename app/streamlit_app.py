@@ -6,14 +6,13 @@ Every [n] in the answer links to its source (doc section, GitHub lines at the
 pinned commit, or Stack Exchange answer), and each source shows the passage the
 model saw.
 """
-import re
-import time
-
+import openai
 import streamlit as st
 
 import config
 import pipeline
 import telemetry
+from render import code_language, escape_dollars, linkify
 from llm import LLM
 from retrieval import BM25Retriever
 
@@ -38,25 +37,6 @@ def get_llm():
     return LLM()
 
 
-def linkify(answer, sources):
-    """Turn [n] and [n, m] markers into markdown links to each source."""
-    by_n = {s["n"]: s for s in sources}
-
-    def repl(m):
-        parts = []
-        for part in m.group(1).split(","):
-            n = int(part)
-            s = by_n.get(n)
-            parts.append(f"[\\[{n}\\]]({s['url']} \"{source_tooltip(s)}\")" if s else f"\\[{n}\\]")
-        return "".join(parts)
-
-    return pipeline.CITE.sub(repl, answer)
-
-
-def source_tooltip(s):
-    return re.sub(r'["\n]', " ", f"{pipeline.source_label(s)}: {s['title']}")
-
-
 def render_source(s, cited):
     where = s.get("section") or ", ".join(s.get("symbols") or [])
     title = f"[{s['n']}] {pipeline.source_label(s)} · {s['title']}"
@@ -75,13 +55,17 @@ def render_source(s, cited):
             meta.append("_retrieved, not cited_")
         st.markdown(" · ".join(m for m in meta if m))
         if s["source_type"] == "code":
-            st.code(s["text"], language="c", line_numbers=False)
+            st.code(s["text"], language=code_language(s), line_numbers=False)
         else:
-            st.markdown(s["text"])
+            st.markdown(escape_dollars(s["text"]))
 
 
 def render_answer(result):
     st.markdown(linkify(result["answer"], result["sources"]))
+    invalid = result.get("invalid_citations") or []
+    if invalid:
+        st.warning("The answer cites sources that do not exist: "
+                   + ", ".join(f"[{n}]" for n in invalid) + f" (only {len(result['sources'])} were retrieved).")
     cited_ns = {c["n"] for c in result["citations"]}
     if result["citations"]:
         st.markdown("**Sources**")
@@ -97,7 +81,7 @@ def render_answer(result):
     log = result.get("log", {})
     st.caption(
         f"{log.get('total_tokens')} tokens ({log.get('prompt_tokens')} in / {log.get('completion_tokens')} out) · "
-        f"LLM {log.get('llm_s')} s · retrieval {log.get('retrieval_s')} s · ~${log.get('est_cost_usd')}"
+        f"LLM {log.get('llm_s')} s · retrieval {log.get('retrieval_s')} s · ~\\${log.get('est_cost_usd')}"
     )
 
 
@@ -147,24 +131,25 @@ if not st.session_state.history:
 
 for turn in st.session_state.history:
     with st.chat_message("user"):
-        st.markdown(turn["question"])
+        st.markdown(escape_dollars(turn["question"]))
     with st.chat_message("assistant"):
         show_turn(turn)
 
 question = st.chat_input("Ask about transactions, isolation, locking, WAL, savepoints...") or st.session_state.pop("pending", None)
 if question:
     with st.chat_message("user"):
-        st.markdown(question)
+        st.markdown(escape_dollars(question))
     with st.chat_message("assistant"):
         retriever, llm = get_retriever(), get_llm()
-        t0 = time.perf_counter()
         with st.spinner("Retrieving and generating... the first query after idle can take a few minutes while the GPU starts."):
             try:
                 result = telemetry.logged_answer(
                     lambda q, **kw: pipeline.answer(q, retriever, llm, **kw),
                     question, system=SYSTEMS[system_name], k=k)
                 turn = {"question": question, "result": result}
-            except Exception as e:  # shown to the user and logged by telemetry
+            except openai.APIError as e:  # timeouts, connection errors and HTTP errors from the LLM server
                 turn = {"question": question, "error": f"The LLM request failed: {type(e).__name__}: {e}"}
+            except Exception as e:  # retrieval, prompt building or anything else; logged by telemetry
+                turn = {"question": question, "error": f"The query failed: {type(e).__name__}: {e}"}
         show_turn(turn)
     st.session_state.history.append(turn)

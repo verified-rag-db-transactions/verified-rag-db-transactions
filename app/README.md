@@ -14,7 +14,7 @@ the passage the model saw:
 
 ```bash
 pip install -r app/requirements.txt
-python corpus/build_chunks.py           # A4, writes data/chunks/chunks.jsonl (from the a4-chunking branch)
+python corpus/build_chunks.py           # A4, writes data/chunks/chunks.jsonl
 export VLLM_API_KEY=...                 # ask Peihan; never commit it
 streamlit run app/streamlit_app.py
 ```
@@ -40,16 +40,21 @@ Click **Check endpoint** in the sidebar to start it ahead of time.
 {
   "answer": "PostgreSQL defaults to Read Committed [1].",
   "citations": [ {**chunk, "n": 1}, ... ],   # sources the answer cites, A4 fields kept
+  "invalid_citations": [12],                # cited numbers with no source (shown struck through in red)
   "sources":   [ {**chunk, "n": 1}, ... ],   # everything shown to the LLM
   "usage":   {"prompt_tokens": 946, "completion_tokens": 115},
   "timings": {"retrieval_s": 0.03, "llm_s": 6.97},
 }
 ```
 
+Citations are only read outside code: `a[1]` or a SQL block with `SELECT arr[2]` is not a citation. Use
+`pipeline.cited_numbers()` / `pipeline.find_citations()` rather than `pipeline.CITE` on raw text.
+`render.py` holds the Markdown helpers (citation links, `$` escaping, code language per file type).
+
 ## Per-query log (D5)
 
 Every query appends one JSON line to `QUERY_LOG`. Each record has the timestamp and query id, the
-mode and model, the question, the system filter and k, and the cited chunk ids. It also has the
+mode and model, the question, the system filter and k, and the cited chunk ids and any invalid citation numbers. It also has the
 prompt / completion / total tokens, `retrieval_s`, `llm_s`, `total_s`, `gpu_s` and `est_cost_usd`,
 `cold_start_suspected` (the LLM call took more than 30 s), and the error if the query failed.
 
