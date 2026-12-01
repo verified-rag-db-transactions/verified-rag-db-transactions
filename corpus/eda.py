@@ -41,9 +41,9 @@ manifest = read_csv("code_manifest.csv")
 
 # ---- the EDA fails if the data changes: totals from check_chunks.py, check_stackexchange.py, check_raw.py
 by_type = Counter(c["source_type"] for c in chunks)
-assert len(chunks) == 10481, len(chunks)
-assert by_type == {"doc": 2011, "code": 4818, "stackexchange": 3652}, by_type
-assert len(answers) == 3270 and len(indexed) == 2927 and len(heldout) == 103
+assert len(chunks) == 10479, len(chunks)
+assert by_type == {"doc": 2011, "code": 4818, "stackexchange": 3650}, by_type
+assert len(answers) == 3270 and len(indexed) == 2925 and len(heldout) == 103
 assert {int(r["answer_id"]) for r in indexed} == {c["answer_id"] for c in chunks if c["source_type"] == "stackexchange"}
 assert not {r["answer_id"] for r in indexed} & {r["answer_id"] for r in heldout}
 files = sorted(p for d in ("docs", "code") for p in (RAW / d).rglob("*")
@@ -102,7 +102,7 @@ rows.append(("**total**", "", fmt(len(answers)), fmt(len(indexed)), fmt(len(held
              fmt(len(answers) - len(indexed) - len(heldout))))
 md += ["## 3. Stack Exchange answers", "",
        "### 3a. Collected, indexed and held out, by site and system", "",
-       table(["site", "system", "collected", "indexed", "held out", "excluded (other DB or eval)"], rows, 2), "",
+       table(["site", "system", "collected", "indexed", "held out", "excluded (other DB, eval, near-duplicate)"], rows, 2), "",
        "`collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; "
        "`held out` = `stackexchange_holdout_ids.csv`; excluded = the rest.", ""]
 

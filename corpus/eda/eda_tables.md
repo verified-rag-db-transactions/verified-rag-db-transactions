@@ -15,9 +15,9 @@ Written by `corpus/eda.py`. Do not edit by hand.
 | code | postgresql | 17 | 1,148 |
 | code | sqlite | 3.54.1 | 1,466 |
 | stackexchange | postgresql | - | 2,782 |
-| stackexchange | sqlite | - | 866 |
+| stackexchange | sqlite | - | 864 |
 | stackexchange | both | - | 4 |
-| **total** |  |  | 10,481 |
+| **total** |  |  | 10,479 |
 
 Stack Exchange chunks have no version (`-`).
 
@@ -27,8 +27,8 @@ Stack Exchange chunks have no version (`-`).
 |---|---:|---:|---:|---:|---:|
 | doc | 2,011 | 15 | 1046.0 | 1408.0 | 1,500 |
 | code | 4,818 | 72 | 1064.5 | 1412.0 | 1,500 |
-| stackexchange | 3,652 | 6 | 751.0 | 1305.0 | 1,500 |
-| all | 10,481 | 6 | 958.0 | 1391.0 | 1,500 |
+| stackexchange | 3,650 | 6 | 750.5 | 1305.0 | 1,500 |
+| all | 10,479 | 6 | 958.0 | 1391.0 | 1,500 |
 
 p90 uses linear interpolation (numpy default).
 
@@ -36,15 +36,15 @@ p90 uses linear interpolation (numpy default).
 
 ### 3a. Collected, indexed and held out, by site and system
 
-| site | system | collected | indexed | held out | excluded (other DB or eval) |
+| site | system | collected | indexed | held out | excluded (other DB, eval, near-duplicate) |
 |---|---|---:|---:|---:|---:|
 | dba | postgresql | 644 | 588 | 17 | 39 |
 | dba | sqlite | 9 | 8 | 1 | 0 |
 | dba | both | 1 | 1 | 0 | 0 |
 | stackoverflow | postgresql | 1,791 | 1,609 | 43 | 139 |
-| stackoverflow | sqlite | 822 | 719 | 42 | 61 |
+| stackoverflow | sqlite | 822 | 717 | 42 | 63 |
 | stackoverflow | both | 3 | 2 | 0 | 1 |
-| **total** |  | 3,270 | 2,927 | 103 | 240 |
+| **total** |  | 3,270 | 2,925 | 103 | 242 |
 
 `collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; `held out` = `stackexchange_holdout_ids.csv`; excluded = the rest.
 
@@ -52,7 +52,7 @@ p90 uses linear interpolation (numpy default).
 
 | set | answers | min score | median | p90 | max | accepted | accepted share |
 |---|---:|---:|---:|---:|---:|---:|---:|
-| indexed | 2,927 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% |
+| indexed | 2,925 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% |
 | held out | 103 | 1 | 4.0 | 15.6 | 64 | 40 | 38.8% |
 
 Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores.
@@ -62,10 +62,10 @@ Scores are integers; p90 uses linear interpolation (numpy default), so it can fa
 | license | collected | indexed |
 |---|---:|---:|
 | CC BY-SA 2.5 | 248 | 205 |
-| CC BY-SA 3.0 | 1,643 | 1,461 |
+| CC BY-SA 3.0 | 1,643 | 1,459 |
 | CC BY-SA 4.0 | 1,379 | 1,261 |
 
-Indexed answers produce 3,652 chunks (1.25 per answer, max 7).
+Indexed answers produce 3,650 chunks (1.25 per answer, max 7).
 
 ## 4. Raw files and bytes by part
 
