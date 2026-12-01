@@ -78,6 +78,26 @@ result = telemetry.logged_answer(my_answer_fn, question, system=None, k=6, mode=
 First run with the real chunks (BM25, k=6, warm endpoint, 3 questions): median 9.0 s end to end,
 ~930 prompt + ~130 completion tokens, about $0.003 per query.
 
+## Public deployment (demo and grading)
+
+**https://rag-app-842332293922.europe-west1.run.app** is the link for the submission. Anyone can open it
+and ask questions without a key: the page runs on its own CPU-only Cloud Run service (`rag-app`) and reads
+the LLM key from Secret Manager on the server side. The LLM endpoint itself stays key-protected.
+
+| | |
+|---|---|
+| Service | `rag-app`, europe-west1, 1 vCPU / 2 GiB, max 1 instance, session affinity |
+| Cost guard | 30 questions per browser session (`MAX_QUERIES_PER_SESSION`); the GPU behind it is max 1 instance |
+| Chunks | baked into the image from `CHUNKS_PATH` at deploy time |
+
+```bash
+# Needs serving/deploy.sh to have run once (it creates the vllm-api-key secret)
+PROJECT_ID=euphoric-loop-516021-j8 CHUNKS_PATH=data/chunks/chunks.jsonl app/deploy_app.sh
+```
+
+The page is cheap, but every question wakes the GPU (~$1.42/h while up). For the demo, warm both:
+`serving/README.md` has the min-instances commands for `rag-llm`; for the page, rerun with `MIN_INSTANCES=1`.
+
 ## Tests
 
 ```bash
