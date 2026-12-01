@@ -8,18 +8,23 @@ Code chunks must match their lines in the raw file exactly, and doc anchors must
 exist in their page, so every citation can be checked against its source.
 No doc chunk may contain a diagram-only label run from an <svg> syntax diagram,
 or a show/hide toggle line of one.
+
+Usage: python corpus/check_chunks.py [CHUNKS_FILE]   (default data/chunks/chunks.jsonl)
 """
 import collections
 import csv
 import json
 import re
+import sys
+from pathlib import Path
 
 from bs4 import BeautifulSoup, Comment
 
 from build_chunks import KEYS, MAX_CHARS, OUT, indexed_answers
 from common import ROOT, RAW, doc_rel, read_sources
 
-chunks = [json.loads(line) for line in open(OUT, encoding="utf-8")]
+CHUNKS = Path(sys.argv[1]) if len(sys.argv) > 1 else OUT   # prepare_data.py checks a fresh build before using it
+chunks = [json.loads(line) for line in open(CHUNKS, encoding="utf-8")]
 assert chunks, "no chunks"
 
 ids = [c["chunk_id"] for c in chunks]

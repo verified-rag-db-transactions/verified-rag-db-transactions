@@ -11,7 +11,7 @@ so the retriever can refuse a stale index; also the model id and pinned revision
 dimension, the versions of Python and of every library in LIBS (all pinned in
 requirements.txt), and the build time.
 
-Usage: python corpus/build_index.py
+Usage: python corpus/build_index.py   (corpus/prepare_data.py calls main() with other paths)
 """
 import hashlib
 import json
@@ -19,6 +19,7 @@ import platform
 import time
 from datetime import datetime, timezone
 from importlib.metadata import version
+from pathlib import Path
 
 import numpy as np
 
@@ -39,17 +40,18 @@ def library_versions():
     return {"python": platform.python_version(), **{lib: version(lib) for lib in LIBS}}
 
 
-def main():
+def main(chunks_path=CHUNKS, index_dir=INDEX):
     t0 = time.perf_counter()
-    chunks, sha = read_chunks(CHUNKS)
+    index_dir = Path(index_dir)
+    chunks, sha = read_chunks(chunks_path)
     model = load_embedder()
     # encode() sorts by length so each batch pads little, and returns rows in chunk order.
     texts = [passage_text(c) for c in chunks]
     emb = model.encode(texts, batch_size=BATCH, normalize_embeddings=True, convert_to_numpy=True,
                        show_progress_bar=True).astype(np.float32)
     assert emb.shape == (len(chunks), EMBED_DIM), emb.shape
-    INDEX.mkdir(parents=True, exist_ok=True)
-    np.save(INDEX / "embeddings.npy", emb)
+    index_dir.mkdir(parents=True, exist_ok=True)
+    np.save(index_dir / "embeddings.npy", emb)
     import torch
     meta = {
         "chunk_count": len(chunks),
@@ -63,14 +65,15 @@ def main():
         "passage_text": "title + section + symbols + text",
         "query_instruction": QUERY_INSTRUCTION,
         "format_sha256": format_sha256(chunks),
-        "embeddings_sha256": hashlib.sha256((INDEX / "embeddings.npy").read_bytes()).hexdigest(),
+        "embeddings_sha256": hashlib.sha256((index_dir / "embeddings.npy").read_bytes()).hexdigest(),
         "versions": library_versions(),
         "torch_threads": torch.get_num_threads(),
         "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "build_seconds": round(time.perf_counter() - t0, 1),
     }
-    (INDEX / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
-    print(f"wrote {len(chunks)} x {EMBED_DIM} embeddings to {INDEX.relative_to(ROOT)} "
+    (index_dir / "meta.json").write_text(json.dumps(meta, indent=1) + "\n", encoding="utf-8")
+    shown = index_dir.relative_to(ROOT) if index_dir.is_relative_to(ROOT) else index_dir
+    print(f"wrote {len(chunks)} x {EMBED_DIM} embeddings to {shown} "
           f"in {meta['build_seconds']} s; embeddings sha256 {meta['embeddings_sha256']}")
 
 

@@ -4,11 +4,16 @@
 """Check data/raw/stackexchange/answers.jsonl and corpus/stackexchange_ids.csv, print counts."""
 import collections
 import csv
+import hashlib
 import json
 import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT = ROOT / "data" / "raw" / "stackexchange"
+# answers.jsonl is part of the frozen snapshot (commit 4098cdd): an edited answer must fail here
+ANSWERS_SHA256 = "572ee31698a46eb018e7d4a840283ee8fdbc91d919ead6a1abe900d795b8fcf6"
+_got = hashlib.sha256((OUT / "answers.jsonl").read_bytes()).hexdigest()
+assert _got == ANSWERS_SHA256, f"answers.jsonl differs from the frozen snapshot: sha256 {_got[:12]} != {ANSWERS_SHA256[:12]}"
 rows = [json.loads(line) for line in open(OUT / "answers.jsonl", encoding="utf-8")]
 assert rows, "no rows"
 

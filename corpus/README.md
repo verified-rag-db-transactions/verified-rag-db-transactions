@@ -1,4 +1,4 @@
-# Corpus (tasks A1-A5)
+# Corpus (tasks A1-A6)
 
 Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. It holds only the source files and their `_ingest_log.csv` files; run state (the Stack Exchange API cache and `_progress.json`) is gitignored, and `code_manifest.csv` records the commit and sha256 of every code file. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
 
@@ -100,6 +100,61 @@ MiniLM is the default because it is 5 to 7 times faster, and bge-reranker-base d
 The reranker was chosen on these 10 queries, and three of them are close in topic to role B's `b_eval/sample_questions.json` (serialization failures, WAL readers and writers, savepoints). The choice is not an evaluation result: the final evaluation uses role C's eval set.
 
 `check_index.py` refuses an index built before `embeddings_sha256` and `format_sha256` were recorded. It checks the row count, order (chunk id hash), dimension and normalization, `embeddings_sha256`, the query instruction, the pinned revisions, and that the installed library versions and those in `meta.json` equal the pins in `requirements.txt`. It checks that the embedder and the default reranker are in the local Hugging Face cache at their pinned revisions (config and weights present, each file hashed against its blob name where the cache stores blobs by hash); bge-reranker-base is only reported. It loads 10 changed copies of the index and requires a refusal for each (other chunks, revision, max_seq_length, altered or missing hashes, one flipped bit in `embeddings.npy`, changed passage text, changed query instruction). It checks that no held-out answer is indexed and that no sample query shares 5 words in a row with a Stack Exchange title. It queries 50 random chunks with their own section or title and first sentence (50/50 in the hybrid top 10, 50/50 with dense alone and 50/50 with BM25 alone, so this tests the wiring, not retrieval quality). It checks `search()` arguments, that the system filter returns no chunk of the other system and is applied before the top-50 cut, and that each `both` chunk is found under both filters. Finally it re-embeds 256 chunks and compares them with the stored rows (max abs difference 2.2e-07) and rebuilds BM25 to compare its scores. It takes about 4 minutes.
+
+## Run in Docker (A6)
+
+`corpus/prepare_data.py` prepares what the app reads. A container is meant to run it on every start, before the app. There is no Dockerfile on this branch: role D writes it. Every run and timing below was measured on the host (Python 3.12, 4 CPU threads), not in a container.
+
+Each step checks its output first and does work only when the output is missing or out of date, so a second start does nothing:
+
+1. raw: `check_raw.py` and `check_stackexchange.py` must pass. `data/raw/` is the committed snapshot and is never fetched at run time (the live pages would change its bytes). If it is missing or altered (including one changed byte in `answers.jsonl`), the script stops.
+2. chunks: builds the chunks into a temp file, runs `check_chunks.py` on it, and writes `$DATA_DIR/chunks/chunks.jsonl` only if that file is missing or differs. If `check_chunks.py` fails, the file in `$DATA_DIR` stays as it was. The bytes are the same as from `build_chunks.py` (sha256 `6a8902aa877b…` for the 10,481 chunks). The "passed" lines in the summary are the last output lines of the check scripts.
+3. models: loads the embedder and the reranker that `RERANK_MODEL` selects from the Hugging Face cache at their pinned revisions. A model that is not there is downloaded, and so is one whose snapshot is in the cache but does not load. The summary says which case it was. `BAAI/bge-reranker-base` is downloaded only when `RERANK_MODEL` selects it.
+4. index: `load_index` must accept `$DATA_DIR/index/`. If the index is missing, stale (`StaleIndexError`), or has a `meta.json` that is truncated or not a JSON object, the script runs `build_index.py` and then checks that the new index loads. If a build is cut off, the next start should find the index refused and build it again. This follows from those checks; it was not tested by cutting off a build.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATA_DIR` (or `--data-dir`) | `data/` in the repository | holds `chunks/` and `index/`; put it on a volume |
+| `CHUNKS_PATH` | unset | the app's chunks file (`app/config.py` in #41/#42; the app's default is `data/chunks/chunks.jsonl` in the repository). It must be `$DATA_DIR/chunks/chunks.jsonl` whenever `DATA_DIR` is not the repository's `data/`, and if it is set it must match: otherwise the script stops, because the app would read other chunks |
+| `HF_HOME` | `~/.cache/huggingface` | the model cache; put it on a volume |
+| `RERANK_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | or `BAAI/bge-reranker-base` or `none`; give the app the same value |
+
+Mount the volume somewhere other than the repository's `data/` (for example `/data`): a volume over `data/` hides `data/raw/`, and the script stops.
+
+The image needs:
+
+- the repository with `corpus/`, `data/raw/` and `app/`, and `WORKDIR` at the repository root;
+- the packages in `requirements.txt` (CPU torch first, see Index above) and in `app/requirements.txt` (streamlit, openai; on #41/#42);
+- `VLLM_API_KEY` for the app's LLM calls (and `LLM_BASE_URL` if it is not the default; see `app/README.md`).
+
+The first start, with empty volumes, downloads the models and builds the index. The cached snapshots are 418.7 MiB (439.0 MB) for bge-base-en-v1.5 and 87.6 MiB (91.8 MB) for MiniLM, measured with `du -sLb`. The A5 build of the 10,481 chunks took 2,283 s (38 min) on 4 CPU threads. Later starts skip both steps while the volumes keep `DATA_DIR` and `HF_HOME`. Two such runs on the host took 13.0 s and 12.9 s: the chunks step took 7.7 s and 7.5 s, loading the two models 4.6 s and 4.8 s, the raw check 0.3 s, and the index check 0.4 s and 0.3 s. With a full cache, `prepare_data.py` also runs with `HF_HUB_OFFLINE=1`. On a fresh volume, start one container at a time: two first starts would both build the index.
+
+The app on #41/#42 still loads `BM25Retriever.from_file(config.CHUNKS_PATH)`. It uses the chunks prepared here, but not the index: the index built at the first start is used only once the app switches to `HybridRetriever.from_file(config.CHUNKS_PATH)`, which finds the index in `$DATA_DIR/index/` next to the chunks.
+
+Exit status: 0 ready, 1 failed, and with `--check-only` 2 if a step would do work. Every failure, including bad arguments and unexpected errors (whose traceback is kept), ends with the line `prepare_data: FAILED: <reason>` on stderr. `--check-only` changes nothing: it builds the chunks in a temp directory and reports what it would write, download or build. A missing index prints "would build index", and a stale or unreadable one prints "would rebuild index".
+
+Entrypoint for role D's Dockerfile (add the Streamlit server flags you need):
+
+```
+WORKDIR /app
+ENV DATA_DIR=/data CHUNKS_PATH=/data/chunks/chunks.jsonl HF_HOME=/data/hf
+CMD ["sh", "-c", "python corpus/prepare_data.py && exec streamlit run app/streamlit_app.py"]
+```
+
+Here `/app` stands for the repository root in the image. The `&&` keeps the app from starting when the preparation fails.
+
+`check_prepare.py` tests the script without building the index: `build_index` is replaced by a stub that fails the run unless the case expects a build. It runs these cases, on temp copies where files change, and requires every exit 1 to end with the FAILED line:
+
+- current data: everything skipped, and no file under `data/` or in the cache changes, on two runs;
+- chunks missing or altered: rebuilt with the same sha256;
+- a `write_chunks` that drops a chunk: exit 1 with "check_chunks.py failed", and the chunks in the data dir unchanged;
+- stale, truncated or non-object `meta.json`, or a missing index: `--check-only` reports "would rebuild index" or "would build index" and exits 2, and the real run calls `build_index` once with the `DATA_DIR` paths. A `build_index` that raises ends with its traceback and the FAILED line;
+- `data/raw/` altered (a doc, code or `answers.jsonl` byte), missing, or with an extra file: exit 1 with the check's message;
+- a data dir inside `data/raw/`, `CHUNKS_PATH` unset or pointing elsewhere, and bad arguments: exit 1;
+- models: an empty cache gives "not in the cache, would download", or offline a clear failure; a snapshot without weights gives "in the cache but failed to load"; `RERANK_MODEL` set to `none`, bge-reranker-base or an unknown name;
+- the missing reranker is downloaded into a temp `HF_HOME`, byte-identical to the local cache. This case needs network; `--no-network` skips it.
+
+The whole check took 390 s here.
 
 ## Sources and licenses
 

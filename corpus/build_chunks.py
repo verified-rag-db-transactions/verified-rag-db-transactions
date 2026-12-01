@@ -588,14 +588,20 @@ def se_chunks():
                 fetched_at=r["fetched_at_utc"], text=text)
 
 
-def main():
-    OUT.parent.mkdir(parents=True, exist_ok=True)
+def write_chunks(path):
+    """Write every chunk to path, one JSON object per line. Returns the count per source_type."""
+    path.parent.mkdir(parents=True, exist_ok=True)
     counts = {}
-    with open(OUT, "w", encoding="utf-8", newline="\n") as f:
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
         for gen in (doc_chunks(), code_chunks(), se_chunks()):
             for rec in gen:
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 counts[rec["source_type"]] = counts.get(rec["source_type"], 0) + 1
+    return counts
+
+
+def main():
+    counts = write_chunks(OUT)
     print(f"wrote {sum(counts.values())} chunks to {OUT.relative_to(ROOT).as_posix()}: {counts}")
 
 
