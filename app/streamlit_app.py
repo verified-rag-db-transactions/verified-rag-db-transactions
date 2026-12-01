@@ -135,8 +135,15 @@ for turn in st.session_state.history:
     with st.chat_message("assistant"):
         show_turn(turn)
 
-question = st.chat_input("Ask about transactions, isolation, locking, WAL, savepoints...") or st.session_state.pop("pending", None)
-if question:
+st.session_state.setdefault("n_queries", 0)
+limit_reached = 0 < config.MAX_QUERIES_PER_SESSION <= st.session_state.n_queries
+if limit_reached:
+    st.info(f"This demo allows {config.MAX_QUERIES_PER_SESSION} questions per session to keep GPU costs down. "
+            "Reload the page to start a new session.")
+question = st.chat_input("Ask about transactions, isolation, locking, WAL, savepoints...",
+                         disabled=limit_reached) or st.session_state.pop("pending", None)
+if question and not limit_reached:
+    st.session_state.n_queries += 1
     with st.chat_message("user"):
         st.markdown(escape_dollars(question))
     with st.chat_message("assistant"):
