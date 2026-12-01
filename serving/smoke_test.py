@@ -1,7 +1,8 @@
 """Smoke test for the LLM server (D2 "done when", reused for D8 demo-day checks).
 
-Checks /health and /v1/models, then sends one chat prompt and prints the
-answer, token counts and latency. Standard library only, so it runs anywhere.
+Checks /health and /v1/models, that a request without the key gets 401 (when
+VLLM_API_KEY is set), then sends one chat prompt and prints the answer, token
+counts and latency. Standard library only, so it runs anywhere.
 
     python serving/smoke_test.py                       # http://localhost:8080
     python serving/smoke_test.py --url https://<cloud-run-url>
@@ -56,6 +57,16 @@ def main():
             print(f"[fail] model {args.model!r} not served; got {models}")
             return 1
         print(f"[ok] /v1/models serves {models}")
+
+        if api_key:  # the key must still be enforced: no key -> 401
+            try:
+                request(f"{base}/v1/models", None, timeout=args.timeout)
+                print("[fail] request without the API key was accepted; the endpoint is open")
+                return 1
+            except urllib.error.HTTPError as e:
+                if e.code != 401:
+                    raise
+            print("[ok] request without the API key gets 401")
 
         body = {
             "model": args.model,

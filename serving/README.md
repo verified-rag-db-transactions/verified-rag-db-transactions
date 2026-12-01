@@ -1,4 +1,4 @@
-# serving/: self-hosted LLM (task D2)
+# serving/: self-hosted LLM (tasks D2, D3)
 
 Runs **Qwen2.5-7B-Instruct** with [vLLM](https://github.com/vllm-project/vllm) in Docker and exposes an
 OpenAI-compatible API. No external LLM API is used, which the course requires.
@@ -43,17 +43,21 @@ These are environment variables, overridden with `docker run -e` or Cloud Run `-
 | `SERVED_MODEL_NAME` | `qwen2.5-7b-instruct` | the `model` field clients send |
 | `MAX_MODEL_LEN` | `8192` | context window; enough for question + reranked passages + answer |
 | `GPU_MEMORY_UTILIZATION` | `0.90` | weights take ~15 GB in bf16; the rest is KV cache |
-| `SEED` | `0` | fixed for reproducible eval runs |
+| `SEED` | `0` | fixed seed; with temperature 0 decoding is greedy, but outputs are not guaranteed bit-identical under concurrent load (continuous batching) |
 | `PORT` | `8080` | Cloud Run sets this |
-| `VLLM_API_KEY` | unset | when set, clients must send `Authorization: Bearer <key>` |
+| `VLLM_API_KEY` | unset | when set, clients must send `Authorization: Bearer <key>`; on Cloud Run it comes from Secret Manager |
+| `HF_HUB_OFFLINE` | `1` with baked weights | no Hugging Face calls at startup |
 
 Any extra vLLM flag can be appended as container args, e.g. `docker run ... rag-llm --enable-prefix-caching`.
 
 ## Client example
 
 ```python
+import os
 from openai import OpenAI
-client = OpenAI(base_url="http://localhost:8080/v1", api_key="EMPTY")
+
+# Deployed endpoint (or http://localhost:8080/v1 for a local container started without a key)
+client = OpenAI(base_url=os.environ["LLM_BASE_URL"], api_key=os.environ["VLLM_API_KEY"], timeout=900)
 r = client.chat.completions.create(
     model="qwen2.5-7b-instruct",
     messages=[{"role": "user", "content": "What does SAVEPOINT do in SQLite?"}],
@@ -70,27 +74,53 @@ print(r.choices[0].message.content, r.usage)
 | Project / region | `euphoric-loop-516021-j8` / `europe-west1` |
 | Hardware | 1x NVIDIA L4 (24 GB), 8 vCPU, 32 GiB, no zonal redundancy |
 | Scaling | `min-instances=0` (scale to zero), `max-instances=1`, concurrency 16 |
-| API key | required; ask Peihan. Never commit it. |
+| API key | required; stored in Secret Manager (`vllm-api-key`); ask Peihan. Never commit it. |
+| Request timeout | 900 s, so a request that waits through a cold start is not cut off |
 
 ```bash
-# Build on Cloud Build (~25 min) and deploy; ends with the smoke test
-PROJECT_ID=euphoric-loop-516021-j8 REGION=europe-west1 VLLM_API_KEY=... serving/deploy.sh
+# Build on Cloud Build (~25 min) and deploy; ends with the smoke test. REGION defaults to europe-west1.
+PROJECT_ID=euphoric-loop-516021-j8 VLLM_API_KEY=... serving/deploy.sh
 
-# Redeploy the last image (e.g. to rotate the key) without rebuilding
-SKIP_BUILD=1 PROJECT_ID=... REGION=europe-west1 VLLM_API_KEY=<new key> serving/deploy.sh
-
-# Demo day (D8): keep one GPU warm, then check it; set back to 0 afterwards
-SKIP_BUILD=1 MIN_INSTANCES=1 PROJECT_ID=... REGION=europe-west1 VLLM_API_KEY=... serving/deploy.sh
-VLLM_API_KEY=... python serving/smoke_test.py --url https://rag-llm-842332293922.europe-west1.run.app
+# Redeploy the last image without rebuilding; a new VLLM_API_KEY rotates the key
+SKIP_BUILD=1 PROJECT_ID=euphoric-loop-516021-j8 VLLM_API_KEY=<new key> serving/deploy.sh
 ```
+
+The Artifact Registry repo keeps only the two newest images (`ar-cleanup-policy.json`), since each is ~25 GB.
 
 **Cold start.** After ~15 min idle the service scales to zero. The first deploy took ~11 min to become
 ready, mostly pulling the 25 GB image, so a request after idle can wait several minutes. Use a client
 timeout of at least 900 s. Warm requests take about 1-2 s.
 
-**Cost.** A running instance costs roughly $1.4/hour (L4 ~$0.67 + 8 vCPU ~$0.52 + 32 GiB ~$0.23, Tier 1
+**Cost.** A running instance costs roughly $1.42/hour (L4 ~$0.67 + 8 vCPU ~$0.52 + 32 GiB ~$0.23, Tier 1
 list prices) and nothing while scaled to zero, so the $40 budget covers about 28 GPU-hours. The billing
-account has a budget alert at 50 / 90 / 100 % of $40.
+account has a budget alert at 50 / 90 / 100 % of $40. **The alert only emails; it does not stop spending.**
+
+## Warm windows for the demo and grading (D8)
+
+Latency is graded, and a cold start takes minutes, so the endpoint must be warm whenever someone
+outside the team uses it. Keeping it warm all the time would cost about **$34/day** (24 h x $1.42),
+which is most of the $40 budget in one day. So we keep it warm only for known windows:
+
+| Window | Warm hours | Cost |
+|---|---|---|
+| Rehearsal (S4) | ~2 h | ~$3 |
+| Demo day, Mon Dec 7: 30 min before the session to the end | ~4 h | ~$6 |
+| Grading window, if the TAs give us one | per day | ~$34/day |
+
+```bash
+G=/opt/homebrew/share/google-cloud-sdk/bin/gcloud   # or just gcloud if it is on PATH
+# Start of a window: keep one instance up (takes a few minutes to become ready), then check it
+$G run services update rag-llm --region europe-west1 --min-instances 1
+VLLM_API_KEY=... python serving/smoke_test.py --url https://rag-llm-842332293922.europe-west1.run.app
+
+# End of the window: back to scale-to-zero (stops the ~$1.42/h)
+$G run services update rag-llm --region europe-west1 --min-instances 0
+```
+
+**Grader access (to decide as a team).** Graders who call the run.app URL get 401, because the key is only
+shared on Teams. Proposal: the "endpoint link" in the submission is the public Streamlit app, deployed as a
+separate CPU-only Cloud Run service that reads the key from Secret Manager on the server side. Graders get a
+working page without a key, and the LLM endpoint stays closed to everyone else.
 
 **First smoke test (2026-11-29):** `/health` 200, `/v1/models` serves `qwen2.5-7b-instruct`, and the test
 prompt returned "The default transaction isolation level in PostgreSQL is Read Committed." (45 prompt +

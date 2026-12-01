@@ -1,4 +1,4 @@
-# Self-hosted LLM server for the verified RAG assistant (task D2).
+# Self-hosted LLM server for the verified RAG assistant (tasks D2, D3).
 #
 # Serves Qwen2.5-7B-Instruct through vLLM's OpenAI-compatible API
 # (/v1/chat/completions, /v1/models, /health). Needs an NVIDIA GPU with
@@ -11,8 +11,11 @@
 # Build a small image that downloads weights at startup instead:
 #   docker build --build-arg BAKE_MODEL=0 -t rag-llm serving/
 
+# Tag plus digest of the multi-arch index, so rebuilds use byte-identical layers.
+# Change both together when upgrading.
 ARG VLLM_VERSION=v0.11.0
-FROM vllm/vllm-openai:${VLLM_VERSION}
+ARG VLLM_DIGEST=sha256:014a95f21c9edf6abe0aea6b07353f96baa4ec291c427bb1176dc7c93a85845c
+FROM vllm/vllm-openai:${VLLM_VERSION}@${VLLM_DIGEST}
 
 ARG MODEL=Qwen/Qwen2.5-7B-Instruct
 # Pinned Hugging Face commit so every teammate and the deployed endpoint
@@ -36,6 +39,11 @@ RUN if [ "$BAKE_MODEL" = "1" ]; then \
 snapshot_download('${MODEL}', revision='${MODEL_REVISION}', \
 allow_patterns=['*.json', '*.safetensors', '*.txt', '*.model', 'tokenizer*'])"; \
     fi
+
+# With baked weights, never contact huggingface.co at startup (vLLM otherwise
+# checks the Hub on every start), so cold starts do not depend on it.
+ENV HF_HUB_OFFLINE=${BAKE_MODEL} \
+    TRANSFORMERS_OFFLINE=${BAKE_MODEL}
 
 COPY entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN chmod +x /usr/local/bin/entrypoint.sh
