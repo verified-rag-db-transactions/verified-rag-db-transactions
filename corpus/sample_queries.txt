@@ -10,3 +10,5 @@ sqlite	My SQLite app gets SQLITE_BUSY "database is locked" when two threads writ
 sqlite	Is it safe to share one SQLite connection between threads, and what do the single-thread, multi-thread and serialized threading modes mean?
 sqlite	In WAL mode, can SQLite readers keep reading while a writer commits, and when does a checkpoint run?
 both	How do SAVEPOINT and ROLLBACK TO behave differently in PostgreSQL and SQLite?
+postgresql	Can I run VACUUM inside a transaction block in PostgreSQL, for example between BEGIN and COMMIT?
+sqlite	When one statement fails inside an SQLite transaction, does SQLite roll back only that statement or the whole transaction?
