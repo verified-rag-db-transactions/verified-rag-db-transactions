@@ -23,8 +23,13 @@ the other system, must be applied before the top-50 cut (the filtered first-stag
 the top 50 of the allowed chunks, and a query whose unfiltered top 50 holds few chunks of
 the filtered system still gets k of them), and must keep "both" chunks under either system.
 PostgreSQL chunks of the same page or file with the same text in several versions must come
-back as one hit: the version the query names (query_version, or version=), else the newest,
-with a `versions` list of every version and chunk id of that text, and still k hits.
+back as one hit: the version passed as version=, else the one the query names (query_version),
+else the newest, with a `versions` list of every version and chunk id of that text, and still k hits.
+version= is also a filter: it keeps PostgreSQL doc and code chunks of that version only, before the
+top-50 cut (the filtered first-stage lists are the top 50 of the allowed chunks, and every hit's
+ranks are its ranks in them), never returns PostgreSQL doc or code of another version, still
+returns k hits, keeps Stack Exchange answers and SQLite chunks, combines with system=, and has no
+effect with system="sqlite". A version named only in the query does not filter.
 Determinism: 256 chunks (the longest 32 plus a seeded draw) are re-embedded and must match
 their stored rows, and a second BM25 build must give identical scores.
 
@@ -494,6 +499,113 @@ for i in both_idx:
         assert chunks[i]["chunk_id"] in [h["chunk_id"] for h in hits], (chunks[i]["chunk_id"], s)
         both_found += 1
 
+# the version filter (Norah, PR #44): version= keeps the PostgreSQL doc and code chunks of that version
+# only, before the top-50 cut like the system filter; Stack Exchange answers (no version) and SQLite
+# chunks stay unless the system filter removes them. The allowed chunks are computed here on their own.
+pg_versioned = np.array([c["system"] == "postgresql" and c["version"] is not None for c in chunks])
+chunk_version = np.array([c["version"] or "" for c in chunks])
+
+
+def want_mask(system, v):
+    m = np.ones(len(chunks), bool) if system is None else np.isin(systems, (system, "both"))
+    return m if v is None else m & ~(pg_versioned & (chunk_version != v))
+
+
+def want_lists(q, allowed, n):
+    """BM25 and dense top n of the allowed chunks, from the raw scores (not from the retriever's lists)."""
+    tokens = set(hr.tokenize(q))
+    scores = r.bm25.get_scores(hr.tokenize(q))
+    qv = r.embedder.encode([hr.QUERY_INSTRUCTION + q], normalize_embeddings=True, convert_to_numpy=True,
+                           show_progress_bar=False)[0].astype(np.float32)
+    sims = emb @ qv
+    b = sorted((i for i in np.flatnonzero(allowed) if tokens & r.token_sets[i]), key=lambda i: (-scores[i], i))[:n]
+    d = sorted(np.flatnonzero(allowed), key=lambda i: (-sims[i], i))[:n]
+    return [int(i) for i in b], [int(i) for i in d]
+
+
+id_index = {c["chunk_id"]: i for i, c in enumerate(chunks)}
+
+
+def best_rank(lst, h):
+    """The best 1-based rank in lst of any version of the hit's text (as search() reports it)."""
+    pos = {i: n for n, i in enumerate(lst, 1)}
+    found = [pos[id_index[v["chunk_id"]]] for v in h["versions"] if id_index[v["chunk_id"]] in pos]
+    if not h["versions"]:
+        found = [pos[id_index[h["chunk_id"]]]] if id_index[h["chunk_id"]] in pos else []
+    return min(found) if found else None
+
+
+VERSION_COMBOS = [(None, "13"), (None, "17"), ("postgresql", "15")]
+vf = collections.Counter()   # what the version-filtered searches returned
+vf_pools = 0
+for _, q in samples:
+    for s, v in VERSION_COMBOS:
+        hits = r.search(q, k=SELF_K, system=s, version=v)
+        n = r.last_timings["first_stage_k"]
+        assert len(hits) == SELF_K, (q, s, v, len(hits))
+        assert_collapsed(hits, (q, s, v))   # `versions` still lists every version of the text
+        assert r.last_timings["collapsed"] == 0, (q, s, v, r.last_timings)   # one version left: nothing to collapse
+        want_bm25, want_dense = want_lists(q, want_mask(s, v), n)
+        for h in hits:
+            i = id_index[h["chunk_id"]]
+            assert want_mask(s, v)[i], f"{(q, s, v)}: {h['chunk_id']} is not allowed by system={s} version={v}"
+            # the hit came from the filtered first-stage lists: its ranks are its ranks in those lists
+            assert (h["bm25_rank"], h["dense_rank"]) == (best_rank(want_bm25, h), best_rank(want_dense, h)), \
+                (q, s, v, h["chunk_id"], h["bm25_rank"], h["dense_rank"])
+            vf["pg doc/code, other version"] += bool(pg_versioned[i] and h["version"] != v)
+            vf["pg doc/code, this version"] += bool(pg_versioned[i] and h["version"] == v)
+            vf["stack exchange"] += h["source_type"] == "stackexchange"
+            vf["sqlite"] += h["system"] == "sqlite"
+            vf["wrong system"] += s is not None and h["system"] not in (s, "both")
+            vf["hits"] += 1
+        # the retriever's mask is exactly the allowed chunks, and its first-stage lists are their top n
+        allowed = r.allowed_mask(s, v)
+        assert np.array_equal(allowed, want_mask(s, v)), (s, v)
+        assert (r._bm25(q, allowed, n), r._dense(q, allowed, n)) == (want_bm25, want_dense), (q, s, v)
+        vf_pools += 2
+assert vf["pg doc/code, other version"] == 0 and vf["wrong system"] == 0, vf
+assert vf["stack exchange"] > 0, f"no Stack Exchange hit under a version filter: {vf}"
+assert vf["sqlite"] > 0, f"no SQLite hit under a version filter without a system filter: {vf}"
+assert vf["pg doc/code, this version"] > 0, vf
+# an int works like the string; version with system="sqlite" changes nothing (no SQLite chunk has a
+# PostgreSQL version), and an unknown version is still refused there
+assert ranked(r.search(q0, version=17)) == ranked(r.search(q0, version="17"))
+sqlite_same = 0
+for system, q in samples:
+    if system == "sqlite":
+        assert ranked(r.search(q, k=SELF_K, system="sqlite", version="13")) == \
+            ranked(r.search(q, k=SELF_K, system="sqlite")), q
+        sqlite_same += 1
+for v in ("13", "15", "17"):
+    assert np.array_equal(r.allowed_mask("sqlite", v), r.allowed["sqlite"]), v
+try:
+    r.search(q0, system="sqlite", version="16")
+    raise AssertionError("version '16' accepted with system='sqlite'")
+except ValueError:
+    pass
+# no version passed: the masks are the system masks, unchanged
+for s in (None, "postgresql", "sqlite"):
+    assert r.allowed_mask(s, None) is r.allowed[s], s
+
+# a version named in the query is a preference, not a filter: a text only in 17, found by its own query
+# with "In PostgreSQL 13:" in front, still comes back without version=; with version="13" it does not
+only17 = [i for i, c in enumerate(chunks) if pg_versioned[i] and c["source_type"] == "doc"
+          and [x["version"] for x in expected_versions[c["chunk_id"]]] == ["17"]]
+named_case = None
+for i in only17[:20]:
+    q = f"In PostgreSQL 13: {self_query(chunks[i])}"
+    hits = r.search(q, k=SELF_K)
+    if chunks[i]["chunk_id"] not in [h["chunk_id"] for h in hits]:
+        continue   # not in its own top k: try the next chunk
+    assert r.last_timings["version"] == "13", r.last_timings
+    filtered = r.search(q, k=SELF_K, version="13")
+    assert len(filtered) == SELF_K, len(filtered)
+    assert not [h["chunk_id"] for h in filtered if pg_versioned[id_index[h["chunk_id"]]] and h["version"] != "13"], \
+        [h["chunk_id"] for h in filtered]
+    named_case = (chunks[i]["chunk_id"], sum(h["version"] == "17" for h in hits))
+    break
+assert named_case, "no 17-only text found by its own query naming PostgreSQL 13"
+
 # determinism without a full rebuild: re-embed the REEMBED_LONG longest passages (most truncation
 # and padding) plus seeded random chunks with the pinned model and compare with the stored rows.
 # The rows are unit vectors; float32 differences from other batch shapes are far below REEMBED_TOL,
@@ -544,6 +656,13 @@ print("system filter: 0 wrong-system results in", checked, "hits checked;", pool
       f"filtered first-stage lists equal the top {hr.FIRST_STAGE_K} of the allowed chunks;",
       f"{len(sparse)} query/filter pairs with < {SELF_K} allowed chunks unfiltered still get {SELF_K}:",
       [(s, n) for _, s, n in sparse], f'; {len(both_idx)} "both" chunks found under each filter ({both_found} searches)')
+print(f"version filter: {vf['hits']} hits in {len(samples) * len(VERSION_COMBOS)} searches {VERSION_COMBOS}, "
+      f"0 PostgreSQL doc/code hits of another version, 0 of another system, {vf['pg doc/code, this version']} of the "
+      f"version, {vf['stack exchange']} Stack Exchange, {vf['sqlite']} SQLite; k hits each, nothing collapsed; "
+      f"{vf_pools} filtered first-stage lists equal the top n of the allowed chunks and every hit's ranks match them; "
+      f"version=17 = version='17'; system='sqlite' with a version = without it ({sqlite_same} queries); "
+      f"query naming PostgreSQL 13 without version= still returns 17-only {named_case[0]} "
+      f"({named_case[1]} hits of 17), with version='13' none of another version")
 print(f"load_index {load_index_s:.2f} s; retriever load {load_s:.1f} s; "
       f"search median {sorted(times)[len(times) // 2]:.2f} s, max {max(times):.2f} s")
 print(f"re-embedded {len(redo)} chunks ({REEMBED_LONG} longest + {REEMBED_N - REEMBED_LONG} random) in {reembed_s:.0f} s: "
