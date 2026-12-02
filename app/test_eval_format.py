@@ -16,7 +16,7 @@ CHUNK_TEXT = {c["chunk_id"]: c["text"] for c in CHUNKS}
 
 
 def verified(*replies):
-    return verifier.verified_answer(Q, BM25Retriever(CHUNKS), ScriptedLLM(*replies), k=3)
+    return verifier.verified_answer(Q, BM25Retriever(CHUNKS), ScriptedLLM(*replies), k=3, detect_conflicts=False)
 
 
 def test_claims_are_renumbered_and_excerpts_are_verbatim():
@@ -137,3 +137,20 @@ def test_both_chunk_uses_the_question_system():
            "timings": {"retrieval_s": 0, "llm_s": 1.0}}
     assert eval_format.to_eval_record("q", "sq q", "plain", res, question_system="sqlite")["claims"][0]["citations"][0]["system"] == "sqlite"
     assert eval_format.to_eval_record("q", "pg q", "plain", res, question_system="postgresql")["claims"][0]["citations"][0]["system"] == "postgresql"
+
+
+def test_conflicts_map_to_harness_format_with_conflict_check():
+    out = verifier.verified_answer(Q, BM25Retriever(CHUNKS), ScriptedLLM("Read Committed [1].", GOOD, CONFLICT_JSON), k=3)
+    rec = eval_format.to_eval_record("q", Q, "verify", out)
+    assert len(rec["conflicts"]) == 1
+    cf = rec["conflicts"][0]
+    assert cf["note"] == "PostgreSQL docs vs a Stack Exchange answer" and cf["side_a"] and cf["side_b"]
+    for cit in cf["side_a"] + cf["side_b"]:
+        assert CHUNK_TEXT[cit["chunk_id"]][cit["start"]:cit["end"]] == cit["excerpt"]
+    flagged = [c for c in rec["claims"] if any(k["check"] == "conflict" and not k["passed"] for k in c["checks"])]
+    assert flagged and all(any(k["check"] == "conflict" for k in c["checks"]) for c in rec["claims"])
+
+
+CONFLICT_JSON = json.dumps({"conflicts": [{"summary_a": "Read Committed is the default", "sources_a": [1],
+                                            "summary_b": "Serializable is the default", "sources_b": [2],
+                                            "note": "PostgreSQL docs vs a Stack Exchange answer"}]})

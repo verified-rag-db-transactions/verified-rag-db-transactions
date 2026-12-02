@@ -26,6 +26,7 @@ class ScriptedLLM:
 
 
 def run(llm, q="What is the default isolation level in PostgreSQL?", **kw):
+    kw.setdefault("detect_conflicts", False)
     return verifier.verified_answer(q, BM25Retriever(CHUNKS), llm, k=3, **kw)
 
 
@@ -65,7 +66,7 @@ def test_gives_up_after_two_retries_and_flags_answer():
 
 def test_detected_system_filters_retrieval():
     out = verifier.verified_answer("Is SQLite isolation serializable?", BM25Retriever(CHUNKS),
-                                   ScriptedLLM("SQLite is serializable [1].", GOOD), k=5)
+                                   ScriptedLLM("SQLite is serializable [1].", GOOD), k=5, detect_conflicts=False)
     assert out["verification"]["system"] == "sqlite"
     assert {s["system"] for s in out["sources"]} <= {"sqlite", "both"}
 
@@ -102,3 +103,48 @@ def test_budget_stops_retries():
     out = run(ScriptedLLM("Wrong [1].", BAD), budget_s=60, clock=lambda: next(ticks))
     assert out["verification"]["budget_exhausted"] and out["verification"]["retries"] == 0
     assert "Not fully verified" in out["answer"]
+
+
+CONFLICT = json.dumps({"conflicts": [{"summary_a": "Read Committed is the default", "sources_a": [1],
+                                       "summary_b": "Serializable is the default", "sources_b": [2],
+                                       "note": "PostgreSQL docs vs a Stack Exchange answer"}]})
+
+
+def run_conflicts(*replies, **kw):
+    return verifier.verified_answer("What is the default isolation level in PostgreSQL?", BM25Retriever(CHUNKS),
+                                    ScriptedLLM(*replies), k=3, **kw)
+
+
+def test_conflict_is_shown_with_both_sides_cited():
+    out = run_conflicts("Read Committed [1].", GOOD, CONFLICT)
+    assert out["verification"]["conflict_check"] == "ran" and len(out["conflicts"]) == 1
+    assert "Sources disagree:" in out["answer"]
+    assert "Read Committed is the default [1]" in out["answer"] and "Serializable is the default [2]" in out["answer"]
+    assert {c["n"] for c in out["citations"]} == {1, 2}
+    assert [s["step"] for s in out["timings"]["steps"]][-1] == "conflict"
+
+
+def test_no_conflict_leaves_answer_unchanged():
+    out = run_conflicts("Read Committed [1].", GOOD, json.dumps({"conflicts": []}))
+    assert out["conflicts"] == [] and "Sources disagree" not in out["answer"]
+    assert out["verification"]["conflict_check"] == "ran"
+
+
+def test_invalid_conflicts_are_dropped():
+    bad = json.dumps({"conflicts": [
+        {"summary_a": "x", "sources_a": [1], "summary_b": "y", "sources_b": [1], "note": "same source on both sides"},
+        {"summary_a": "x", "sources_a": [9], "summary_b": "y", "sources_b": [2], "note": "source does not exist"},
+        {"summary_a": "", "sources_a": [1], "summary_b": "y", "sources_b": [2], "note": "empty summary"}]})
+    out = run_conflicts("Read Committed [1].", GOOD, bad)
+    assert out["conflicts"] == [] and out["verification"]["conflict_check"] == "ran"
+
+
+def test_unusable_conflict_json_is_reported_not_fatal():
+    out = run_conflicts("Read Committed [1].", GOOD, "no idea")
+    assert out["verification"]["conflict_check"] == "bad_json" and out["conflicts"] == []
+
+
+def test_conflict_step_is_skipped_when_budget_is_gone():
+    ticks = iter(range(0, 1000, 40))
+    out = run_conflicts("Read Committed [1].", GOOD, budget_s=60, clock=lambda: next(ticks))
+    assert out["verification"]["conflict_check"] == "skipped_budget"

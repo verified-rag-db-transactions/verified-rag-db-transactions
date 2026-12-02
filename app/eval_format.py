@@ -199,8 +199,14 @@ def to_eval_record(item_id, question, mode, result, latency_s=None, llm=None, qu
         attempts = v["attempts"]
         attempt = attempts[min(v["final_attempt"], len(attempts) - 1)] if attempts else {}
         by_n = {s["n"]: s for s in result["sources"]}
+        in_conflict = {n for cf in result.get("conflicts", []) for n in cf["sources_a"] + cf["sources_b"]}
         for c in claims:
             c["checks"] = claim_checks(c, attempt, by_n)
+            if v.get("conflict_check") == "ran":
+                hit = in_conflict & set(c["_nums"])
+                note = next((cf["note"] for cf in result["conflicts"] if (set(cf["sources_a"]) | set(cf["sources_b"])) & hit), "")
+                c["checks"].append({"check": "conflict", "passed": not hit,
+                                    "reason": (note or "cites sources that disagree") if hit else "no disagreement among the sources"})
     else:
         for c in claims:
             c["checks"] = []
@@ -214,8 +220,13 @@ def to_eval_record(item_id, question, mode, result, latency_s=None, llm=None, qu
         cst["latency_s"] = round(cst["latency_s"] + quote_cost.latency_s, 3)
         cst["gpu_seconds"] = round(cst["gpu_seconds"] + quote_cost.latency_s, 3)
         cst["llm_calls"] += 1
+    by_n = {s["n"]: s for s in result["sources"]}
+    conflicts = [{"claim": f"{cf['summary_a']} vs. {cf['summary_b']}",
+                  "side_a": [citation(by_n[n], cf["summary_a"], system) for n in cf["sources_a"]],
+                  "side_b": [citation(by_n[n], cf["summary_b"], system) for n in cf["sources_b"]],
+                  "note": cf["note"]} for cf in result.get("conflicts", [])]
     return {"item_id": item_id, "question": question, "mode": mode, "status": "ok", "answer": answer,
-            "claims": claims, "conflicts": [], "retries": (v or {}).get("retries", 0),
+            "claims": claims, "conflicts": conflicts, "retries": (v or {}).get("retries", 0),
             "cost": cst, "error": None}
 
 
