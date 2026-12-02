@@ -49,6 +49,12 @@ Otherwise: {"conflicts": [{"summary_a": "what side A says", "sources_a": [1], "s
 
 MAX_CONFLICTS = 3
 
+# Words that every transactions question contains; they cannot show that a changed sentence is relevant.
+GENERIC = {"postgresql", "postgres", "sqlite", "transaction", "transactions", "default", "level", "isolation", "database",
+           "does", "what", "when", "which", "whose", "have", "need", "with", "that", "this", "from", "into", "work",
+           "works", "doc", "docs", "statement", "statements", "inside", "about", "there", "their", "using", "used"}
+DOC_VERSION = re.compile(r"/docs/\d+/")
+
 
 # ---------- deterministic pre-checks ----------
 
@@ -122,6 +128,59 @@ def claim_issues(report):
     return issues
 
 
+def _norm(sentence):
+    return re.sub(r"[`\s]+", " ", sentence).strip().lower()
+
+
+def _sentences(text):
+    return [x for x in (_norm(p) for p in re.split(r"(?<=[.!?])\s+|\n+", text)) if len(x) > 20]
+
+
+def _stems(text):
+    """4-letter prefixes of the specific words in the text (crude stemming: lock/locking, privilege/privileges)."""
+    return {w[:4] for w in re.findall(r"[a-z]{4,}", text.lower()) if w not in GENERIC}
+
+
+def version_conflicts(question, sources, version=None):
+    """Differences between versions of the same PostgreSQL doc section among the retrieved sources.
+
+    No LLM: it compares the section text of the lowest and the highest version, keeps sentences that share at
+    least two specific words with the question, and reports them as two sides. Skipped when the question names a version.
+    """
+    if version:
+        return []
+    groups = {}
+    for s in sources:
+        if s["source_type"] == "doc" and s["system"] == "postgresql" and s.get("version"):
+            groups.setdefault(DOC_VERSION.sub("/docs/*/", s["url"]), []).append(s)
+    q = _stems(question)
+    out = []
+    for members in groups.values():
+        versions = sorted({m["version"] for m in members}, key=int)
+        if len(versions) < 2:
+            continue
+        lo, hi = versions[0], versions[-1]
+        low = [m for m in members if m["version"] == lo]
+        high = [m for m in members if m["version"] == hi]
+        a, b = _sentences(" ".join(m["text"] for m in low)), _sentences(" ".join(m["text"] for m in high))
+        for m in members:  # a middle version joins the side whose text it matches exactly
+            if m["version"] not in (lo, hi):
+                own = _sentences(m["text"])
+                (low if own == a else high if own == b else []).append(m)
+        only_a = sorted((x for x in a if x not in b and len(_stems(x) & q) >= 2), key=lambda x: -len(_stems(x) & q))
+        only_b = sorted((x for x in b if x not in a and len(_stems(x) & q) >= 2), key=lambda x: -len(_stems(x) & q))
+        if not only_a and not only_b:
+            continue
+        out.append({
+            "summary_a": " ".join(only_a[:2])[:300] if only_a else f"the PostgreSQL {lo} docs do not say this",
+            "sources_a": [m["n"] for m in low],
+            "summary_b": " ".join(only_b[:2])[:300] if only_b else f"the PostgreSQL {hi} docs do not say this",
+            "sources_b": [m["n"] for m in high],
+            "note": f"PostgreSQL {lo} docs vs {hi} docs",
+        })
+    return out[:MAX_CONFLICTS]
+
+
 def conflict_messages(question, sources):
     context = "\n\n".join(pipeline.format_source(s["n"], s) for s in sources)
     return [{"role": "system", "content": CONFLICT_PROMPT},
@@ -165,7 +224,7 @@ def draft_messages(question, sources):
 # ---------- the loop ----------
 
 def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
-                    max_retries=2, budget_s=90.0, detect_conflicts=True, clock=time.perf_counter):
+                    max_retries=2, budget_s=90.0, detect_conflicts=True, llm_conflicts=False, clock=time.perf_counter):
     t_start = clock()
     steps, usage = [], {"prompt_tokens": 0, "completion_tokens": 0}
 
@@ -235,15 +294,18 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
 
     text, sources = best["draft"], best["sources"]
     conflicts, conflict_check = [], "off"
-    if detect_conflicts and len(sources) >= 2:
-        llm_times = [s["s"] for s in steps if s["step"] not in ("retrieve",)]
-        estimate = 1.5 * (sum(llm_times) / len(llm_times)) if llm_times else 15.0
-        if budget_s - (clock() - t_start) < estimate:
-            conflict_check = "skipped_budget"
-        else:
-            found = parse_conflicts(parse_json(llm_step("conflict", conflict_messages(question, sources), 700)), len(sources))
-            conflict_check = "bad_json" if found is None else "ran"
-            conflicts = found or []
+    if detect_conflicts:
+        conflicts, conflict_check = version_conflicts(question, sources, version), "ran"
+        if llm_conflicts and len(sources) >= 2:
+            # Optional and off by default: on our first tests the 7B model missed real version differences and invented others.
+            llm_times = [s["s"] for s in steps if s["step"] != "retrieve"]
+            estimate = 1.5 * (sum(llm_times) / len(llm_times)) if llm_times else 15.0
+            if budget_s - (clock() - t_start) < estimate:
+                conflict_check = "skipped_budget"
+            else:
+                found = parse_conflicts(parse_json(llm_step("conflict", conflict_messages(question, sources), 700)), len(sources))
+                conflict_check = "bad_json" if found is None else "ran"
+                conflicts = (conflicts + (found or []))[:MAX_CONFLICTS]
     if conflicts:
         text += conflict_text(conflicts)
     if status == "unchecked":

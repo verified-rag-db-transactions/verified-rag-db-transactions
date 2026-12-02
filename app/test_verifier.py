@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import verifier  # noqa: E402
 from llm import LLMResult  # noqa: E402
 from retrieval import BM25Retriever  # noqa: E402
-from test_app import CHUNKS  # noqa: E402
+from test_app import CHUNKS, chunk  # noqa: E402
 
 GOOD = json.dumps({"claims": [{"claim": "c", "cites": [1], "supported": True, "system_match": True,
                                "engine_not_driver": True, "reason": "ok"}]})
@@ -111,6 +111,7 @@ CONFLICT = json.dumps({"conflicts": [{"summary_a": "Read Committed is the defaul
 
 
 def run_conflicts(*replies, **kw):
+    kw.setdefault("llm_conflicts", True)
     return verifier.verified_answer("What is the default isolation level in PostgreSQL?", BM25Retriever(CHUNKS),
                                     ScriptedLLM(*replies), k=3, **kw)
 
@@ -148,3 +149,39 @@ def test_conflict_step_is_skipped_when_budget_is_gone():
     ticks = iter(range(0, 1000, 40))
     out = run_conflicts("Read Committed [1].", GOOD, budget_s=60, clock=lambda: next(ticks))
     assert out["verification"]["conflict_check"] == "skipped_budget"
+
+
+LOCK13 = chunk("lock13", "postgresql", "LOCK TABLE ACCESS SHARE MODE requires SELECT privileges on the target table. All other forms of LOCK require UPDATE privileges.", version="13", url="https://www.postgresql.org/docs/13/sql-lock.html#priv")
+LOCK17 = chunk("lock17", "postgresql", "To lock a table the user must have the right privilege for the lockmode. MAINTAIN privileges permit any lockmode on the table.", version="17", url="https://www.postgresql.org/docs/17/sql-lock.html#priv")
+LOCK15 = chunk("lock15", "postgresql", LOCK13["text"], version="15", url="https://www.postgresql.org/docs/15/sql-lock.html#priv")
+
+
+def srcs(*cs):
+    return [{**c, "n": i} for i, c in enumerate(cs, 1)]
+
+
+def test_version_conflict_found_without_llm():
+    out = verifier.version_conflicts("What privileges does LOCK TABLE need in PostgreSQL?", srcs(LOCK17, LOCK13, LOCK15))
+    assert len(out) == 1
+    c = out[0]
+    assert c["note"] == "PostgreSQL 13 docs vs 17 docs" and c["sources_a"] == [2, 3] and c["sources_b"] == [1]
+    assert "select privileges" in c["summary_a"] and "maintain" in c["summary_b"]
+
+
+def test_version_conflict_ignores_unrelated_changes_and_named_versions():
+    assert verifier.version_conflicts("What is the default isolation level in PostgreSQL?", srcs(LOCK17, LOCK13)) == []
+    assert verifier.version_conflicts("What privileges does LOCK TABLE need in PostgreSQL 17?", srcs(LOCK17, LOCK13), version="17") == []
+    assert verifier.version_conflicts("lock table privileges", srcs(LOCK13, LOCK15)) == []  # identical text in both versions
+
+
+def test_version_conflict_added_in_later_version():
+    new = chunk("m17", "postgresql", "MERGE allows INSERT UPDATE and DELETE subcommands concurrently updated rows are reevaluated.", version="17", url="https://www.postgresql.org/docs/17/iso.html#x")
+    old = chunk("m13", "postgresql", "Read Committed is the default isolation level.", version="13", url="https://www.postgresql.org/docs/13/iso.html#x")
+    out = verifier.version_conflicts("How does MERGE handle concurrently updated rows?", srcs(old, new))
+    assert out and out[0]["summary_a"] == "the PostgreSQL 13 docs do not say this" and "merge" in out[0]["summary_b"]
+
+
+def test_llm_conflict_step_is_off_by_default():
+    out = verifier.verified_answer("What is the default isolation level in PostgreSQL?", BM25Retriever(CHUNKS),
+                                   ScriptedLLM("Read Committed [1].", GOOD), k=3)
+    assert out["verification"]["conflict_check"] == "ran" and "conflict" not in [s["step"] for s in out["timings"]["steps"]]

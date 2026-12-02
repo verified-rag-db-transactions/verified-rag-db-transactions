@@ -140,7 +140,7 @@ def test_both_chunk_uses_the_question_system():
 
 
 def test_conflicts_map_to_harness_format_with_conflict_check():
-    out = verifier.verified_answer(Q, BM25Retriever(CHUNKS), ScriptedLLM("Read Committed [1].", GOOD, CONFLICT_JSON), k=3)
+    out = verifier.verified_answer(Q, BM25Retriever(CHUNKS), ScriptedLLM("Read Committed [1].", GOOD, CONFLICT_JSON), k=3, llm_conflicts=True)
     rec = eval_format.to_eval_record("q", Q, "verify", out)
     assert len(rec["conflicts"]) == 1
     cf = rec["conflicts"][0]

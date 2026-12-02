@@ -21,6 +21,7 @@ from retrieval import BM25Retriever  # noqa: E402
 
 def main():
     ap = argparse.ArgumentParser()
+    ap.add_argument("--questions", default=str(ROOT / "b_eval" / "sample_questions.json"))
     ap.add_argument("--only", default="")
     ap.add_argument("--out", default=str(ROOT / "b_eval" / "results" / "sample.jsonl"))
     ap.add_argument("--eval-out", default=str(ROOT / "b_eval" / "results" / "sample_eval.jsonl"),
@@ -29,7 +30,7 @@ def main():
     ap.add_argument("--budget", type=float, default=90.0)
     args = ap.parse_args()
 
-    qs = json.loads((ROOT / "b_eval" / "sample_questions.json").read_text())
+    qs = json.loads(Path(args.questions).read_text())
     if args.only:
         qs = [q for q in qs if q["id"] in args.only.split(",")]
     retriever = BM25Retriever.from_file(config.CHUNKS_PATH)
@@ -54,10 +55,10 @@ def main():
                                                                              llm=None if args.no_quotes else llm)) + "\n")
                 ef.flush()
                 v = r.get("verification", {})
-                rec = {"id": q["id"], "mode": mode, "question": q["question"], "expect": q["expect"],
+                rec = {"id": q["id"], "mode": mode, "question": q["question"], "expect": q["expect"], "expect_conflict": q.get("expect_conflict"),
                        "answer": r["answer"], "cited": [c["chunk_id"] for c in r["citations"]],
                        "usage": r["usage"], "wall_s": wall, "steps": r["timings"].get("steps"),
-                       "status": v.get("status"), "retries": v.get("retries"), "issues": [a["issues"] for a in v.get("attempts", [])]}
+                       "status": v.get("status"), "retries": v.get("retries"), "conflicts": r.get("conflicts"), "issues": [a["issues"] for a in v.get("attempts", [])]}
                 f.write(json.dumps(rec) + "\n")
                 f.flush()
                 print(f"{q['id']} {mode:8s} {wall:6.1f}s tokens={sum(r['usage'].values()):5d} "
