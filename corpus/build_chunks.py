@@ -26,7 +26,7 @@ from common import ROOT, RAW, doc_rel, read_log, read_sources
 
 OUT = ROOT / "data" / "chunks" / "chunks.jsonl"
 SE_IDS = ROOT / "corpus" / "stackexchange_ids.csv"
-MAX_CHARS = 1500    # about 400 tokens, under the 512-token limit of bge-base and the reranker
+MAX_CHARS = 1500    # most passages fit bge-base's 512 tokens; 2.3% (mostly code) exceed it, see corpus/README.md
 SMALL_UNIT = 500    # whole code units under this size may share a chunk
 TINY_UNIT = 100     # code units under this size join the next unit
 
