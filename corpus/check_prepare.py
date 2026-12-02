@@ -27,24 +27,50 @@ the cache fails instead of downloading.
      none / bge-reranker-base / unknown; the missing reranker is downloaded into a temp HF_HOME
      at its pinned revision, byte-identical to the local cache (needs network; --no-network
      skips this one case and says so)
+  f  index download (INDEX_URL, --index-url, INDEX_META_URL + INDEX_EMBEDDINGS_URL, INDEX_TOKEN,
+     INDEX_DOWNLOAD_ONLY) from a local http.server that serves copies of data/index/ in a temp dir:
+     index missing or refused + good URL -> downloaded, verified, byte-identical to data/index/, build
+     stub not called, no temp file left; a second run makes no request; --check-only reports "would
+     download index from <host>" and makes no request; altered meta, truncated embeddings, meta for
+     other chunks (embeddings.npy then never requested), meta without embeddings_sha256, 404 and
+     connection refused -> the reason is logged and the build stub runs once; INDEX_DOWNLOAD_ONLY=1
+     with a bad download or without a URL -> exit 1 with the FAILED line, build stub not called, the
+     index dir unchanged; a server that requires "Authorization: Bearer <token>" (401 without it or
+     with a wrong one); GitHub-like asset URLs that need "Accept: application/octet-stream" and
+     redirect to a path that rejects any Authorization header (the token must not follow the
+     redirect); a redirect to plain http on another host is refused, and the redirect handler (called
+     directly) refuses https -> http also to localhost; INDEX_META_SHA256 pins
+     meta.json (right pin -> downloaded, wrong pin -> refused); a token with a trailing "\n" or
+     "\r\n" is stripped and works; a token with whitespace inside, bad settings -> exit 1 before
+     any step; no part of the token, raw or escaped, appears in the output, also not in a
+     traceback; INDEX_TOKEN is removed from the environment before any step (the build stub
+     reports it), so child processes never get it
 
 Every exit 1 must end with a "prepare_data: FAILED: <reason>" line.
 
 Usage: python corpus/check_prepare.py [--no-network]
 """
 import hashlib
+import http.server
 import json
 import os
 import re
+import secrets
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
+import threading
+import urllib.error
+import urllib.parse
+import urllib.request
 from pathlib import Path
 
 from huggingface_hub.constants import HF_HUB_CACHE
 
 import hybrid_retriever as hr
+import prepare_data   # the redirect handler, called directly in case f10
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data"
@@ -62,8 +88,11 @@ import build_index, prepare_data
 
 def stub(chunks_path, index_dir):
     print(f"STUB build_index chunks={chunks_path} index={index_dir}", flush=True)
-    if os.environ.get("STUB_INDEX_RAISE"):
-        raise RuntimeError("stub build failed")
+    if "INDEX_TOKEN" in os.environ:
+        print("STUB env INDEX_TOKEN is set", flush=True)
+    why = os.environ.get("STUB_INDEX_RAISE")
+    if why:
+        raise RuntimeError("stub build failed" + ("" if why == "1" else ": " + why))
     src = os.environ.get("STUB_INDEX_FROM")
     if not src:
         raise SystemExit("check_prepare: build_index was called, but this case must not build the index")
@@ -97,8 +126,11 @@ def run(root, *args, **env):
     """Exit code and output (stdout, then stderr). With a data dir outside the repository's data/,
     CHUNKS_PATH is set to match it unless the case passes CHUNKS_PATH (None: unset)."""
     e = {k: v for k, v in os.environ.items()
-         if k not in ("DATA_DIR", "CHUNKS_PATH", "RERANK_MODEL", "STUB_INDEX_FROM", "STUB_INDEX_RAISE")}
+         if k not in ("DATA_DIR", "CHUNKS_PATH", "RERANK_MODEL", "STUB_INDEX_FROM", "STUB_INDEX_RAISE")
+         and not k.startswith("INDEX_")}
     e["HF_HUB_OFFLINE"] = "1"
+    for k in ("NO_PROXY", "no_proxy"):   # the test server on 127.0.0.1 is reached directly, not through a proxy
+        e[k] = ",".join(filter(None, ["127.0.0.1,localhost", os.environ.get(k)]))
     data_dir = env.get("DATA_DIR") or (args[args.index("--data-dir") + 1] if "--data-dir" in args else None)
     if data_dir is not None and "CHUNKS_PATH" not in env:
         e["CHUNKS_PATH"] = str(Path(data_dir) / "chunks" / "chunks.jsonl")
@@ -152,7 +184,71 @@ def flip_letter(p):
     p.write_bytes(bytes(data))
 
 
+# ---- f: a local server for the index download ----
+TOKEN = "tok-" + secrets.token_hex(16)        # INDEX_TOKEN; must never appear in the output
+WRONG_TOKEN = "tok-" + secrets.token_hex(16)
+TAB_TOKEN = f"tok-{secrets.token_hex(8)}\t{secrets.token_hex(8)}"         # refused: whitespace inside
+SPACE_TOKEN = f"tok-{secrets.token_hex(8)} {secrets.token_hex(8)}\n"
+CR_TOKEN = f"tok-{secrets.token_hex(8)}\r\n{secrets.token_hex(8)}"
+REQUESTS = []                                  # (path, Authorization, Accept) of every request the server got
+ASSETS = {"1": "meta.json", "2": "embeddings.npy"}
+
+
+class IndexServer(http.server.SimpleHTTPRequestHandler):
+    """Serves SRV. /auth/ and /api/ need "Authorization: Bearer TOKEN" (else 401). /api/assets/<1|2> acts
+    like a GitHub release asset: without "Accept: application/octet-stream" it returns JSON about the
+    asset, with it a 302 to /signed/<name>?sig=..., which, like the storage host GitHub redirects to,
+    rejects any Authorization header (400) and serves /good/<name>. /redirect-http/<name> redirects to
+    plain http on another host."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, directory=str(SRV), **kwargs)
+
+    def log_message(self, *args):
+        pass
+
+    def do_GET(self):
+        auth, accept = self.headers.get("Authorization"), self.headers.get("Accept")
+        REQUESTS.append((self.path, auth, accept))
+        path = urllib.parse.urlsplit(self.path).path
+        if path.startswith(("/auth/", "/api/")) and auth != f"Bearer {TOKEN}":
+            return self.send_error(401)
+        if path.startswith("/api/assets/"):
+            name = ASSETS.get(path.rsplit("/", 1)[1])
+            if name is None:
+                return self.send_error(404)
+            if accept != "application/octet-stream":
+                body = json.dumps({"name": name, "url": path}).encode()
+                self.send_response(200)
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(body)))
+                self.end_headers()
+                self.wfile.write(body)
+                return
+            self.send_response(302)
+            self.send_header("Location", f"/signed/{name}?sig=abc")
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path.startswith("/redirect-http/"):   # a redirect to plain http on another host
+            self.send_response(302)
+            self.send_header("Location", "http://index.example.invalid/" + path.rsplit("/", 1)[1])
+            self.send_header("Content-Length", "0")
+            self.end_headers()
+            return
+        if path.startswith("/signed/"):
+            if auth is not None:
+                return self.send_error(400, "Only one auth mechanism allowed")
+            self.path = "/good/" + path.rsplit("/", 1)[1]
+        return super().do_GET()
+
+
+def requests_since(n):
+    return REQUESTS[n:]
+
+
 TMP = Path(tempfile.mkdtemp(prefix="check_prepare-")).resolve()
+SRV = TMP / "srv"
 try:
     CHUNKS = DATA / "chunks" / "chunks.jsonl"
     INDEX = DATA / "index"
@@ -351,6 +447,236 @@ try:
                line("models", "skipped", f"{EMB} present.*{MINI} present"))
     else:
         print("case e7/e8 (download into an empty cache) NOT RUN: --no-network")
+
+    # ---- f: index download ----
+    good_meta = json.loads((INDEX / "meta.json").read_text(encoding="utf-8"))
+    for name in ("good", "auth", "altered", "truncated", "otherchunks", "nosha"):
+        shutil.copytree(INDEX, SRV / name)
+    for name, change in (("altered", lambda m: m.update(format_sha256="0" * 64)),
+                         ("otherchunks", lambda m: m.update(chunks_sha256="1" * 64)),
+                         ("nosha", lambda m: m.pop("embeddings_sha256"))):
+        m = dict(good_meta)
+        change(m)
+        (SRV / name / "meta.json").write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+    emb = (SRV / "truncated" / "embeddings.npy").read_bytes()
+    (SRV / "truncated" / "embeddings.npy").write_bytes(emb[:len(emb) // 2])
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), IndexServer)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    port = server.server_address[1]
+    base = f"http://127.0.0.1:{port}"
+    host = re.escape(f"127.0.0.1:{port}")
+    with socket.socket() as s:   # a port nothing listens on
+        s.bind(("127.0.0.1", 0))
+        closed_port = s.getsockname()[1]
+
+    vol = TMP / "vol_f"
+    vindex = vol / "index"
+    (vol / "chunks").mkdir(parents=True)
+    shutil.copyfile(CHUNKS, vol / "chunks" / "chunks.jsonl")
+    want = {n: (INDEX / n).read_bytes() for n in ("meta.json", "embeddings.npy")}
+
+    def index_is_good(case):
+        got = {n: (vindex / n).read_bytes() for n in want if (vindex / n).exists()}
+        assert got == want, f"case {case}: {vindex} is not byte-identical to data/index/"
+        files = sorted(p.relative_to(vol).as_posix() for p in vol.rglob("*") if p.is_file())
+        assert files == ["chunks/chunks.jsonl", "index/embeddings.npy", "index/meta.json"], \
+            f"case {case}: files in the data dir: {files}"
+
+    def no_token(case, out, *more):
+        """No token, no escaped form of one, and no whitespace-separated part of one is in the output."""
+        for tok in (TOKEN, WRONG_TOKEN, *more):
+            forms = {tok, repr(tok)[1:-1], repr(tok.encode())[2:-1], json.dumps(tok)[1:-1],
+                     urllib.parse.quote(tok, safe="")} | {part for part in tok.split() if len(part) >= 8}
+            leaked = sorted(f for f in forms if f and f in out)
+            assert not leaked, f"case {case}: {len(leaked)} form(s) of the token are in the output"
+
+    dl_ok = line("index", "downloaded index", rf"from {host}.*verified.*10559 rows")
+    n = len(REQUESTS)
+    expect("f1 index missing, INDEX_URL, --check-only", run(ROOT, "--check-only", "--data-dir", vol,
+                                                             INDEX_URL=f"{base}/good"), 2,
+           line("index", "would download index", rf"from {host}"), r"^prepare_data: would do work in index",
+           absent=[STUB])
+    assert not requests_since(n), f"case f1: --check-only made requests: {requests_since(n)}"
+    assert not vindex.exists(), "case f1: --check-only created the index dir"
+    n = len(REQUESTS)
+    expect("f2 index missing, INDEX_URL", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/good/"), 0,
+           dl_ok, r"^prepare_data: ready in", absent=[STUB, r"^\[index\] building"])
+    assert sorted(r[0] for r in requests_since(n)) == ["/good/embeddings.npy", "/good/meta.json"], \
+        f"case f2: requests {requests_since(n)}"
+    index_is_good("f2")
+    n = len(REQUESTS)
+    expect("f3 second run with INDEX_URL", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/good"), 0,
+           line("index", "skipped"), absent=[STUB, r"download"])
+    assert not requests_since(n), f"case f3: a current index was downloaded again: {requests_since(n)}"
+    meta_path = vindex / "meta.json"
+    m = dict(good_meta, format_sha256="0" * 64)
+    meta_path.write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+    expect("f4 refused index, --index-url, --check-only",
+           run(ROOT, "--check-only", "--data-dir", vol, "--index-url", f"{base}/good"), 2,
+           line("index", "would download index", rf"from {host}.*stale index"), absent=[STUB])
+    expect("f4 refused index, --index-url", run(ROOT, "--data-dir", vol, "--index-url", f"{base}/good"), 0,
+           dl_ok, line("index", "downloaded index", "stale index"), absent=[STUB])
+    index_is_good("f4")
+
+    good_meta_sha = sha256(INDEX / "meta.json")
+    for case, url, why, *extra in (
+            ("altered meta", f"{base}/altered", r"StaleIndexError: .*format_sha256"),
+            ("truncated embeddings", f"{base}/truncated", r"StaleIndexError: .*embeddings_sha256"),
+            ("meta for other chunks", f"{base}/otherchunks", r"meta\.json is for chunks 111111111111, not "
+                                                             + CUR_SHA[:12]),
+            ("meta without embeddings_sha256", f"{base}/nosha", r"has no embeddings_sha256"),
+            ("404", f"{base}/missing", r"HTTP Error 404"),
+            ("connection refused", f"http://127.0.0.1:{closed_port}/good", r"URLError: .*refused"),
+            ("redirect to plain http on another host", f"{base}/redirect-http",
+             r"URLError: .*redirect to http://index\.example\.invalid/meta\.json refused: not https"),
+            ("wrong INDEX_META_SHA256", f"{base}/good",
+             rf"StaleIndexError: meta\.json sha256 {good_meta_sha[:12]} is not INDEX_META_SHA256 {'2' * 12}",
+             dict(INDEX_META_SHA256="2" * 64))):
+        shutil.rmtree(vindex)
+        n = len(REQUESTS)
+        here = host if "refused" not in case else re.escape(f"127.0.0.1:{closed_port}")
+        out = expect(f"f5 {case}, build stub", run(ROOT, "--data-dir", vol, INDEX_URL=url, STUB_INDEX_FROM=INDEX,
+                                                   **(extra[0] if extra else {})), 0,
+                     rf"^\[index\] index download from {here} failed: .*{why}.*; building it instead",
+                     line("index", "built index"))
+        assert len(re.findall(STUB, out, re.M)) == 1, f"case f5 {case}: build_index not called exactly once"
+        index_is_good(f"f5 {case}")
+        if case in ("meta for other chunks", "wrong INDEX_META_SHA256"):
+            assert [r[0] for r in requests_since(n)] == [url[len(base):] + "/meta.json"], \
+                f"case f5 {case}: embeddings.npy was requested: {requests_since(n)}"
+
+    meta_path.write_text(json.dumps(m, indent=1) + "\n", encoding="utf-8")
+    stale = state(vol)
+    expect("f6 INDEX_DOWNLOAD_ONLY=1, truncated embeddings",
+           run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/truncated", INDEX_DOWNLOAD_ONLY=1, STUB_INDEX_FROM=INDEX), 1,
+           rf"^prepare_data: FAILED: the index .*stale index.*download from {host} failed: StaleIndexError: "
+           r".*embeddings_sha256.*INDEX_DOWNLOAD_ONLY=1", absent=[STUB, r"^\[index\] (re)?building"])
+    assert state(vol) == stale, f"case f6: the data dir changed: {diff(stale, state(vol))}"
+    expect("f6 INDEX_DOWNLOAD_ONLY=1 without a URL",
+           run(ROOT, "--data-dir", vol, INDEX_DOWNLOAD_ONLY=1, STUB_INDEX_FROM=INDEX), 1,
+           r"^prepare_data: FAILED: the index .*stale index.*no index URL is set .*INDEX_DOWNLOAD_ONLY=1",
+           absent=[STUB, r"^\[index\]"])
+    assert state(vol) == stale, f"case f6: the data dir changed: {diff(stale, state(vol))}"
+    expect("f6 INDEX_DOWNLOAD_ONLY=1, --check-only", run(ROOT, "--check-only", "--data-dir", vol,
+                                                         INDEX_DOWNLOAD_ONLY=1), 2,
+           line("index", "would fail", "stale index.*no index URL is set.*INDEX_DOWNLOAD_ONLY=1"),
+           r"^prepare_data: would do work in index", absent=[STUB])
+    shutil.rmtree(vindex)
+
+    n = len(REQUESTS)
+    out = expect("f7 token required, INDEX_TOKEN", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/auth",
+                                                       INDEX_TOKEN=TOKEN, INDEX_DOWNLOAD_ONLY=1), 0,
+                 dl_ok, absent=[STUB])
+    no_token("f7", out)
+    got = requests_since(n)
+    assert sorted(r[0] for r in got) == ["/auth/embeddings.npy", "/auth/meta.json"] \
+        and all(r[1] == f"Bearer {TOKEN}" for r in got), f"case f7: requests {[(r[0], r[1] is not None) for r in got]}"
+    index_is_good("f7")
+    for case, token in (("no token", None), ("wrong token", WRONG_TOKEN)):
+        shutil.rmtree(vindex, ignore_errors=True)   # the good index of f7, or none after the case before
+        out = expect(f"f7 {case}, build stub", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/auth", INDEX_TOKEN=token,
+                                                   STUB_INDEX_FROM=INDEX), 0,
+                     rf"^\[index\] index download from {host} failed: .*HTTP Error 401", STUB,
+                     line("index", "built index"), absent=[r"^STUB env INDEX_TOKEN"])
+        no_token(f"f7 {case}", out)
+        shutil.rmtree(vindex)
+        out = expect(f"f7 {case}, INDEX_DOWNLOAD_ONLY=1, index missing",
+                     run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/auth", INDEX_TOKEN=token,
+                         INDEX_DOWNLOAD_ONLY=1), 1,
+                     r"^prepare_data: FAILED: the index .*missing.*HTTP Error 401.*INDEX_DOWNLOAD_ONLY=1",
+                     absent=[STUB])
+        no_token(f"f7 {case}, INDEX_DOWNLOAD_ONLY=1", out)
+        assert not vindex.exists(), f"case f7 {case}: a refused download created the index dir"
+
+    gh = dict(INDEX_META_URL=f"{base}/api/assets/1", INDEX_EMBEDDINGS_URL=f"{base}/api/assets/2", INDEX_TOKEN=TOKEN)
+    n = len(REQUESTS)
+    out = expect("f8 GitHub-like asset URLs, --check-only", run(ROOT, "--check-only", "--data-dir", vol, **gh), 2,
+                 line("index", "would download index", rf"from {host}"), absent=[STUB])
+    no_token("f8 --check-only", out)
+    assert not requests_since(n), f"case f8: --check-only made requests: {requests_since(n)}"
+    out = expect("f8 GitHub-like asset URLs", run(ROOT, "--data-dir", vol, INDEX_DOWNLOAD_ONLY=1, **gh), 0,
+                 dl_ok, absent=[STUB])
+    no_token("f8", out)
+    got = [(urllib.parse.urlsplit(r[0]).path, r[1], r[2]) for r in requests_since(n)]
+    assert sorted(got) == sorted([("/api/assets/1", f"Bearer {TOKEN}", "application/octet-stream"),
+                                  ("/api/assets/2", f"Bearer {TOKEN}", "application/octet-stream"),
+                                  ("/signed/meta.json", None, "application/octet-stream"),
+                                  ("/signed/embeddings.npy", None, "application/octet-stream")]), \
+        f"case f8: requests {[(p, a is not None, acc) for p, a, acc in got]}"
+    index_is_good("f8")
+    shutil.rmtree(vindex)
+
+    n = len(REQUESTS)
+    for case, args, env, why in (
+            ("only INDEX_META_URL", (), dict(INDEX_META_URL=f"{base}/good/meta.json"),
+             "INDEX_META_URL and INDEX_EMBEDDINGS_URL must be set together"),
+            ("INDEX_URL and INDEX_META_URL", (), dict(gh, INDEX_URL=f"{base}/good"),
+             "set either INDEX_URL .* or INDEX_META_URL and INDEX_EMBEDDINGS_URL, not both"),
+            ("--index-url and INDEX_EMBEDDINGS_URL", ("--index-url", f"{base}/good"), gh,
+             "set either INDEX_URL .* or INDEX_META_URL and INDEX_EMBEDDINGS_URL, not both"),
+            ("file URL", (), dict(INDEX_URL=f"file://{INDEX}"), "must be an http:// or https:// URL"),
+            ("token over plain http to another host", (), dict(INDEX_URL="http://index.example.invalid/x",
+                                                               INDEX_TOKEN=TOKEN),
+             r"must be https \(plain http only to localhost\)"),
+            ("plain http to another host, no token", (), dict(INDEX_URL="http://index.example.invalid/x"),
+             r"must be https \(plain http only to localhost\)"),
+            ("INDEX_META_SHA256 not 64 hex digits", (), dict(INDEX_URL=f"{base}/good", INDEX_META_SHA256="abc"),
+             "INDEX_META_SHA256 must be 64 hex digits"),
+            ("token with a tab inside", (), dict(INDEX_URL=f"{base}/auth", INDEX_TOKEN=TAB_TOKEN),
+             "INDEX_TOKEN contains whitespace or a control character after the ends are stripped; it is not shown"),
+            ("token with a space inside and a newline at the end", (),
+             dict(INDEX_URL=f"{base}/auth", INDEX_TOKEN=SPACE_TOKEN),
+             "INDEX_TOKEN contains whitespace or a control character after the ends are stripped; it is not shown"),
+            ("token with a carriage return inside", (), dict(INDEX_URL=f"{base}/auth", INDEX_TOKEN=CR_TOKEN),
+             "INDEX_TOKEN contains whitespace or a control character after the ends are stripped; it is not shown"),
+            ("INDEX_DOWNLOAD_ONLY=yes", (), dict(INDEX_DOWNLOAD_ONLY="yes"), "INDEX_DOWNLOAD_ONLY must be 1 or 0")):
+        out = expect(f"f9 {case}", run(ROOT, "--data-dir", vol, *args, **env), 1,
+                     rf"^prepare_data: FAILED: .*{why}", absent=[r"^\[raw\]", STUB])
+        no_token(f"f9 {case}", out, TAB_TOKEN, SPACE_TOKEN, CR_TOKEN)
+    assert not requests_since(n), f"case f9: requests {requests_since(n)}"
+    assert not vindex.exists(), "case f9: the index dir was created"
+
+    for case, tok in (("trailing \\r\\n", TOKEN + "\r\n"), ("trailing \\n", TOKEN + "\n"),
+                      ("surrounding spaces", "  " + TOKEN + " \t")):
+        n = len(REQUESTS)
+        out = expect(f"f9 token with {case}, stripped", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/auth",
+                                                               INDEX_TOKEN=tok, INDEX_DOWNLOAD_ONLY=1), 0,
+                     dl_ok, absent=[STUB])
+        no_token(f"f9 {case}", out, tok)
+        got = requests_since(n)
+        assert len(got) == 2 and all(r[1] == f"Bearer {TOKEN}" for r in got), \
+            f"case f9 {case}: the server did not get the stripped token on both requests"
+        index_is_good(f"f9 {case}")
+        shutil.rmtree(vindex)
+    # https never redirects to plain http, not even to localhost (no https test server here, so the
+    # redirect handler is called directly)
+    for frm, to, ok in (("https://h.example/a", "http://127.0.0.1/a", False),
+                        ("https://h.example/a", "http://localhost:8000/a", False),
+                        ("https://h.example/a", "http://other.example/a", False),
+                        ("http://127.0.0.1/a", "http://other.example/a", False),
+                        ("http://127.0.0.1/a", "http://localhost/b", True),
+                        ("https://h.example/a", "https://storage.example/b?sig=x", True)):
+        try:
+            prepare_data.HttpsRedirects().redirect_request(urllib.request.Request(frm), None, 302, "Found", {}, to)
+            got = True
+        except urllib.error.URLError:
+            got = False
+        assert got == ok, f"case f10 redirect {frm} -> {to}: followed {got}, want {ok}"
+    print("case f10 redirects: https -> http (also localhost) and http -> another host refused; "
+          "http localhost -> localhost and https -> https followed: ok")
+    out = expect("f10 INDEX_META_SHA256 right", run(ROOT, "--data-dir", vol, INDEX_URL=f"{base}/good",
+                                                    INDEX_META_SHA256=good_meta_sha.upper(), INDEX_DOWNLOAD_ONLY=1), 0,
+                 dl_ok, absent=[STUB])
+    index_is_good("f10 INDEX_META_SHA256 right")
+    shutil.rmtree(vindex)
+    out = expect("f10 traceback with the token in it", run(ROOT, "--data-dir", vol, INDEX_TOKEN=TOKEN,
+                                                           STUB_INDEX_RAISE=f"leak {TOKEN} {TOKEN!r}"), 1,
+                 r"^Traceback", r"^RuntimeError: stub build failed: leak <INDEX_TOKEN> '<INDEX_TOKEN>'$",
+                 r"^prepare_data: FAILED: unexpected RuntimeError: stub build failed: leak <INDEX_TOKEN>",
+                 absent=[r"^STUB env INDEX_TOKEN"])
+    no_token("f10 traceback", out)
+    assert not vindex.exists(), "case f10: a failed build left an index"
+    server.shutdown()
     assert state(DATA) == data_before, f"files under data/ changed: {diff(data_before, state(DATA))}"
     assert state(HF_HUB_CACHE, hash_files=False) == hf_before, "the HF cache changed"
 finally:
