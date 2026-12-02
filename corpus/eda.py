@@ -139,7 +139,7 @@ se_bytes = (RAW / "stackexchange" / "answers.jsonl").stat().st_size
 md += ["## 4. Raw files and bytes by part", "",
        table(["kind", "system", "version", "files", "bytes"], rows, 3), "",
        "Doc and code files only (docs/ and code/ without the ingest logs); the total matches `check_raw.py` "
-       f"(253 files, 10,511,614 bytes). `answers.jsonl` ({fmt(se_bytes)} bytes) is not in that total.", ""]
+       f"({fmt(tf)} files, {fmt(tb)} bytes). `answers.jsonl` ({fmt(se_bytes)} bytes) is not in that total.", ""]
 
 # ---- (5) top code files by chunk count
 cc = Counter((c["system"], c["version"], c["path"]) for c in chunks if c["source_type"] == "code")

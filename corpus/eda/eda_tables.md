@@ -83,7 +83,7 @@ Indexed answers produce 3,650 chunks (1.25 per answer, max 7).
 | docs | sqlite | all | 1 | 8,351 |
 | **total** |  |  | 256 | 10,611,888 |
 
-Doc and code files only (docs/ and code/ without the ingest logs); the total matches `check_raw.py` (253 files, 10,511,614 bytes). `answers.jsonl` (6,093,718 bytes) is not in that total.
+Doc and code files only (docs/ and code/ without the ingest logs); the total matches `check_raw.py` (256 files, 10,611,888 bytes). `answers.jsonl` (6,093,718 bytes) is not in that total.
 
 ## 5. Code files with the most chunks (top 15 of 118)
 
