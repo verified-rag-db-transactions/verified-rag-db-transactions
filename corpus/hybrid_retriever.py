@@ -4,14 +4,17 @@
 """A5: hybrid retriever over the A4 chunks (BM25 + bge-base-en-v1.5 + cross-encoder reranker).
 
 search(query, k, system, version) runs:
-  1. the system filter (system None or "" for all, "postgresql" or "sqlite"; chunks tagged
-     "both" match either), applied before any cut,
+  1. the filters, applied before any cut: system (None or "" for all, "postgresql" or "sqlite";
+     chunks tagged "both" match either) and version (None or "" for all, else 13, 15 or 17:
+     PostgreSQL doc and code chunks of other versions are left out; Stack Exchange answers carry
+     no version and SQLite chunks are not PostgreSQL, so both stay unless system= removes them),
   2. BM25 top max(50, k) (same tokenizer and passage text as app/retrieval.py) and dense top
      max(50, k) (bge-base-en-v1.5 with its query instruction, cosine against data/index/embeddings.npy),
   3. reciprocal rank fusion (k = 60) of the two lists,
   4. the version collapse: PostgreSQL doc and code chunks of the same page or file with the
-     same text in 13, 15 and 17 become one candidate, the version the query names (version=,
-     else query_version(query)) or else the newest that has the text; if fewer than max(30, k)
+     same text in 13, 15 and 17 become one candidate, the version the query names
+     (query_version(query), a preference only) or else the newest that has the text (with
+     version= only that version is left, so nothing is collapsed); if fewer than max(30, k)
      candidates are left, both first-stage lists are doubled and steps 2-4 repeat,
   5. a cross-encoder rerank of the top max(30, k) candidates, and returns the top k.
 It returns k hits whenever the filter allows at least k distinct texts, never fewer because of
@@ -195,6 +198,12 @@ class HybridRetriever:
         self.allowed = {None: np.ones(len(chunks), bool)}
         for s in ("postgresql", "sqlite"):
             self.allowed[s] = (systems == s) | (systems == "both")
+        # the version filter removes PostgreSQL docs and code of the other versions, and nothing else
+        pg_versioned = np.array([twin_key(c) is not None for c in chunks])
+        chunk_versions = np.array([c["version"] or "" for c in chunks])
+        self.pg_versions = sorted({c["version"] for c in chunks if twin_key(c) is not None}, key=version_key)
+        self._version_ok = {v: ~(pg_versioned & (chunk_versions != v)) for v in self.pg_versions}
+        self._masks = {}
         # version twins: group[i] lists the chunks with chunk i's text, oldest version first
         by_key = {}
         for i, c in enumerate(chunks):
@@ -206,7 +215,6 @@ class HybridRetriever:
             members.sort(key=lambda i: version_key(chunks[i]["version"]))
             for i in members:
                 self.group[i] = members
-        self.pg_versions = sorted({c["version"] for c in chunks if twin_key(c) is not None}, key=version_key)
         self._query_cache = {}
         self.embedder = load_embedder()
         self.reranker_name = reranker or os.environ.get("RERANK_MODEL") or DEFAULT_RERANKER
@@ -258,6 +266,19 @@ class HybridRetriever:
         sims = np.where(allowed, self.embeddings @ q, -np.inf)
         return [int(i) for i in np.argsort(-sims, kind="stable")[:n] if allowed[i]]
 
+    def allowed_mask(self, system, version):
+        """The chunks search() ranks: those of `system` (None, "postgresql" or "sqlite") that pass
+        the version filter (None, or one of pg_versions). Both arguments must already be checked.
+
+        A version removes the PostgreSQL doc and code chunks of every other version and nothing
+        else: Stack Exchange answers have no version, and SQLite chunks are not PostgreSQL, so with
+        system="sqlite" a version changes nothing."""
+        if version is None:
+            return self.allowed[system]
+        if (system, version) not in self._masks:
+            self._masks[system, version] = self.allowed[system] & self._version_ok[version]
+        return self._masks[system, version]
+
     def _keep(self, members, version):
         """The version of a text to return: the asked one if it has the text, else the newest."""
         for i in members:
@@ -279,13 +300,18 @@ class HybridRetriever:
         system: None (or "", as in app/retrieval.py) for all chunks, "postgresql" or "sqlite".
         Chunks tagged "both" match either. Any other value raises ValueError, as does k < 1.
 
-        version: the PostgreSQL version to keep when the same text is in several versions
-        ("13", "15", "17" or the int; None or "" to use the version the query names, as found by
-        query_version, else the newest). Another value raises ValueError. It only picks among
-        identical texts: it is not a filter, so chunks found in one version only still come back.
-        Without a version named or passed, a text shared across versions comes back as its
-        newest copy; an evaluation whose items carry a version should pass version=item.version,
-        and `versions` lists every copy (chunk_id per version) so a scorer can accept any of them.
+        version: a filter on the PostgreSQL version, "13", "15", "17" or the int (None or "" for
+        none; another value raises ValueError, also with system="sqlite"). It filters PostgreSQL
+        docs and code: chunks of the other versions are left out before the first-stage cut, like
+        the system filter, so only that version's copy of a text can come back. Stack Exchange
+        answers carry no version and stay, and so do SQLite chunks unless system= removes them;
+        with system="sqlite" it therefore changes nothing. It combines with system=.
+        A version named in the query text (query_version, e.g. "In PostgreSQL 13, ...") is not a
+        filter: without version= it only picks which copy of a text shared across versions comes
+        back, and chunks of other versions still come back. Without either, a shared text comes
+        back as its newest copy. An evaluation whose items carry a version should pass
+        version=item.version. With or without it, `versions` lists every copy of the text
+        (chunk_id per version) so a scorer can accept any of them.
 
         Always returns k hits (fewer only if the filter allows fewer than k distinct texts): there is no
         relevance cut-off, so an off-topic query also gets k hits. `retrieval_score` is the raw
@@ -308,8 +334,9 @@ class HybridRetriever:
             version = str(version)
             if version not in self.pg_versions:
                 raise ValueError(f"version must be None, '' or one of {self.pg_versions}, not {version!r}")
-        version = version or query_version(query, self.pg_versions)
-        allowed = self.allowed[system]
+        version_filter = version
+        version = version_filter or query_version(query, self.pg_versions)   # the copy to keep
+        allowed = self.allowed_mask(system, version_filter)
         first_k, rerank_n = max(FIRST_STAGE_K, k), max(RERANK_TOP, k)
         self._query_cache.clear()
         t0 = time.perf_counter()
@@ -355,7 +382,8 @@ class HybridRetriever:
 
         self.last_timings = {"bm25_s": t_bm25, "dense_s": t_dense, "rerank_s": t3 - t2, "total_s": t3 - t0,
                              "reranked": len(top) if self.reranker is not None else 0, "first_stage_k": first_k,
-                             "collapsed": len(fused) - len(candidates), "version": version}
+                             "collapsed": len(fused) - len(candidates), "version": version,
+                             "version_filter": version_filter}
         return [{**self.chunks[top[j]], "retrieval_score": scores[j],
                  "bm25_rank": best(bm25_rank, candidates[j][1]), "dense_rank": best(dense_rank, candidates[j][1]),
                  "versions": self.versions(top[j])} for j in order]
