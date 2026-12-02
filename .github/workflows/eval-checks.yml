@@ -1,0 +1,19 @@
+name: eval-checks
+
+# Keeps the frozen eval sets valid and out of the index. Checks whose inputs are not on
+# the branch skip; see eval/check_eval.py.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  eval-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run eval checks
+        run: python eval/check_eval.py
