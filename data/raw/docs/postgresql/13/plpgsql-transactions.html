@@ -1,0 +1,279 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <title>PostgreSQL: Documentation: 13: 42.8. Transaction Management</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta http-equiv="Content-Type" content="text/xhtml; charset=utf-8" />
+   
+  <meta name="theme-color" content="#336791"/>
+  <meta name="copyright" content="The PostgreSQL Global Development Group" />
+  <meta property="og:url" content="https://www.postgresql.org/docs/13/plpgsql-transactions.html" />
+  <meta property="og:type" content="article" />
+
+  <meta property="article:published_time" content="2025-11-13T14:11:11" />
+  <meta property="og:image" content="https://www.postgresql.org/media/img/about/press/elephant.png" />
+  <meta property="og:title" content="42.8. Transaction Management" />
+  <meta property="og:description" content="42.8.&amp;nbsp;Transaction Management In procedures invoked by the CALL command as well as in anonymous code blocks (DO command), it is …" />
+  <meta property="og:site_name" content="PostgreSQL Documentation" />
+  <link href="/media/css/fontawesome.css?aea0bc1f" rel="stylesheet">
+  <link rel="stylesheet" href="/media/css/bootstrap-4.4.1.min.css">
+  <link rel="shortcut icon" href="/favicon.ico" />
+  
+  <link rel="stylesheet" type="text/css" href="/dyncss/base.css?aea0bc1f">
+
+  <script src="/media/js/theme.js?aea0bc1f"></script>
+
+  
+  <meta name="robots" content="nofollow" />
+
+  <link rel="canonical" href="https://www.postgresql.org/docs/current/plpgsql-transactions.html" />
+
+
+  </head>
+  <body>
+    <div class="container-fluid">
+      <div class="row justify-content-md-center">
+        <div class="col">
+          <!-- Header -->
+          <nav class="navbar navbar-expand-lg navbar-light bg-light">
+            <a class="navbar-brand p-0" href="/">
+              <img class="logo" src="/media/img/about/press/elephant.png" alt="PostgreSQL Elephant Logo">
+            </a>
+            <input type="checkbox" id="navbar-toggler" aria-controls="pgNavbar" aria-expanded="false" aria-label="Toggle navigation">
+            <label for="navbar-toggler" id="navbar-toggler-label" class="navbar-toggler" tabindex="0"><span class="navbar-toggler-icon"></span></label>
+            <div class="navbar-collapse" id="pgNavbar">
+              <ul class="navbar-nav mr-auto">
+                <li class="nav-item p-2"><a href="/" title="Home">Home</a></li>
+                <li class="nav-item p-2"><a href="/about/" title="About">About</a></li>
+                <li class="nav-item p-2"><a href="/download/" title="Download">Download</a></li>
+                <li class="nav-item p-2"><a href="/docs/" title="Documentation">Documentation</a></li>
+                <li class="nav-item p-2"><a href="/community/" title="Community">Community</a></li>
+                <li class="nav-item p-2"><a href="/developer/" title="Developers">Developers</a></li>
+                <li class="nav-item p-2"><a href="/support/" title="Support">Support</a></li>
+                <li class="nav-item p-2"><a href="/about/donate/" title="Donate">Donate</a></li>
+                <li class="nav-item p-2"><a href="/account/" title="Your account">Your account</a></li>
+              </ul>
+              <form role="search" method="get" action="/search/">
+                <div class="input-group">
+                  <input id="q" name="q" type="text" size="20" maxlength="255" accesskey="s"  class="form-control" placeholder="Search for...">
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit"><i class="fas fa-search"></i></button>
+                  </span>
+                </div><!-- /input-group -->
+              </form>
+              <form id="form-theme" class="form-inline d-none">
+                <button id="btn-theme" class="btn btn-default ml-1" type="button"></button>
+              </form>
+            </div>
+          </nav>
+        </div>
+      </div>
+      <div class="row justify-content-center pg-shout-box">
+        <div class="col text-white text-center">November 19, 2026: <a href="/about/news/postgresql-19-released-3449/">PostgreSQL 19 Released!</a>
+
+</div>
+      </div>
+    </div>
+    
+    <div class="container-fluid margin">
+      <div class="row">
+        <div id="pgContentWrap" class="col-11">
+          <div class="row">
+            <div class="col-md-6 mb-2">
+              <div class="row">
+                <div class="col">
+                  <div>
+                    <a href="/docs/" title="Documentation">Documentation</a> &rarr; <a href="/docs/13/index.html">PostgreSQL 13</a>
+                  </div>
+                </div>
+              </div>
+              
+                <div class="row">
+                  <div class="col">
+                    Supported Versions:
+                      
+                        
+                        
+                          <a href="/docs/current/plpgsql-transactions.html" title="PostgreSQL 19 - 42.8. Transaction Management" >Current</a>
+                          (<a href="/docs/19/plpgsql-transactions.html" title="PostgreSQL 19 - 42.8. Transaction Management" >19</a>)
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/18/plpgsql-transactions.html" title="PostgreSQL 18 - 42.8. Transaction Management" >18</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/17/plpgsql-transactions.html" title="PostgreSQL 17 - 42.8. Transaction Management" >17</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/16/plpgsql-transactions.html" title="PostgreSQL 16 - 42.8. Transaction Management" >16</a>
+                        
+                      
+                         / 
+                        
+                          <a href="/docs/15/plpgsql-transactions.html" title="PostgreSQL 15 - 42.8. Transaction Management" >15</a>
+                        
+                      
+                  </div>
+                </div>
+              
+              
+                <div class="row">
+                  <div class="col">
+                    Development Versions:
+                    
+                      
+                      <a href="/docs/devel/plpgsql-transactions.html" title="PostgreSQL devel - 42.8. Transaction Management"  rel="nofollow">devel</a>
+                    
+                  </div>
+                </div>
+              
+              
+                <div class="row">
+                  <div class="col-12">
+                    Unsupported versions:
+                    
+                      
+                      <a href="/docs/14/plpgsql-transactions.html" title="PostgreSQL 14 - 42.8. Transaction Management"  rel="nofollow">14</a>
+                    
+                       / 
+                      <a href="/docs/13/plpgsql-transactions.html" title="PostgreSQL 13 - 42.8. Transaction Management" class="docs-version-selected" rel="nofollow">13</a>
+                    
+                       / 
+                      <a href="/docs/12/plpgsql-transactions.html" title="PostgreSQL 12 - 42.8. Transaction Management"  rel="nofollow">12</a>
+                    
+                       / 
+                      <a href="/docs/11/plpgsql-transactions.html" title="PostgreSQL 11 - 42.8. Transaction Management"  rel="nofollow">11</a>
+                    
+                  </div>
+                </div>
+              
+            </div>
+            <div class="col-md-6 col-lg-5 offset-lg-1">
+              <form id="docSearchForm" role="search" method="get" action="/search/">
+                <input type="hidden" name="u" value="/docs/13/" />
+                <div class="input-group">
+                  <input type="text" id="q" name="q" class="form-control" placeholder="Search the documentation for..."/>
+                  <span class="input-group-btn">
+                    <button class="btn btn-default" type="submit"><i class="fas fa-search"></i></button>
+                  </span>
+                </div><!-- /input-group -->
+              </form>
+            </div>
+          </div>
+
+	  <div class="text-center alert-warning">
+	    This documentation is for an unsupported version of PostgreSQL.<br/>
+	    You may want to view the same page for the
+	    <a href="/docs/current/plpgsql-transactions.html" title="PostgreSQL  - 42.8. Transaction Management">current</a>
+	    version, or one of the other supported versions listed above instead.
+	  </div>
+
+          <div id="docContent">
+            <div xmlns="http://www.w3.org/TR/xhtml1/transitional" class="navheader">
+  <table width="100%" summary="Navigation header">
+    <tr>
+      <th colspan="5" align="center">42.8.&nbsp;Transaction Management</th>
+    </tr>
+    <tr>
+      <td width="10%" align="left"><a accesskey="p" href="plpgsql-cursors.html" title="42.7.&nbsp;Cursors">Prev</a>&nbsp;</td>
+      <td width="10%" align="left"><a accesskey="u" href="plpgsql.html" title="Chapter&nbsp;42.&nbsp;PL/pgSQL — SQL Procedural Language">Up</a></td>
+      <th width="60%" align="center">Chapter&nbsp;42.&nbsp;<span xmlns="http://www.w3.org/1999/xhtml" class="application">PL/pgSQL</span> — <acronym xmlns="http://www.w3.org/1999/xhtml" class="acronym">SQL</acronym> Procedural Language</th>
+      <td width="10%" align="right"><a accesskey="h" href="index.html" title="PostgreSQL 13.23 Documentation">Home</a></td>
+      <td width="10%" align="right">&nbsp;<a accesskey="n" href="plpgsql-errors-and-messages.html" title="42.9.&nbsp;Errors and Messages">Next</a></td>
+    </tr>
+  </table>
+  <hr />
+</div>
+<div class="sect1" id="PLPGSQL-TRANSACTIONS">
+  <div class="titlepage">
+    <div>
+      <div>
+        <h2 class="title" style="clear: both">42.8.&nbsp;Transaction Management</h2>
+      </div>
+    </div>
+  </div>
+  <p>In procedures invoked by the <code class="command">CALL</code> command as well as in anonymous code blocks (<code class="command">DO</code> command), it is possible to end transactions using the commands <code class="command">COMMIT</code> and <code class="command">ROLLBACK</code>. A new transaction is started automatically after a transaction is ended using these commands, so there is no separate <code class="command">START TRANSACTION</code> command. (Note that <code class="command">BEGIN</code> and <code class="command">END</code> have different meanings in PL/pgSQL.)</p>
+  <p>Here is a simple example:</p>
+  <pre class="programlisting">
+CREATE PROCEDURE transaction_test1()
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    FOR i IN 0..9 LOOP
+        INSERT INTO test1 (a) VALUES (i);
+        IF i % 2 = 0 THEN
+            COMMIT;
+        ELSE
+            ROLLBACK;
+        END IF;
+    END LOOP;
+END;
+$$;
+
+CALL transaction_test1();
+</pre><a id="id-1.8.8.10.4" class="indexterm" name="id-1.8.8.10.4"></a>
+  <p id="PLPGSQL-TRANSACTION-CHAIN">A new transaction starts out with default transaction characteristics such as transaction isolation level. In cases where transactions are committed in a loop, it might be desirable to start new transactions automatically with the same characteristics as the previous one. The commands <code class="command">COMMIT AND CHAIN</code> and <code class="command">ROLLBACK AND CHAIN</code> accomplish this.</p>
+  <p>Transaction control is only possible in <code class="command">CALL</code> or <code class="command">DO</code> invocations from the top level or nested <code class="command">CALL</code> or <code class="command">DO</code> invocations without any other intervening command. For example, if the call stack is <code class="command">CALL proc1()</code> → <code class="command">CALL proc2()</code> → <code class="command">CALL proc3()</code>, then the second and third procedures can perform transaction control actions. But if the call stack is <code class="command">CALL proc1()</code> → <code class="command">SELECT func2()</code> → <code class="command">CALL proc3()</code>, then the last procedure cannot do transaction control, because of the <code class="command">SELECT</code> in between.</p>
+  <p>Special considerations apply to cursor loops. Consider this example:</p>
+  <pre class="programlisting">
+CREATE PROCEDURE transaction_test2()
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    r RECORD;
+BEGIN
+    FOR r IN SELECT * FROM test2 ORDER BY x LOOP
+        INSERT INTO test1 (a) VALUES (r.x);
+        COMMIT;
+    END LOOP;
+END;
+$$;
+
+CALL transaction_test2();
+</pre>
+  <p>Normally, cursors are automatically closed at transaction commit. However, a cursor created as part of a loop like this is automatically converted to a holdable cursor by the first <code class="command">COMMIT</code> or <code class="command">ROLLBACK</code>. That means that the cursor is fully evaluated at the first <code class="command">COMMIT</code> or <code class="command">ROLLBACK</code> rather than row by row. The cursor is still removed automatically after the loop, so this is mostly invisible to the user.</p>
+  <p>Transaction commands are not allowed in cursor loops driven by commands that are not read-only (for example <code class="command">UPDATE ... RETURNING</code>).</p>
+  <p>A transaction cannot be ended inside a block with exception handlers.</p>
+</div>
+<div xmlns="http://www.w3.org/TR/xhtml1/transitional" class="navfooter">
+  <hr />
+  <table width="100%" summary="Navigation footer">
+    <tr>
+      <td width="40%" align="left"><a accesskey="p" href="plpgsql-cursors.html" title="42.7.&nbsp;Cursors">Prev</a>&nbsp;</td>
+      <td width="20%" align="center"><a accesskey="u" href="plpgsql.html" title="Chapter&nbsp;42.&nbsp;PL/pgSQL — SQL Procedural Language">Up</a></td>
+      <td width="40%" align="right">&nbsp;<a accesskey="n" href="plpgsql-errors-and-messages.html" title="42.9.&nbsp;Errors and Messages">Next</a></td>
+    </tr>
+    <tr>
+      <td width="40%" align="left" valign="top">42.7.&nbsp;Cursors&nbsp;</td>
+      <td width="20%" align="center"><a accesskey="h" href="index.html" title="PostgreSQL 13.23 Documentation">Home</a></td>
+      <td width="40%" align="right" valign="top">&nbsp;42.9.&nbsp;Errors and Messages</td>
+    </tr>
+  </table>
+</div>
+
+          </div>
+          
+        </div> <!-- pgContentWrap -->
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer">
+      <!-- Copyright -->
+      <div class="container">
+        <a href="/about/policies/">Policies</a> |
+        <a href="/about/policies/coc/">Code of Conduct</a> |
+        <a href="/about/">About PostgreSQL</a> |
+        <a href="/about/contact/">Contact</a><br/>
+        <p>Copyright &copy; 1996-2026 The PostgreSQL Global Development Group</p>
+      </div>
+    </footer>
+    <script src="/media/js/main.js?aea0bc1f"></script>
+
+  </body>
+</html>

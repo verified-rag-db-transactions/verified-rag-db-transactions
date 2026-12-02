@@ -1,0 +1,27 @@
+Licenses for data/
+
+The MIT License at the repository root covers our code only. The files under
+data/raw/ are third-party content and keep their original licenses:
+
+- data/raw/docs/postgresql/ and data/raw/code/postgresql/
+  PostgreSQL Documentation and source code, PostgreSQL License.
+  Copyright (c) 1996-2026, The PostgreSQL Global Development Group.
+  Portions Copyright (c) 1994, The Regents of the University of California.
+  Full text: https://www.postgresql.org/about/licence/
+
+- data/raw/docs/sqlite/ and data/raw/code/sqlite/
+  SQLite documentation and source code, public domain.
+  https://www.sqlite.org/copyright.html
+
+- data/raw/stackexchange/answers.jsonl
+  Answers from Stack Overflow and Database Administrators Stack Exchange,
+  licensed under CC BY-SA 2.5, 3.0 or 4.0 as given per answer in the
+  "license" field. Each answer also stores its author name, author profile
+  URL and answer URL for attribution. We have not modified the answer
+  bodies. Any redistribution of these answers must keep that attribution
+  and the same license.
+  https://creativecommons.org/licenses/by-sa/4.0/
+  https://stackoverflow.com/help/licensing
+
+Source URLs and fetch times for every file are in corpus/sources.csv,
+corpus/code_manifest.csv and the _ingest_log.csv files under data/raw/.
