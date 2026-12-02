@@ -133,7 +133,24 @@ def _norm(sentence):
 
 
 def _sentences(text):
-    return [x for x in (_norm(p) for p in re.split(r"(?<=[.!?])\s+|\n+", text)) if len(x) > 20]
+    """(normalized, display) pairs: the normalized form is for comparing, the display form keeps the original case."""
+    out = []
+    for p in re.split(r"(?<=[.!?])\s+|\n+", text):
+        display = re.sub(r"\s+([.,;:])", r"\1", re.sub(r"[`\s]+", " ", p)).strip()
+        if len(display) > 20:
+            out.append((_norm(p), display))
+    return out
+
+
+def _summary(sentences, limit=450):
+    """Whole sentences joined with '; ' up to the limit (the first one is cut at the limit if it is longer)."""
+    text = ""
+    for x in sentences:
+        piece = x.rstrip(".!? ")
+        if text and len(text) + len(piece) + 2 > limit:
+            break
+        text = text + "; " + piece if text else piece
+    return text if len(text) <= limit else text[:limit].rsplit(" ", 1)[0] + " ..."
 
 
 def _stems(text):
@@ -163,18 +180,20 @@ def version_conflicts(question, sources, version=None):
         low = [m for m in members if m["version"] == lo]
         high = [m for m in members if m["version"] == hi]
         a, b = _sentences(" ".join(m["text"] for m in low)), _sentences(" ".join(m["text"] for m in high))
+        norm_a, norm_b = [n for n, _ in a], [n for n, _ in b]
         for m in members:  # a middle version joins the side whose text it matches exactly
             if m["version"] not in (lo, hi):
-                own = _sentences(m["text"])
-                (low if own == a else high if own == b else []).append(m)
-        only_a = sorted((x for x in a if x not in b and len(_stems(x) & q) >= 2), key=lambda x: -len(_stems(x) & q))
-        only_b = sorted((x for x in b if x not in a and len(_stems(x) & q) >= 2), key=lambda x: -len(_stems(x) & q))
+                own = [n for n, _ in _sentences(m["text"])]
+                (low if own == norm_a else high if own == norm_b else []).append(m)
+        score = lambda pair: -len(_stems(pair[0]) & q)
+        only_a = sorted((p for p in a if p[0] not in norm_b and len(_stems(p[0]) & q) >= 2), key=score)
+        only_b = sorted((p for p in b if p[0] not in norm_a and len(_stems(p[0]) & q) >= 2), key=score)
         if not only_a and not only_b:
             continue
         out.append({
-            "summary_a": " ".join(only_a[:2])[:300] if only_a else f"the PostgreSQL {lo} docs do not say this",
+            "summary_a": _summary([d for _, d in only_a[:2]]) if only_a else f"the PostgreSQL {lo} docs do not say this",
             "sources_a": [m["n"] for m in low],
-            "summary_b": " ".join(only_b[:2])[:300] if only_b else f"the PostgreSQL {hi} docs do not say this",
+            "summary_b": _summary([d for _, d in only_b[:2]]) if only_b else f"the PostgreSQL {hi} docs do not say this",
             "sources_b": [m["n"] for m in high],
             "note": f"PostgreSQL {lo} docs vs {hi} docs",
         })
@@ -207,11 +226,14 @@ def parse_conflicts(report, n_sources):
 
 
 def conflict_text(conflicts):
-    """The 'Sources disagree' section appended to the answer, with both sides cited."""
+    """The 'Sources disagree' section appended to the answer: one line per side, each with its citations."""
     def cite(nums):
         return "[" + ", ".join(str(n) for n in nums) + "]"
-    lines = [f"- {c['note'] + ': ' if c['note'] else ''}one side says {c['summary_a'].rstrip('.')} {cite(c['sources_a'])}; "
-             f"the other says {c['summary_b'].rstrip('.')} {cite(c['sources_b'])}." for c in conflicts]
+    lines = []
+    for c in conflicts:
+        lines.append(f"- {c['note']}:" if c["note"] else "- The sources disagree:")
+        lines.append(f"  - Side A: {c['summary_a'].rstrip('.')} {cite(c['sources_a'])}.")
+        lines.append(f"  - Side B: {c['summary_b'].rstrip('.')} {cite(c['sources_b'])}.")
     return "\n\nSources disagree:\n" + "\n".join(lines)
 
 

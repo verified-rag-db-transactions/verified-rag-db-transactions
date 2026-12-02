@@ -120,7 +120,7 @@ def test_conflict_is_shown_with_both_sides_cited():
     out = run_conflicts("Read Committed [1].", GOOD, CONFLICT)
     assert out["verification"]["conflict_check"] == "ran" and len(out["conflicts"]) == 1
     assert "Sources disagree:" in out["answer"]
-    assert "Read Committed is the default [1]" in out["answer"] and "Serializable is the default [2]" in out["answer"]
+    assert "Side A: Read Committed is the default [1]." in out["answer"] and "Side B: Serializable is the default [2]." in out["answer"]
     assert {c["n"] for c in out["citations"]} == {1, 2}
     assert [s["step"] for s in out["timings"]["steps"]][-1] == "conflict"
 
@@ -165,7 +165,7 @@ def test_version_conflict_found_without_llm():
     assert len(out) == 1
     c = out[0]
     assert c["note"] == "PostgreSQL 13 docs vs 17 docs" and c["sources_a"] == [2, 3] and c["sources_b"] == [1]
-    assert "select privileges" in c["summary_a"] and "maintain" in c["summary_b"]
+    assert "SELECT privileges" in c["summary_a"] and "MAINTAIN" in c["summary_b"]
 
 
 def test_version_conflict_ignores_unrelated_changes_and_named_versions():
@@ -178,10 +178,17 @@ def test_version_conflict_added_in_later_version():
     new = chunk("m17", "postgresql", "MERGE allows INSERT UPDATE and DELETE subcommands concurrently updated rows are reevaluated.", version="17", url="https://www.postgresql.org/docs/17/iso.html#x")
     old = chunk("m13", "postgresql", "Read Committed is the default isolation level.", version="13", url="https://www.postgresql.org/docs/13/iso.html#x")
     out = verifier.version_conflicts("How does MERGE handle concurrently updated rows?", srcs(old, new))
-    assert out and out[0]["summary_a"] == "the PostgreSQL 13 docs do not say this" and "merge" in out[0]["summary_b"]
+    assert out and out[0]["summary_a"] == "the PostgreSQL 13 docs do not say this" and "MERGE" in out[0]["summary_b"]
 
 
 def test_llm_conflict_step_is_off_by_default():
     out = verifier.verified_answer("What is the default isolation level in PostgreSQL?", BM25Retriever(CHUNKS),
                                    ScriptedLLM("Read Committed [1].", GOOD), k=3)
     assert out["verification"]["conflict_check"] == "ran" and "conflict" not in [s["step"] for s in out["timings"]["steps"]]
+
+
+def test_summary_cuts_at_sentence_boundaries_and_keeps_case():
+    assert verifier._summary(["First sentence here.", "Second one."]) == "First sentence here; Second one"
+    long = verifier._summary(["word " * 200])
+    assert len(long) <= 454 and long.endswith("...") and not long.endswith("wor ...")
+    assert verifier._summary(["A" * 20 + ".", "B" * 400 + "."], limit=300) == "A" * 20
