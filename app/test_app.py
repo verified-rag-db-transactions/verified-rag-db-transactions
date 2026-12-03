@@ -146,3 +146,16 @@ def test_dollars_escaped_outside_code_only():
 ])
 def test_code_language_from_extension(title, lang):
     assert render.code_language({"title": title}) == lang
+
+
+def test_bm25_text_is_the_hybrid_retrievers():
+    # One tokenizer and one passage text for the app's BM25 and the A5 index (corpus/hybrid_retriever.py),
+    # so the two BM25 rankings cannot drift apart.
+    import hybrid_retriever
+    import retrieval
+    assert retrieval.tokenize is hybrid_retriever.tokenize
+    assert retrieval.index_text is hybrid_retriever.passage_text
+    c = chunk("pg-x", "postgresql", "VACUUM cannot run inside a transaction block.", section="Notes",
+              symbols=["ExecVacuum"])
+    assert retrieval.tokenize(retrieval.index_text(c)) == ["t", "notes", "execvacuum", "vacuum", "cannot",
+                                                           "run", "inside", "a", "transaction", "block"]
