@@ -83,7 +83,7 @@ box(550, Y, 190, BH, "A", "Frozen snapshot", [
 box(770, Y, 200, BH, "A", "Chunk + tag", [
     "10,559 chunks", "docs 2,091 · code 4,818", "Stack Exchange 3,650", "url · system · version", "license · author"], tag="A4")
 box(1000, Y, 220, BH, "A", "Index", [
-    "BM25 (shared tokenizer)", "bge-base-en-v1.5", "10,559 × 768 embeddings", "meta.json hashes: refuse", "  a stale index"], tag="A5")
+    "BM25 built at load", "  (shared tokenizer)", "bge-base-en-v1.5", "10,559 × 768 embeddings", "meta.json hashes: refuse", "  a stale index"], tag="A5")
 box(1250, Y, 210, BH, "C", "Test sets", [
     "trap set 82 · general 124", "held out of the index", "harness (C4–C6): LLM", "  judge, order swapped,", "  bootstrap CIs"], tag="C1–C6")
 for x1, x2 in ((270, 300), (520, 550), (740, 770), (970, 1000)):
