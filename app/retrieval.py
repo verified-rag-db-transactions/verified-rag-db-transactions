@@ -3,23 +3,21 @@
 This stands in for the hybrid index (A5: BM25 + bge-base + cross-encoder) so the
 front end can run end to end now. Anything with the same `search` signature can
 replace it.
+
+The tokenizer and the passage text come from corpus/hybrid_retriever.py, so BM25 here
+and the BM25 stage of the hybrid retriever cannot drift apart. That module needs only
+numpy and rank_bm25 at import (the models load lazily), so an app image needs
+corpus/hybrid_retriever.py next to app/.
 """
 import json
-import re
+import sys
+from pathlib import Path
 
 from rank_bm25 import BM25Okapi
 
-TOKEN = re.compile(r"[a-z0-9_]+")
-
-
-def tokenize(text):
-    return TOKEN.findall(text.lower())
-
-
-def index_text(chunk):
-    # The text alone often does not name its page or function (corpus/README.md), so prefix them.
-    head = [chunk.get("title") or "", chunk.get("section") or "", " ".join(chunk.get("symbols") or [])]
-    return " ".join(head) + " " + chunk["text"]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "corpus"))
+from hybrid_retriever import passage_text as index_text  # noqa: E402
+from hybrid_retriever import tokenize  # noqa: E402
 
 
 def load_chunks(path):
