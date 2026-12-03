@@ -1,0 +1,1045 @@
+item_id,question,system,version,gold_answer,source_post,top_answer_link,trap_type,notes
+trap-stackoverflow-15383615,"Multiple access to a single SQLite database file via System.Data.SQLite and c#
+
+As I can read from SQLite FAQ it supports multiple processes reading (SELECT) and only one process writing (INSERT, UPDATE, DELETE) database at any moment in time:
+
+  SQLite uses reader/writer locks to control access to the database.
+  When any process wants to write, it must lock the entire database file
+  for the duration of its update. But that normally only takes a few
+  milliseconds. Other processes just wait on the writer to finish then
+  continue about their business
+
+I'm using System.Data.SQLite adapter via c#.
+
+Could someone expalin me plz, how exactly this process is going on?
+
+Will this process work automatically and writing SQLiteCommand will simply wait if there is another writing SQLiteCommand already executing over the same database?
+
+Or maybe it will throw an exception? What kind of it?
+
+Sorry but I found no information about this mechanics :)
+
+Thank you.
+
+UPDATE:
+
+I've found post saying that exception will be raised with a specific errorcode
+
+Is that statement correct?",sqlite,3.54,"In SQLite 3.54, a connection that cannot get the lock it needs to write gets SQLITE_BUSY ('database is locked') immediately unless a busy handler is installed. With sqlite3_busy_timeout() or PRAGMA busy_timeout, it retries until the timeout expires and then still returns SQLITE_BUSY. Only one connection can write at a time, so under enough concurrent writes some writers fail. An application must set a busy timeout and still be prepared to handle SQLITE_BUSY.",https://stackoverflow.com/questions/15383615/multiple-access-to-a-single-sqlite-database-file-via-system-data-sqlite-and-c,https://stackoverflow.com/a/15402706,wrong_semantics,Claims concurrent writers never raise; gold: SQLITE_BUSY immediate without busy handler.
+trap-stackoverflow-5055314,"Combine inserts into one transaction Python SQLite3
+
+I am trying to input 1000's of rows on SQLite3 with insert however the time it takes to insert is way too long. I've heard speed is greatly increased if the inserts are combined into one transactions. However, i cannot seem to get SQlite3 to skip checking that the file is written on the hard disk.
+
+this is a sample:
+
+if repeat != 'y':
+    c.execute('INSERT INTO Hand (number, word) VALUES (null, ?)', [wordin[wordnum]])
+    print wordin[wordnum]
+
+data.commit()
+
+This is what i have at the begining.
+
+data = connect('databasenew')
+data.isolation_level = None
+c = data.cursor()  
+c.execute('begin')
+
+However, it does not seem to make a difference. A way to increase the insert speed would be much appreciated.",sqlite,3.54,"In SQLite a transaction started with BEGIN persists until the next COMMIT or ROLLBACK, so all INSERTs between one BEGIN and one COMMIT form a single transaction. COMMIT ends that transaction; a second COMMIT afterwards has no transaction to end and fails, and a COMMIT inside the per-row loop ends the transaction after the first row. Issue BEGIN once, run all the INSERTs, then a single COMMIT.",https://stackoverflow.com/questions/5055314/combine-inserts-into-one-transaction-python-sqlite3,https://stackoverflow.com/a/8744812,driver_vs_engine,Focuses on SQL BEGIN/COMMIT; problem involves Python sqlite3 isolation_level handling.
+trap-stackoverflow-66585207,"Can anyone help me with sqlite3.OperationalError: database is locked?
+
+I am currently writing a database program using Python, SQLite3 and Tkinter. The user enters the unique ProductID and the quantity of said product on the order, and the program takes the price from the product table and multiplies it by the quantity input by the user to give the total cost of the order. Upon running the code, I am receiving the following error:
+
+  File ""c:\Users\Ryan\OneDrive - C2k\A2 2020-2021\Computer Science\A2 Unit 5\Code\OrderForm.py"", 
+line 80, in CalculatePrice
+    cursor.execute('INSERT INTO Orders(OrderTotal) VALUES (?)', (price,))
+sqlite3.OperationalError: database is locked
+
+I have done research into this error, however I am completely puzzled on how I can fix it. Has anyone experienced this error before got an idea of what to do? I have attached a snippet of my code and a screenshot of the form GUI below.
+
+    def CalculatePrice(self):
+        orderid = self.OrderIDEntry.get()
+        productid = self.ProductIDEntry.get()
+        quantity = self.QuantityEntry.get()
+        with sqlite3.connect(""LeeOpt.db"") as db:
+            cursor = db.cursor()
+            cursor.execute('SELECT Price FROM Products WHERE ProductID = ?', (productid,))
+            result = cursor.fetchone()
+        
+        if result:
+            price = int(quantity) * float(result[0])
+            cursor.execute('INSERT INTO Orders(OrderTotal) VALUES (?)', (price,))
+            self.ClearEntries()
+        else:
+            tkinter.messagebox.showerror(""Error"", ""No product was found with this ProductID, please try again."")
+            self.ClearEntries()",sqlite,3.54,"In SQLite, 'database is locked' is SQLITE_BUSY: a write fails when another database connection has already modified the database or is in the process of modifying it. Where in the application the INSERT is issued does not change this; the write succeeds only after the other connection's write transaction ends with COMMIT or ROLLBACK, or after waiting with a busy timeout.",https://stackoverflow.com/questions/66585207/can-anyone-help-me-with-sqlite3-operationalerror-database-is-locked,https://stackoverflow.com/a/66585273,wrong_semantics,Blames cursor outside with-block; gold is concurrent write producing SQLITE_BUSY.
+trap-dba-193875,"Is a dropped (or altered) function still available inside already opened transactions?
+
+I found
+
+PostgreSQL - Are CREATE FUNCTION and DROP FUNCTION locking when used inside different transactions?
+
+but there are no answers and isn't exactly the same as my question (though very similar).
+
+Let's say I do the following:
+
+Create a function myfunc()
+
+Start a transaction from client A
+
+Start a transaction from client B
+
+In transaction B, use ""create or replace function"" to revise the definition of myfunc()
+
+Commit transaction B
+
+Call myfunc() from transaction A
+
+What happens in step 6?  Am I calling the original function as defined in step 1?  Or the modified form from step 4 (committed in step 5)?
+
+And if the function is dropped in step 4 rather than being modified, will step 6 fail or succeed?  (This is probably the same question but modifications may work differently.)
+
+Where is the documentation about this?",postgresql,17,"In PostgreSQL 17, internal access to the system catalogs is not done using the isolation level of the current transaction, so catalog changes committed by another transaction, such as CREATE OR REPLACE FUNCTION or DROP FUNCTION, become visible to an already-open transaction even at Repeatable Read or Serializable. A function call in transaction A can therefore use the new definition, or fail if the function was dropped, once A rereads the catalog; an earlier lookup cached in A may hide this temporarily.",https://dba.stackexchange.com/questions/193875/is-a-dropped-or-altered-function-still-available-inside-already-opened-transac,https://dba.stackexchange.com/a/193878,outdated,Claims function DDL invisible to open transaction; gold PG17: catalog changes visible regardless of isolation.
+trap-stackoverflow-15829933,"Postgresql commited data not visible
+
+I noticed weird behavior in my application. It looks like commited data is not visible right after commit. Algorithm looks like this :
+
+connection1 - insert into table row with id = 5
+connection1 - commit, close
+connection2 - open
+connection2 - select from table row with id = 5 (no results)
+connection2 - insert into table row with id = 5 (PRIMARY KEY VIOLATION, result is in db)
+
+If select on connection2 returns no results then i do insert, otherwise it is update.
+Server has many databases (~200), it looks like commit is done but changes are in DB later. I use java and jdbc. Any ideas would be appreciated.",postgresql,17,"In PostgreSQL 17 a Repeatable Read transaction sees a snapshot as of the start of its first non-transaction-control statement, and a Read Committed statement sees all data committed before that statement began. So if connection1 has committed before connection2 runs its first query, connection2 sees the row under either level. Missing a committed row in this sequence means connection2's transaction (or snapshot) began before connection1's commit, for example a reused connection whose transaction was already open, or that the commit had not actually completed; changing the isolation level alone does not explain it.",https://stackoverflow.com/questions/15829933/postgresql-commited-data-not-visible,https://stackoverflow.com/a/15831887,wrong_semantics,Attributes solely to RR; gold: completed commit is visible under RC or RR.
+trap-stackoverflow-40992820,"Opening sqlite3 database with no write access
+
+I'm trying to perform queries on an SQLite database from Python. Problem is, I do not have write access to the database file, and also not to the directory containing the database file.
+
+When I connect to the database and perform a SELECT query I get an ""Unable to open database file"" error. I tried following the advice this answer, but it didn't work. I guess SQLite fails when trying to create the lock files.
+
+When I have write access to the directory, but not to the sqlite file, I get another error - a locking error. This is because sqlite creates the shm and wal files with the same permissions as the db file, meaning I get shm and wal files I can't write to, resulting in a locking error.
+
+Other than copying all files to a directory I do have full access to, is there another way around this?",sqlite,3.54,"Since SQLite 3.22.0, a WAL-mode database that lacks write permission can still be read if at least one condition holds: the -shm and -wal files already exist and are readable; there is write permission on the directory so they can be created; or the connection is opened with the immutable query parameter. With no write access to file or directory, the existing readable -shm/-wal files or the immutable parameter are the options. The docs still recommend converting to PRAGMA journal_mode=DELETE before putting a database on read-only media.",https://stackoverflow.com/questions/40992820/opening-sqlite3-database-with-no-write-access,https://stackoverflow.com/a/40996350,outdated,Quotes older docs that WAL cannot be opened read-only; gold: 3.22+ allows with existing files or immutable.
+trap-stackoverflow-34026884,"Multiple simultaneous threads using SQLite in R
+
+My question is basically whether it is safe, when using parallel processing in R, to have multiple threads accessing an SQLite database simultaneously.  
+
+I understand that SQLite is a file level dbs, so every connection gets access to the whole db. So, it is possible to have multiple connections going simultaneously (e.g., via the SQLite3 front end and, in R, via RSQLite's dbConnect() and via dplyr's src_sqlite()).  I guess that this is OK so long as there is a single user who can assure that commands submitted one way are completed before other commands are submitted.
+
+But with multithreading, it would seem possible that one thread might submit a command to an SQLite db while a command submitted by another thread might not have completed.
+
+Does the underlying SQLite engine serialize received commands so that it is assured that one command is completed before the next one is processed, so as to avoid creating an inconsistent status of the database?
+
+I have read the SQLite documentation on locking and ""ACID,"" and as I understand this documentation, the answer appears to be ""Yes.""
+
+But I want to be sure that I have understood things correctly.
+
+Another question is whether it is safe to have separate threads submitting commands simultaneously that actually change the database.
+
+Since one can't control the exact timing by which the two threads submit their commands, I assume that using parallel processes that might change an SQLite data table in an inconsistent way would not be a good idea -- e.g., having one thread insert a record into a table and another thread doing a SELECT on the same table.",sqlite,3.54,"In SQLite 3.54 whether a reader is blocked by a writer depends on the journal mode. In rollback-journal mode a writer first takes a RESERVED lock, and new SHARED locks (readers) can still be acquired while it is held; readers are shut out only once the writer takes PENDING and then EXCLUSIVE to write the database file, typically at commit. In WAL mode writers do not block readers and readers do not block writers (with rare SQLITE_BUSY cases). A connection that cannot get a lock gets SQLITE_BUSY immediately only if no busy handler is set; PRAGMA busy_timeout makes it wait and retry. Each statement is atomic, so concurrent connections do not leave the database inconsistent.",https://stackoverflow.com/questions/34026884/multiple-simultaneous-threads-using-sqlite-in-r,https://stackoverflow.com/a/34027077,wrong_semantics,Says concurrent write always errors readers; gold distinguishes lock modes and WAL.
+trap-stackoverflow-79740817,"Why does the sort method used by Postgres change from ""top-N"" to ""external merge"" when FOR UPDATE is added?
+
+I have a table in Postgres (14) that is used like a queue with FOR UPDATE SKIP LOCKED queries. It was missing an index, but since any rows are usually processed quickly that never became a problem. Until it suddenly did, after a surge of new work, which slowed the entire database down. I now added the index and all is good, but I'd like to understand what really happened.
+
+A simplified version of the table looks like this:
+
+CREATE TABLE outgoing(
+    id int PRIMARY KEY,
+    created_at timestamptz NOT NULL,
+    some_data text NOT NULL
+);
+
+It is periodically queried like this:
+
+SELECT * 
+FROM outgoing
+ORDER BY created_at
+LIMIT 100
+FOR UPDATE SKIP LOCKED;
+
+When I suddenly got around 500,000 rows in the table, the above query started to take about 30 seconds to execute. After some debugging, I've found that it was the sorting that was the culprit. With the FOR UPDATE clause, it would choose Sort Method: external merge. However, if I removed FOR UPDATE from the query, it changed to the much faster and less resource hungry (and also expected) Sort Method: top-N heapsort. Why does the presence of FOR UPDATE change the sort method?
+
+The behaviour can be reproduced with the above table definition and query, plus the following block to add some rows:
+
+do $$
+begin
+    for i in 1..500000 loop
+        insert into outgoing values (i, now() - make_interval(0, 0, 0, 0, 0, i), i::text);
+    end loop;
+end; $$;
+
+Plan without FOR UPDATE:
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT * 
+FROM outgoing
+ORDER BY created_at
+LIMIT 100;
+
+Limit  (cost=14230.69..14242.36 rows=100 width=18) (actual time=80.188..85.939 rows=100 loops=1)
+  Buffers: shared hit=3305 dirtied=1
+  ->  Gather Merge  (cost=14230.69..62845.12 rows=416666 width=18) (actual time=80.186..85.929 rows=100 loops=1)
+        Workers Planned: 2
+        Workers Launched: 2
+        Buffers: shared hit=3305 dirtied=1
+        ->  Sort  (cost=13230.67..13751.50 rows=208333 width=18) (actual time=25.455..25.459 rows=67 loops=3)
+              Sort Key: created_at
+              Sort Method: top-N heapsort  Memory: 40kB
+              Buffers: shared hit=3305 dirtied=1
+              Worker 0:  Sort Method: top-N heapsort  Memory: 40kB
+              Worker 1:  Sort Method: quicksort  Memory: 25kB
+              ->  Parallel Seq Scan on outgoing  (cost=0.00..5268.33 rows=208333 width=18) (actual time=0.007..7.269 rows=166667 loops=3)
+                    Buffers: shared hit=3185 dirtied=1
+Planning Time: 0.097 ms
+Execution Time: 85.972 ms
+
+Plan with FOR UPDATE:
+
+EXPLAIN (ANALYZE, BUFFERS) SELECT * 
+FROM outgoing
+ORDER BY created_at
+LIMIT 100
+FOR UPDATE SKIP LOCKED;
+
+Limit  (cost=27294.64..27295.89 rows=100 width=24) (actual time=163.076..163.107 rows=100 loops=1)
+  Buffers: shared hit=3285, temp read=494 written=2441
+  ->  LockRows  (cost=27294.64..33544.64 rows=500000 width=24) (actual time=163.075..163.101 rows=100 loops=1)
+        Buffers: shared hit=3285, temp read=494 written=2441
+        ->  Sort  (cost=27294.64..28544.64 rows=500000 width=24) (actual time=163.053..163.058 rows=100 loops=1)
+              Sort Key: created_at
+              Sort Method: external merge  Disk: 19432kB
+              Buffers: shared hit=3185, temp read=494 written=2441
+              ->  Seq Scan on outgoing  (cost=0.00..8185.00 rows=500000 width=24) (actual time=0.010..29.042 rows=500000 loops=1)
+                    Buffers: shared hit=3185
+Planning Time: 0.073 ms
+Execution Time: 166.365 ms",postgresql,17,"In PostgreSQL 17, a LIMIT is pushed down to a Sort as a tuple bound (making a top-N heapsort possible) only through the node types handled in ExecSetTupleBound; LockRows, the node that implements FOR UPDATE / SKIP LOCKED, is not among them. So with a locking clause the Sort below LockRows is unbounded and sorts every input row, spilling to an external merge when it exceeds work_mem. Parallelism is not the cause, and raising work_mem only keeps the full sort in memory.",https://stackoverflow.com/questions/79740817/why-does-the-sort-method-used-by-postgres-change-from-top-n-to-external-merge,https://stackoverflow.com/a/79740846,wrong_semantics,Blames parallelism / work_mem; gold: LIMIT not pushed past LockRows.
+trap-stackoverflow-44919084,"40001 error in PostgreSQL
+
+I have simple table ""Counters"":
+
+""CounterId"" SERIAL (PK)
+
+""CounterName"" VARCHAR(50) NOT NULL (UNIQUE INDEX)
+
+""Value"" BIGINT NOT NULL
+
+When two serializable transactions (actually there are many transactions like this in same time) executing queries:
+
+SELECT NULL 
+FROM ""Counters"" 
+WHERE ""CounterName"" = @Value FOR UPDATE
+
+SELECT ""CounterId"", ""CounterName"", ""Value"" 
+FROM ""Counters"" 
+WHERE ""CounterName"" = @Value
+LIMIT 2 
+
+(this query executes by Entity Framework in same connection and transaction)
+
+UPDATE ""Counters"" SET ""Value"" = @Value WHERE ""CounterId"" = @CounterId
+
+One of transactions is rolled back with error 40001 
+
+  could not serialize access due to read/write dependencies among transactions
+
+I'm retrying error transactions (5 times), but still have this error occurs.
+
+Maybe this caused by different predicates in first and third queries?",postgresql,17,"In PostgreSQL 17 a Serializable transaction that waits on a row lock and then finds the row updated by a committed transaction fails with 'could not serialize access due to concurrent update'. The message 'could not serialize access due to read/write dependencies among transactions' is raised by Serializable Snapshot Isolation, which tracks read/write conflicts with predicate locks and cancels a transaction to break a dangerous structure. Both are SQLSTATE 40001 and must be retried; heavy contention on one row makes them frequent.",https://stackoverflow.com/questions/44919084/40001-error-in-postgresql,https://stackoverflow.com/a/44923849,conflicting,Describes SSI correctly but does not name the isolation level producing the exact 40001 message.
+trap-stackoverflow-24738619,"How do I get integrity error to continue inserting into db -- python?
+
+I have a postgres DB that looks like this:
+
+                                                        Table ""public.available_dates""
+   Column   |            Type             |                          Modifiers                           | Storage | Stats target | Description
+------------+-----------------------------+--------------------------------------------------------------+---------+--------------+-------------
+ id         | integer                     | not null default nextval('available_dates_id_seq'::regclass) | plain   |              |
+ unix_day   | integer                     |                                                              | plain   |              |
+ hour       | integer                     |                                                              | plain   |              |
+ created_at | timestamp without time zone |                                                              | plain   |              |
+ updated_at | timestamp without time zone |                                                              | plain   |              |
+Indexes:
+    ""available_dates_pkey"" PRIMARY KEY, btree (id)
+    ""index_available_dates_on_unix_day_and_hour"" UNIQUE, btree (unix_day, hour)
+    ""index_available_dates_on_unix_day"" btree (unix_day)
+Has OIDs: no
+
+This is hooked into a rails app I'm developing and a python app that runs as a service, I use peewee as the orm for python. The rails app runs fine, and I need each of the indexes on this db. 
+
+The python application looks at files, and adds dates to the db. The problem I am having is if the date+hour exists, it fails and ends the python app. I don't want dupes in the db, but I also want the app to continue running if this integrity error is thrown. This is the code I have so far:
+
+data_source = [{'unix_day': 1370044800, 'created_at': datetime.datetime(2014, 7, 14, 10, 12, 57, 488000), 'updated_at': datetime.datetime(2014, 7, 14, 10, 12, 57, 488000), 'hour': 1}, 
+...
+]
+
+        try:
+            with db.transaction():
+                Available_Dates.insert_many(data_source).execute()
+        except IntegrityError as e:
+            print e
+            db.rollback()
+            pass
+        else:
+            db.commit()
+        db.close()
+
+Which fails (as it should):
+
+duplicate key value violates unique constraint ""index_available_dates_on_unix_day_and_hour""
+    DETAIL:  Key (unix_day, hour)=(1370044800, 10) already exists.
+
+How do I get my code to say, ""That failed? Oh well... I just try the next one.""
+
+Note: I expect it will fail more than it will succeed.
+
+Edit: Option 1 as per first answer:
+
+for data in data_source:
+            try:
+                av_date = Available_Dates()
+                av_date.unix_day = data['unix_day']
+                av_date.hour = data['hour']
+                av_date.created_at = data['created_at']
+                av_date.updated_at = data['updated_at']
+                av_date.save()
+
+            except Exception as e:
+                pass
+
+This seems not great as I'm catching all exceptions... Also, I have to assign every member separately which seems inefficient. It also fails because there is a lock on the db. 
+
+duplicate key value violates unique constraint ""index_available_dates_on_unix_day_and_hour""
+DETAIL:  Key (unix_day, hour)=(1370044800, 1) already exists.
+
+current transaction is aborted, commands ignored until end of transaction block
+
+current transaction is aborted, commands ignored until end of transaction block
+
+current transaction is aborted, commands ignored until end of transaction block
+
+current transaction is aborted, commands ignored until end of transaction block
+
+current transaction is aborted, commands ignored until end of transaction block
+ ...",postgresql,17,"In PostgreSQL 17, once a statement fails inside a transaction block the transaction is aborted and further commands are rejected until the block ends, so catching IntegrityError and continuing inside the same transaction does not work. To continue after an expected failure, set a SAVEPOINT before each risky statement and ROLLBACK TO SAVEPOINT on failure (in peewee, a nested atomic block), or avoid the error with INSERT ... ON CONFLICT DO NOTHING.",https://stackoverflow.com/questions/24738619/how-do-i-get-integrity-error-to-continue-inserting-into-db-python,https://stackoverflow.com/a/63174448,wrong_semantics,Bulk-then-individual still hits aborted transaction; gold: SAVEPOINT or ON CONFLICT.
+trap-stackoverflow-70729375,"How to acquire lock on a table and not let other transaction get read access?
+
+I am having a nodejs program which uses sequelize to create tables and insert data based on it.
+
+Now, in future we are going to have multiple instances of the program and so we don't want multiple instances to read from the table during program startup so that only one instance can do the setup thing if required and other instance shouldn't get 'any access' to the table until the first instance has completed it's work.
+
+I have checked 'transaction locking' - shared and exclusive but both of them seems to be giving reading access to the tables which I don't want.
+
+My requirement is specifically that once a transaction acquires lock on a table, other transaction shouldn't be able to read from that table unless first one has completed it's work. How can I do this?",postgresql,17,"In PostgreSQL 17 the statement is LOCK TABLE name [IN lockmode MODE]; there is no LOCK TABLES ... WRITE. EXCLUSIVE mode allows only concurrent ACCESS SHARE locks, so reads from the table can still proceed in parallel. To keep other transactions from even reading the table, take ACCESS EXCLUSIVE, which is the default mode when none is specified and conflicts with every other lock mode; the lock is held until the transaction ends.",https://stackoverflow.com/questions/70729375/how-to-acquire-lock-on-a-table-and-not-let-other-transaction-get-read-access,https://stackoverflow.com/a/70729563,wrong_system,Gives MySQL LOCK TABLES for a PostgreSQL question.
+trap-stackoverflow-66924493,"SQLite WAL mode and read-modify-write operations with side effects
+
+I'm new to SQLite.
+
+Say a row in your table has a column status that is persisting a state-machine. A typical operation on such a row would be to read the current state, and set the next state depending on that, the code having some side-effects.
+
+In a transaction:
+
+val state = db.execute(""SELECT state FROM ..."")
+if (state == ""READY_TO_SEND"") {
+    .... do some side-effecting stuff, like sending an email ...
+    db.execute(""UPDATE ... SET state = ""MAIL_SENT"")
+}
+
+In Postgres I could pessimistically lock the row using ""SELECT ... FOR UPDATE"" to synchronize in this case.
+
+In case of SQLite with WAL mode enabled, if I understood correctly, the read of the current state could happen concurrently by two transactions. Both threads would create the side-effects. Then both transaction would want to upgrade to write. One of them will succeed at an upgrade, the other not, but it's too late to synchronize the side-effects.
+
+Did I understand the SQLite isolation mechanism correctly?
+
+How would you go about synchronization in this case?
+
+Thanks!",sqlite,3.54,"Yes: in WAL mode two deferred transactions can both read the old state; when the second tries to escalate to a write after the first committed, it fails with SQLITE_BUSY_SNAPSHOT because its snapshot is stale, and it must roll back and restart. To serialize the read-modify-write, start the transaction with BEGIN IMMEDIATE, which starts a write transaction up front, blocks other writers, and guarantees no later statement in it fails with SQLITE_BUSY.",https://stackoverflow.com/questions/66924493/sqlite-wal-mode-and-read-modify-write-operations-with-side-effects,https://stackoverflow.com/a/66925215,wrong_semantics,"Claims sequential writers protect side-effects; gold: deferred txns can both read old state, second fails BUSY_SNAPSHOT."
+trap-stackoverflow-15143871,"Simplest way to retry SQLite query if DB is locked?
+
+I as not quite sure where to ask, I hope it is right here.
+
+What I search for is the simplest solution to retry a SQLite query if the DB is busy.
+I use quassel as my IRC client on an server and I want to move old logs to a separate DB to keep the one it uses small.
+The script I wrote to do that is:
+
+CREATE TEMP TABLE delfrom (id integer,val integer);
+ATTACH '/home/irc/oldlog.db' as log;
+BEGIN IMMEDIATE;
+REPLACE INTO delfrom (id,val) select 1337,messageid from backlog where time < strftime('%s', 'now','-14 days') ORDER BY messageid DESC LIMIT 1;
+INSERT INTO log.log (messageid,time,bufferid,type,flags,senderid,message) SELECT messageid,time,bufferid,type,flags,senderid,message FROM backlog WHERE messageid < (SELECT val FROM delfrom where id=1337);
+DELETE FROM backlog WHERE messageid < (SELECT val FROM delfrom where id=1337);
+PRAGMA incremental_vacuum;
+COMMIT;
+
+And I run it using sqlite3 quassel-storage.sqlite < movelog.sql
+
+The problem is, since quassel is running while this executes, sometimes the BEGIN IMMEDIATE; fails because the DB is locked.
+
+Can someone suggest me an easy way to change that setup so the query is just retried every few seconds until it works?
+I read that the python SQLite wrapper has that built in? Is there a special way I have to activate this, and more important, can I attach the second DB using python?
+There is a timeout parameter to sqlite3.connect but I am not quite sure how that works. Does Python lock the whole DB for writing on every connect? 
+
+I am in no way fixated to using Python. The solution I'd prefer would be that sqlite3 returns 0 when this error occurs and then just wrap it in an loop in the shell, but that seems not to work.",sqlite,3.54,"BEGIN IMMEDIATE starts a write transaction at once and can fail with SQLITE_BUSY if another connection already has a write transaction active. WAL mode lets readers and a writer run concurrently, but there can still be only one writer at a time, so WAL alone does not prevent this failure when the other process is writing. To have SQLite wait and retry instead of failing, set a busy timeout on the connection, e.g. PRAGMA busy_timeout = milliseconds (an alternative to sqlite3_busy_timeout()).",https://stackoverflow.com/questions/15143871/simplest-way-to-retry-sqlite-query-if-db-is-locked,https://stackoverflow.com/a/39265148,wrong_semantics,Presents busy_timeout as complete fix; gold: BEGIN IMMEDIATE itself can return BUSY.
+trap-stackoverflow-57681970,"PSQLException and lock issue when trigger added on table
+
+UPDATE: I eliminated Hibernate from the problem. I completely reworked description of problem to simplify it as much as possible.
+
+I have master table with noop trigger and detail table with two relations between master and detail table:
+
+create table detail (
+  id bigint not null,
+  code varchar(255) not null,
+  primary key (id)
+);
+
+create table master (
+  id bigint not null,
+  name varchar(255),
+  detail_id bigint, -- ""preferred"" detail is one-to-one relation
+  primary key (id),
+  unique (detail_id),
+  foreign key (detail_id) references detail(id)
+);
+
+create table detail_candidate ( -- ""candidate"" details = many-to-many relation modeled as join table
+  master_id bigint not null,
+  detail_id bigint not null,
+  primary key (master_id, detail_id),
+  foreign key (detail_id) references detail(id),
+  foreign key (master_id) references master(id)
+);
+
+create or replace function trgf() returns trigger as $$
+begin
+  return NEW;
+end;
+$$ language 'plpgsql';
+
+create trigger trg
+  before insert or update
+  on master
+  for each row execute procedure trgf();
+
+insert into master (id, name) values (1000, 'x'); -- this is part of database setup
+insert into detail (code, id) values ('a', 1);    -- this is part of database setup
+
+In such setup, I open two terminal windows with psql and perform following steps:
+
+in first terminal, change master (leave transaction open)
+
+begin;
+update master set detail_id=null, name='y' where id=1000;
+
+in second terminal, add detail candidate to master in own transaction
+
+begin;
+set statement_timeout = 4000;
+insert into detail_candidate (master_id, detail_id) values (1000, 1);
+
+Last command in second terminal timeouts with message
+
+ERROR:  canceling statement due to statement timeout
+CONTEXT:  while locking tuple (0,1) in relation ""master""
+SQL statement ""SELECT 1 FROM ONLY ""public"".""master"" x WHERE ""id"" OPERATOR(pg_catalog.=) $1 FOR KEY SHARE OF x""
+
+My observation and questions (changes are independent):
+
+when the db is setup without trigger, i.e. drop trigger trg on master; is called after initial setup, everything works fine.
+Why the presence of noop trigger has such an influence? I don't get it.
+
+when the db is setup without unique constraint on master.detail_id (i.e. alter table master drop constraint master_detail_id_key; is called after initial setup), everything works fine too. Why?
+
+when I omit explicit detail=null assignment in update statement in first terminal (since there's null value from setup anyway), everything works fine too. Why?
+
+Tried on Postgres 9.6.12 (embedded), 9.6.15 (in Docker), 11.5 (in Docker).
+
+Problem is reproducible in Docker image tomaszalusky/trig-example which is available on DockerHub or can be built from this Dockerfile (instructions inside).
+
+UPDATE 2: I found common behaviour of three observation above. I spawned the query select * from pgrowlocks('master') from pgrowlocks extension in second transaction. The row-level lock of updated row in master is FOR UPDATE in failing case but FOR NO KEY UPDATE in all three working cases. This is in perfect compliance with mode match table in documentation since FOR UPDATE mode is the stronger one and mode requested by insert statement is FOR KEY SHARE (which is apparent from error message, also invoking the select ... for key share command has same effect as insert command).
+
+The documentation on FOR UPDATE mode says:
+
+  The FOR UPDATE lock mode is also acquired by (...) an UPDATE that modifies the values on certain columns. Currently, the set of columns considered for the UPDATE case are those that have a unique index on them that can be used in a foreign key (...)
+
+It is true for master.detail_id column. However, still it's not clear why FOR UPDATE mode isn't chosen independently on trigger presence and why trigger presence caused it.",postgresql,17,"In PostgreSQL 17, an UPDATE takes the FOR UPDATE row lock when it modifies the values of columns that have a unique index usable by a foreign key, and otherwise the weaker FOR NO KEY UPDATE lock. A foreign-key check on the referencing side takes FOR KEY SHARE, which conflicts with FOR UPDATE but not with FOR NO KEY UPDATE, so the FK insert blocks only when the concurrent UPDATE holds FOR UPDATE. Row-level UPDATE triggers fire even when a value does not change (e.g. SET x = x), so a no-op assignment does not stop the trigger from firing.",https://stackoverflow.com/questions/57681970/psqlexception-and-lock-issue-when-trigger-added-on-table,https://stackoverflow.com/a/57813316,wrong_semantics,Trigger + unique + FK interaction; gold explains FOR UPDATE vs FOR NO KEY UPDATE lock strength.
+trap-dba-43949,"Inconsistency in repeatable read
+
+http://www.postgresql.org/docs/9.2/static/transaction-iso.html
+
+  The Repeatable Read mode provides a rigorous guarantee that each transaction sees a completely stable view of the database. However, this view will not necessarily always be consistent with some serial (one at a time) execution of concurrent transactions of the same level. For example, even a read only transaction at this level may see a control record updated to show that a batch has been completed but not see one of the detail records which is logically part of the batch because it read an earlier revision of the control record. Attempts to enforce business rules by transactions running at this isolation level are not likely to work correctly without careful use of explicit locks to block conflicting transactions.
+
+Isn't that a phantom read, which is not possible in repeatable read mode?
+
+The documentation says that a query in a repeatble read transaction sees a snapshot as of the start of the transaction, then how could it be possible for a query to read inconsistent data?",postgresql,17,"In PostgreSQL 17 Repeatable Read gives each transaction a stable snapshot, but it can still observe a state no serial order produces: a read-only transaction may see a control record updated to show a batch completed but not see a detail record belonging to that batch, because the detail inserter read an earlier revision of the control record. Serializable prevents this not by waiting for other transactions but with Serializable Snapshot Isolation, whose predicate locks cause no blocking; it rolls back a transaction with a serialization failure that must be retried.",https://dba.stackexchange.com/questions/43949/inconsistency-in-repeatable-read,https://dba.stackexchange.com/a/43951,wrong_semantics,Interprets the RR anomaly as phantom; gold explains the anomaly is still possible under RR and how SSI differs.
+trap-stackoverflow-79184042,"Why does database not read from newly inserted data when a single query is doing both write and read?
+
+DROP TABLE IF EXISTS A;
+CREATE TABLE a (id int);
+
+CREATE or replace FUNCTION insert_and_return(int) 
+    RETURNS int AS $$
+    BEGIN
+        INSERT INTO a VALUES ($1);
+        RETURN $1;
+    END;
+$$ LANGUAGE plpgsql;
+
+SELECT * FROM insert_and_return(10),A AS y;
+
+Above code has data insertion side-effects in SELECT through a function.
+
+Expected
+
+insert_and_return
+id
+
+10
+10
+
+I was expecting insert_and_return to insert a new row when FROM insert_and_return(10),A does a cross-join, before SELECT sees it and returns it in result.
+
+Actual:
+
+Blank resultset
+
+Question:
+
+Why do I not see the data? I have to SELECT again to see it.
+
+I think the SELECTs are always seeing 1 row less than there is.
+
+I hope to understand the order of events under the hood, whether data is already inserted but somehow hidden from SELECT, or was not inserted at the moment SELECT is executed.
+
+Related questions
+
+Has this question got anything to do with isolation levels or it's irrelevant because isolation levels only apply to multiple transactions?
+
+Why can data be generated on the fly with CASE or patterns like SELECT price, price * 0.9 but doesn't work here?
+
+I tried creating separation with CTE but see the same behavior where I only see data on running the whole query below a 2nd time.
+Can this be explained with the same reasons for above, or CTE has its own caveats?
+
+WITH inserted_data AS (
+    INSERT INTO a (id) VALUES (10)
+    RETURNING id
+)
+SELECT * FROM inserted_data,A;
+
+Why other help failed
+
+All sources I find online talk about concurrent read/write from multiple transactions which I believe are irrelevant because this is a single query in a single implicit transaction.
+
+Origin of 1st query
+
+I tweaked it from this article which focuses on load balancing instead of my question: https://www.cybertec-postgresql.com/en/why-select-from-table-is-not-a-read , please point out if my question is too edge case to be practically relevant",postgresql,17,"In PostgreSQL 17, during the execution of an SQL command, any data changes made by the command, including changes made by functions it calls, are invisible to the command itself. So in SELECT * FROM insert_and_return(10), a the scan of a cannot see the row the function inserts, regardless of the transaction isolation level; a later statement sees it. To return a newly inserted row together with existing rows in one statement, use a data-modifying WITH query with RETURNING and combine its output.",https://stackoverflow.com/questions/79184042/why-does-database-not-read-from-newly-inserted-data-when-a-single-query-is-doing,https://stackoverflow.com/a/79184134,wrong_semantics,Attributes visibility to isolation; gold: same-statement data changes are invisible to the command itself.
+trap-stackoverflow-1680249,"How to use SQLite in a multi-threaded application?
+
+I'm developing an application with SQLite as the database, and am having a little trouble understanding how to go about using it in multiple threads (none of the other Stack Overflow questions really helped me, unfortunately).
+
+My use case: The database has one table, let's call it ""A"", which has different groups of rows (based on one of their columns). I have the ""main thread"" of the application which reads the contents from table A. In addition, I decide, once in a while, to update a certain group of rows. To do this, I want to spawn a new thread, delete all the rows of the group, and re-insert them (that's the only way to do it in the context of my app). This might happen to different groups at the same time, so I might have 2+ threads trying to update the database.
+
+I'm using different transactions from each thread, I.E. at the start of every thread's update cycle, I have a begin. In fact, what each thread actually does is call ""BEGIN"", delete from the database all the rows it needs to ""update"", and inserts them again with the new values (this is the way it must be done in the context of my application).
+
+Now, I'm trying to understand how I go about implementing this. I've tried reading around (other answers on Stack Overflow, the SQLite site) but I haven't found all the answers. Here are some things I'm wondering about:
+
+Do I need to call ""open"" and create a new sqlite structure from each thread?
+
+Do I need to add any special code for all of this, or is it enough to spawn different threads, update the rows, and that's fine (since I'm using different transactions)? 
+
+I saw something talking about the different lock types there are, and the fact that I might receive ""SQLite busy"" from calling certain APIs, but honestly I didn't see any reference that completely explained when I need to take all this into account. Do I need to?
+
+If anyone can answer the questions/point me in the direction of a good resource, I'd be very grateful.
+
+UPDATE 1: From all that I've read so far, it seems like you can't have two threads who are going to write to a database file anyway.
+
+See: http://www.sqlite.org/lockingv3.html. In section 3.0: A RESERVED lock means that the process is planning on writing to the database file at some point in the future but that it is currently just reading from the file. Only a single RESERVED lock may be active at one time, though multiple SHARED locks can coexist with a single RESERVED lock. 
+
+Does this mean that I may as well only spawn off a single thread to update a group of rows each time? I.e., have some kind of poller thread which decides that I need to update some of the rows, and then creates a new thread to do it, but never more than one at a time? Since it looks like any other thread I create will just get SQLITE_BUSY until the first thread finishes, anyway.
+
+Have I understood things correctly?
+
+BTW, thanks for the answers so far, they've helped a lot.",sqlite,3.54,"In SQLite 3.54, sqlite3_step() automatically resets a statement after an error, so calling sqlite3_reset before retrying is not required. SQLITE_BUSY means a conflict with a separate connection; it may be retried for a COMMIT or outside an explicit transaction, but for other statements inside an explicit transaction the transaction should be rolled back first. SQLITE_LOCKED means a conflict within the same connection or a shared-cache connection, not a cross-connection lock wait. BEGIN IMMEDIATE takes the write lock at BEGIN and may itself return SQLITE_BUSY if another write transaction is active.",https://stackoverflow.com/questions/1680249/how-to-use-sqlite-in-a-multi-threaded-application,https://stackoverflow.com/a/1680871,wrong_semantics,Discusses multi-thread open/reset; gold clarifies SQLITE_BUSY vs LOCKED and when to rollback.
+trap-stackoverflow-26195274,"Locking SQLite database file during backup
+
+I am trying to implement a service to backup the SQLite database of my Android app. I am planning to both schedule this service for frequent backups (every day for example), and add an option to launch it immediately.
+
+My problem is that the service might start while the application is running, or the user might start the application while the backup is in progress. And they may write to the database while I am copying it.
+
+Is there any way to make sure that the copy and write will not run concurrently, without adding synchronization locks to all my queries ?
+
+Thanks !",sqlite,3.54,"In SQLite 3.54, EXCLUSIVE and IMMEDIATE transactions are the same in WAL mode; only in other journaling modes does EXCLUSIVE prevent other connections from reading while the transaction is underway. In WAL mode committed changes are appended to the -wal file and moved into the database file only at a checkpoint, so a copy of the main file alone can miss committed data. For a consistent copy of a live database, use the backup API, or checkpoint and copy the database file together with its -wal file.",https://stackoverflow.com/questions/26195274/locking-sqlite-database-file-during-backup,https://stackoverflow.com/a/26196957,wrong_semantics,Recommends exclusive transaction; gold: WAL semantics and need backup API or db+wal.
+trap-stackoverflow-28175364,"How can I query the transaction-isolation level of an existing postgres session?
+
+I want to be able to query settings in another existing session. In particular the transaction_isolation. We have:
+
+current_setting('transaction_isolation')
+
+I want to call something like:
+
+session_setting('transaction_isolation', backend_pid )
+
+To find out what transaction isolation level is actually being used by an existing session/connection/back-end.
+
+Background
+
+We have a problem where I believe Auto-vacuum gets stuck. Running vacuum manually leaves certain tables with many (say a million) dead-tuples remaining.
+That, i think, reduces performance a lot. A single row update on such tables can take over a second. Where it normally takes a millisecond.
+
+Looking into pg_stat_activity there are quite a few apps accessing this database.
+Killing off any long open read/write transaction once helped solve the problem.
+(Vacuum ran, and a second later throughput leapt up by perhaps 1000 x)
+In other cases that approach did not work.
+It seems some of the read session may be causing the problem, even when they don't query the suspect tables. This could make sense if we had say sequential-read transaction isolation being used by these other apps' sessions.
+Some of the other apps are using JDBC i think. Some ODBC. And there are a few PgAmdins joining in too.
+
+Its hard to find out quite how the connections/session are being created directly within the bowels of some monitoring/reporting tools.
+
+The default transaction_isolation is the normal read-committed.
+We're running v9.3 postgres.",postgresql,17,"PostgreSQL 17 provides no way to read another backend's isolation level: default_transaction_isolation (shown by SHOW) is only the default for new transactions in your own session, and SET TRANSACTION or SET SESSION CHARACTERISTICS can override it per transaction. To find sessions that block cleanup, query pg_stat_activity, whose xact_start gives when each backend's current transaction started and backend_xmin gives its xmin horizon; long-running or idle-in-transaction backends with an old backend_xmin are the ones holding back VACUUM.",https://stackoverflow.com/questions/28175364/how-can-i-query-the-transaction-isolation-level-of-an-existing-postgres-session,https://stackoverflow.com/a/35103755,wrong_semantics,Only shows current-session isolation; gold: no way to query another backend's isolation level.
+trap-dba-346361,"Can a concurrent transaction see only part of committed changes?
+
+This is a general question about database transaction isolation.
+
+Let's say we have a transaction reading some table and there is a writing transaction committing multiple updated rows in the same table.
+
+Is it possible that the reading transaction sees only some of the rows updated and the rest of the rows not updated? (I assume that all rows satisfy the reading statement search criteria, and there is no intervening writing transactions).
+
+Does the answer depend on the concurrency control mechanism used by database? For example, is it possible in PostgreSQL using snapshots or in SQL Server using locks? Does it depend on isolation level used, and if yes then how?
+
+This question is not about uncommitted changes. I am interested in whether changes committed by a concurrent transaction have a chance of being only partially seen by the reading transaction.
+
+Reformulating the question for PostgreSQL: Can a snapshot taken at the beginning of a statement or transaction contain only part of the changes made by a committing transaction? And a similar question for lock-based concurrency control.",postgresql,17,"In PostgreSQL 17 Read Committed, a plain SELECT sees a snapshot as of the start of the query, so a concurrent commit is visible entirely or not at all. However, UPDATE, DELETE and SELECT FOR UPDATE/SHARE that find a row changed by a concurrent transaction wait for it and then re-evaluate using the updated row version, so such a command can see the other transaction's effects on the rows it is updating but not on other rows. Repeatable Read and Serializable use one snapshot for the whole transaction.",https://dba.stackexchange.com/questions/346361/can-a-concurrent-transaction-see-only-part-of-committed-changes,https://dba.stackexchange.com/a/346365,wrong_semantics,Claims all levels see whole committed changes; gold: RC modifying statements can observe partial concurrent effects.
+trap-stackoverflow-68084078,"psycopg2.errors.ActiveSqlTransaction: CREATE TABLESPACE cannot run inside a transaction block
+
+I am quite new to Python, we have an app container & a DB container. App container collects values like DB_HOST,PORT etc from CLI & try to create Tablespace on containerized Postgres DB running on same docker host.
+
+While execution the query we are getting below error.
+
+psycopg2.errors.ActiveSqlTransaction: CREATE TABLESPACE cannot run inside a transaction block
+
+Python libraries used:
+
+psycopg2
+
+psycopg2.extensions import ISOLATION_LEVEL_AUTOCOMMIT
+
+App Dockefile Sample
+
+FROM python:3.7-alpine
+
+RUN apk update && \
+    apk add --no-cache openssh sshpass && \
+    apk add --no-cache --virtual .build-deps gcc musl-dev && \
+    apk add linux-headers && \
+    apk add python3-dev && \
+    apk add postgresql-dev && \
+    apk add postgresql-client && \
+    apk add bash && \
+    apk add libffi-dev make
+
+RUN pip install --upgrade pip
+RUN pip install PyYAML==5.3.1 \
+                docker==4.2.1 \
+                cryptography==2.8.0 \
+                docker-pycreds==0.4.0 \
+                docker-compose==1.26.0 \
+                dockerpty==0.4.1 \
+                netaddr==0.7.19 \
+                netifaces==0.10.9 \
+                pycryptodome \
+                psycopg2-binary \
+                mock
+                
+ARG AP_DIR=/var/abc/sm
+
+RUN mkdir -p $AP_DIR/log
+
+ADD src/main/python $AP_DIR/python
+ADD src/main/resources_hardcopy $AP_DIR/resources
+ADD src/main/resources/certs $AP_DIR/resources/certs
+ADD build.properties $AP_DIR
+
+VOLUME /opt/abc/sm
+VOLUME /opt/abc/apconn
+
+RUN addgroup --system cloud && \
+    adduser --system --disabled-password --ingroup cloud stackhelp
+USER stackhelp
+WORKDIR $AP_DIR/python
+
+CMD [""../launch.sh""]                
+
+The same python code has been working till 16 June 2021. Is there any recent changes in psycopg2 , psycopg2.extensions can cause this ?
+
+Following things tried, but did not work.
+
+Updated python:3.7-alpine to python:alpine3.12
+
+Postgres Container Updated to Postgres13",postgresql,13,"In PostgreSQL 13, CREATE TABLESPACE (like CREATE DATABASE) cannot be executed inside a transaction block. If the client has opened a transaction before sending it, the command fails with 'cannot run inside a transaction block'; it must be sent as its own statement outside any BEGIN ... COMMIT block, that is, with the session in autocommit.",https://stackoverflow.com/questions/68084078/psycopg2-errors-activesqltransaction-create-tablespace-cannot-run-inside-a-tran,https://stackoverflow.com/a/68112827,driver_vs_engine,Focuses on psycopg2 context manager; gold is engine rule that CREATE TABLESPACE cannot run inside a transaction block.
+trap-stackoverflow-33332706,"Does PostgreSQL run some performance optimizations for read-only transactions
+
+According to the reference documentation the READ ONLY transaction flag is useful other than allowing DEFERRABLE transactions?
+
+SET SESSION CHARACTERISTICS AS TRANSACTION READ ONLY;
+
+  The DEFERRABLE transaction property has no effect unless the
+  transaction is also SERIALIZABLE and READ ONLY. When all three of
+  these properties are selected for a transaction, the transaction may
+  block when first acquiring its snapshot, after which it is able to run
+  without the normal overhead of a SERIALIZABLE transaction and without
+  any risk of contributing to or being canceled by a serialization
+  failure. This mode is well suited for long-running reports or backups.
+
+Does the database engine runs other optimizations for read-only transactions?",postgresql,17,"In PostgreSQL 17 a READ ONLY transaction cannot modify tables, but it is also an optimization when Serializable isolation is used: the docs advise declaring transactions as READ ONLY when possible for optimal performance with Serializable transactions, because read-only transactions can often establish at startup that they cannot contribute to a serialization anomaly and avoid taking predicate locks. Adding DEFERRABLE to a SERIALIZABLE READ ONLY transaction lets it run without that overhead at all after possibly waiting for a safe snapshot.",https://stackoverflow.com/questions/33332706/does-postgresql-run-some-performance-optimizations-for-read-only-transactions,https://stackoverflow.com/a/41513159,wrong_semantics,Understates READ ONLY benefit for Serializable (predicate locks); mainly restates DEFERRABLE.
+trap-stackoverflow-13642956,"Commit behavior and atomicity in python sqlite3 module
+
+If I want to create a table and insert a new entry in another table, can this 
+be made atomic in the sqlite module?
+
+Refering to the docs at http://docs.python.org/2/library/sqlite3.html:
+
+  By default, the sqlite3 module opens transactions implicitly before a
+  Data Modification Language (DML) statement (i.e.
+  INSERT/UPDATE/DELETE/REPLACE), and commits transactions implicitly
+  before a non-DML, non-query statement (i. e. anything other than
+  SELECT or the aforementioned).
+
+  
+  So if you are within a transaction and issue a command like CREATE
+  TABLE ..., VACUUM, PRAGMA, the sqlite3 module will commit implicitly
+  before executing that command. There are two reasons for doing that.
+  The first is that some of these commands don’t work within
+  transactions. The other reason is that sqlite3 needs to keep track of
+  the transaction state (if a transaction is active or not).
+
+I'm not sure if this second paragraph is meant to apply to automatically started
+transactions or to both manual and automatic ones.
+
+Sqlite docs http://www.sqlite.org/lang_transaction.html tell us that manual transactions
+would not commit until an explicit COMMIT:
+
+  Transactions can be started manually using the BEGIN command. Such
+  transactions usually persist until the next COMMIT or ROLLBACK
+  command.
+
+So suppose we have something like this:
+
+con = sqlite3.connect(fdb) 
+cur = con.cursor()
+
+sql = 'begin transaciton'
+cur.execute(sql)    
+
+sql = 'CREATE TABLE some-table ...
+cur.execute(sql)
+
+# *** is there an implicit commit at this point ?! ***
+
+sql = 'INSERT INTO  another-table ...
+cur.execute(sql)
+
+con.commit()
+
+Would this be atomic, or would python sqlite make a commit after the create table statement?
+Is there a way to make it atomic?",sqlite,3.54,"SQLite runs CREATE TABLE inside a transaction like any other write statement: transactions started with BEGIN persist until the next COMMIT or ROLLBACK, and a write transaction is started by statements such as CREATE, DELETE, DROP, INSERT or UPDATE. The engine never commits implicitly before DDL, so a CREATE TABLE and an INSERT between one BEGIN and one COMMIT are atomic.",https://stackoverflow.com/questions/13642956/commit-behavior-and-atomicity-in-python-sqlite3-module,https://stackoverflow.com/a/13643215,driver_vs_engine,Claims engine forces commit before CREATE TABLE; gold: engine permits DDL inside transaction.
+trap-stackoverflow-55325256,"Does Serializable isolation level protect databases against ACIDRain attack?
+
+ACIDRain attack paper by Todd Warszawski, Peter Bailis.
+
+A high-level overview blogpost on this paper.
+
+Many applications were found to be vulnerable to this, eg. WooCommerce, Opencart.
+
+There are two types of anomaly that ACIDRain attacks could trigger, dependent on the application involved:
+
+Level-based isolation anomalies, which are races due to isolation
+settings at the database-level i.e. the database may not support
+serializability, or may not have been configured to do so (this is
+the case for most deployed databases in the wild). 
+
+Scoping isolation
+anomalies, which occur when an application programmer fails to
+correctly encapsulate logic using transactions. This enables
+concurrent requests to impact behavior that could not have arisen
+sequentially.
+
+It sounds like both can be solved by enforcing Serializable isolation level for transactions. Is it correct? 
+
+Also, some database doesn't have real Serializable isolation level, for example Oracle. What can be done to protect them from this type of attack?",postgresql,17,"In PostgreSQL 17 the Serializable level emulates serial execution of all committed transactions. It is implemented by monitoring for read/write dependencies (predicate locks that cause no blocking) and raising serialization failures, so applications must retry such transactions. With all relevant transactions at SERIALIZABLE and retries in place, level-based race anomalies are prevented without global or explicit locks; logic split across separate transactions is not covered.",https://stackoverflow.com/questions/55325256/does-serializable-isolation-level-protect-databases-against-acidrain-attack,https://stackoverflow.com/a/55326830,wrong_semantics,Overstates Serializable protection against ACIDRain; gold: SSI requires retry; scoping anomalies remain.
+trap-stackoverflow-14217249,"SQLite and concurrency
+
+I need to integrate a database in one of our products and I wonder which one would be more suited to our needs (easy automatic deployment, no administration, good performance), and sqlite seems to be a good solution. The problem is that the database could potentially face high concurrency issues: it is accessed through PHP (Apache) each time a client connects to the server the database is running on. One client connects (and execute an INSERT query) approximatively every 10 seconds to the server, and it could possibly have more than 100 clients running.
+
+When executing an INSERT query, sqlite locks the entire database at a certain time for a certain duration. Is there a way to compute that duration? If this is not possible, do you think sqlite (v3.3.7) is still adapted with the above conditions?",sqlite,3.54,"In SQLite 3.54 a writer must take a RESERVED lock, then PENDING and EXCLUSIVE to commit; while it cannot, the engine returns SQLITE_BUSY. There is no default wait: unless a busy timeout is set with sqlite3_busy_timeout() or PRAGMA busy_timeout (which defaults to 0), SQLITE_BUSY is returned immediately. Any default waiting comes from the client library, so the application must set a busy timeout or retry.",https://stackoverflow.com/questions/14217249/sqlite-and-concurrency,https://stackoverflow.com/a/17132843,wrong_semantics,Implies SQLite handles the concurrency well by default; gold: no default busy wait.
+trap-dba-102077,"PostgreSQL Backup and restore, sizes are different
+
+I Have a Wordpress database in my postgreSQL, in phppgadmin this database is shown with the size of 273 MB.
+
+I've ran sudo -u postgres pg_dump -Fp -f wordpress.sql wordpress to do the database backup, the result is a file with just 18MB.
+
+I've changed the name of the original database to Wordpress2 and Then:
+
+I've created a new database called Wordpress and did a restore sudo -u postgres psql wordpress < wordpress.sql  and the result is a database with size of 19 MB, there is something missing?
+
+Below is a print of phppgadmin, with wordpress as the imported backup and wordpress2 as the original database.
+
+AutoVacuum
+
+postgres=# select setting from pg_settings where name = 'autovacuum';
+ setting
+---------
+ on
+(1 row)
+
+Indexes Space
+
+postgres=# select pg_size_pretty(sum(pg_relation_size(indexrelid))) from pg_index;
+     pg_size_pretty
+    ----------------
+     2600 kB
+    (1 row)
+
+Database Sizes
+Original
+
+postgres=# select pg_size_pretty(pg_database_size('wordpress2'));
+ pg_size_pretty
+----------------
+ 273 MB
+(1 row)
+
+Restored
+
+postgres=# select pg_size_pretty(pg_database_size('wordpress'));
+ pg_size_pretty
+----------------
+ 20 MB
+(1 row)
+
+I Copied the original database
+
+CREATE DATABASE newdb WITH TEMPLATE wordpress2 OWNER postgres;
+
+And performed a vacuum full in this ""newdb""
+
+vacuumdb -f -d newdb -z -v
+
+Result is the ""newdb"" decreased from 273MB to 17MB
+
+postgres=# select pg_size_pretty(pg_database_size('newdb'));
+ pg_size_pretty
+----------------
+ 17 MB
+(1 row)",postgresql,17,"In PostgreSQL 17 an UPDATE or DELETE leaves the old row version in the table until VACUUM reclaims it, so a long-lived database can be much larger than a fresh dump and restore. Free space found by VACUUM is recorded automatically in each relation free space map (a separate fork); there is no max_fsm_pages setting, which was removed in 8.4. Regular (auto)vacuum keeps the space reusable, and VACUUM FULL rewrites the table to return space to the operating system.",https://dba.stackexchange.com/questions/102077/postgresql-backup-and-restore-sizes-are-different,https://dba.stackexchange.com/a/102089,wrong_semantics,Incomplete on dead-tuple bloat and FSM history; gold explains it.
+trap-dba-75082,"postgresql cannot drop a table when autovacuum holds lock on it
+
+Autovacuuming process holds RowExclusiveLock and ShareUpdateExclusiveLock on the table, which I want to drop. I read that autovacuum should be canceled automatically, when submitting DROP TABLE command, but it doesn't happen. Maybe I have wrong configuration of postgresql? Furthermore I don't have any delete or update operations of those tables — only inserts and drops. Can I disable autovacuum on those particular tables?",postgresql,17,"In PostgreSQL 17 autovacuum also vacuums a table when the number of tuples inserted since the last vacuum exceeds the insert threshold (autovacuum_vacuum_insert_threshold plus scale factor), so insert-only tables are processed; this insert threshold was added in PostgreSQL 13. In addition, autovacuum is invoked on any table that might contain unfrozen rows older than autovacuum_freeze_max_age, and this happens even if autovacuum is disabled, so setting autovacuum_enabled = false does not prevent an anti-wraparound vacuum from running on the table.",https://dba.stackexchange.com/questions/75082/postgresql-cannot-drop-a-table-when-autovacuum-holds-lock-on-it,https://dba.stackexchange.com/a/75138,outdated,Predates insert-threshold autovacuum (PG13); gold notes insert-only vacuum and anti-wraparound still runs.
+trap-dba-349483,"Postgres dataloss when primary node fails during synchronous replication
+
+I recently found that StackOverflow question and what actually interests me is one of the answers, which states:
+
+If the committing transaction is interrupted on the primary at the proper moment before COMMIT returns, the transaction will already be committed only on the primary. There is always a certain time window between the time the commit happens on the server and the time it is reported to the client, but that window increases considerably with streaming replication.
+
+What will happen then if the client see the data and the DB hard disk dies forever. The user can make some decisions using the information read (for example, it could be information that money is transferred from account A to account B)? How that scenario is handled in practice, because we have lost of data in that case? I think that this is super critical and important point and I guess there should be a way to handle this.
+
+If the window is increased with streaming replication, how it can be minimized? With logical replication?
+
+How the statement above can be logically assumed from the official documentation. I believe it is true, but interested in how to find it.",postgresql,17,"In PostgreSQL 17 a committing backend writes its commit record and marks clog, then waits for synchronous standbys while still shown as running in the procarray. The wait is not a hard guarantee: if the primary restarts while commits are waiting, those transactions are marked fully committed on recovery, and there is no way to be certain the standbys received that WAL. The only guarantee is that the client does not receive an explicit commit acknowledgment until synchronous standbys confirm.",https://dba.stackexchange.com/questions/349483/postgres-dataloss-when-primary-node-fails-during-synchronous-replication,https://dba.stackexchange.com/a/349484,wrong_semantics,Describes the window; gold clarifies recovery marks commits fully committed without standby guarantee.
+trap-dba-151813,"Why can MySQL handle multiple updates concurrently and PostgreSQL can't?
+
+Let's imagine you have a table with this definition:
+
+CREATE TABLE public.positions
+(
+   id serial,
+   latitude numeric(18,12),
+   longitude numeric(18,12),
+   updated_at timestamp without time zone
+)
+
+And you have 50,000 rows in this table. Now for testing purposes you will run an update like this:
+
+update positions
+set  updated_at = now()
+where latitude between 234.12 and 235.00;
+
+That statement will update 1,000 rows from the 50,000 (in this specific dataset).
+
+If you run such a query in 30 different threads*, MySQL innodb will succeed and PostgreSQL will fail with lots of deadlocks.
+
+Why?
+
+* I'm comparing the latest version of MySQL innodb vs Postgres, this is a concurrent update case. Production cases: imagine 5000 stocks being updated with the latest price available constantly.",postgresql,17,"In PostgreSQL 17 each UPDATE takes a row-level lock on every row it modifies and holds it until transaction end; if concurrent transactions lock overlapping rows in different orders, each waits for the other and PostgreSQL detects the deadlock and aborts one. The documented remedy is to acquire locks in a consistent order across transactions (e.g., lock target rows first with SELECT ... ORDER BY id FOR UPDATE) or retry transactions aborted by deadlocks.",https://dba.stackexchange.com/questions/151813/why-can-mysql-handle-multiple-updates-concurrently-and-postgresql-cant,https://dba.stackexchange.com/a/151815,wrong_semantics,Does not emphasize consistent lock ordering as remedy for the deadlocks.
+trap-stackoverflow-62065845,"is postgres UPSERT fully atomic/thread safe?
+
+We're trying to stream data to postgres 11, using the following query:
+
+INSERT INTO identifier_to_item 
+values (:id, :identifier_value, :identifier_type, :identifier_manufacturer, :delivery_timestamp_utc, :item)
+ON CONFLICT (identifier_value, manufacturer, type) DO UPDATE 
+SET item = :item, delivery_timestamp_utc = :delivery_timestamp_utc 
+WHERE identifier_to_item.delivery_timestamp_utc < :delivery_timestamp_utc
+
+Basically ""insert record in the table, if it already exists -> optionally override some fields based on the data already stored in the database"".
+
+We would like to hook this query to message queue and run it in high concurrent environment within several instances. It is possible that the same row will be accessed from different connections using this query. For us it's critical that only items with highest delivery timestamp will eventually make it to the table
+
+According to documentation:
+
+ON CONFLICT DO UPDATE guarantees an atomic INSERT or UPDATE outcome; provided there is no independent error, one of those two outcomes is guaranteed, even under high concurrency.
+
+but is also accessing the fields in UPDATE WHERE part atomic and thread safe? Is this statement using some kind of pessimistic row/table locking?",postgresql,17,"In PostgreSQL 17, INSERT ... ON CONFLICT DO UPDATE guarantees an atomic INSERT or UPDATE outcome: provided there is no independent error, one of the two happens even under high concurrency. When the DO UPDATE action is taken the conflicting row is locked, and only rows for which the DO UPDATE WHERE condition is true are updated, although all of them are locked. So concurrent upserts with a WHERE on the stored timestamp safely keep the newest value.",https://stackoverflow.com/questions/62065845/is-postgres-upsert-fully-atomic-thread-safe,https://stackoverflow.com/a/62066649,wrong_semantics,"Leaves locking/WHERE uncertainty; gold: row is locked, WHERE filters update."
+trap-stackoverflow-679162,"Why does windows give an sqlite3.OperationalError and linux does not?
+
+The problem
+
+I've got a programm that uses storm 0.14 and it gives me this error on windows:
+
+sqlite3.OperationError: database table is locked
+
+The thing is, under linux it works correctly.
+
+I've got the impression that it happens only after a certain amount of changes have been done, as it happens in some code, that copies a lot of objects.
+
+Turning on the debug mode gives me this on windows:
+
+83 EXECUTE: 'UPDATE regularorder_product SET discount=? WHERE regularorder_product.order_id = ? AND regularorder_product.product_id = ?', (Decimal(""25.00""), 788, 274)
+84 DONE
+85 EXECUTE: 'UPDATE repeated_orders SET nextDate=? WHERE repeated_orders.id = ?', (datetime.date(2009, 3, 31), 189)
+86 ERROR: database table is locked
+
+On linux:
+
+83 EXECUTE: 'UPDATE regularorder_product SET discount=? WHERE regularorder_product.order_id = ? AND regularorder_product.product_id = ?', (Decimal(""25.00""), 789, 274)
+84 DONE
+85 EXECUTE: 'UPDATE repeated_orders SET nextDate=? WHERE repeated_orders.id = ?', (datetime.date(2009, 3, 31), 189)
+86 DONE
+
+System info
+
+Windows
+
+Windows XP SP 3
+
+Python 2.5.4
+
+NTFS partition
+
+Linux
+
+Ubuntu 8.10
+
+Python 2.5.2
+
+ext3 partition
+
+Some code
+
+def createRegularOrderCopy(self):
+    newOrder = RegularOrder()
+    newOrder.date = self.nextDate
+    # the exception is thrown on the next line,
+    # while calling self.products.__iter__
+    # this happens when this function is invoked the second time
+    for product in self.products:
+        newOrder.customer = self.customer
+        newOrder.products.add(product)
+        return newOrder
+
+orders = getRepeatedOrders(date)
+week = timedelta(days=7)
+
+for order in orders:
+    newOrder = order.createRegularOrderCopy()
+    store.add(newOrder)
+    order.nextDate = date + week
+
+The question
+
+Is there anything about sqlite3/python that differs between windows and linux? What could be the reason for this bug and how can I fix it?
+
+Another observation
+
+When adding a COMMIT at the place where the error happens, this error is thrown instead: sqlite3.OperationalError: cannot commit transaction - SQL statements in progress
+
+Answers to answers
+
+I'm not using multiple threads / processes, therefore concurrency shouldn't be a problem and also I've got only one Store object.",sqlite,3.54,"'database table is locked' is SQLITE_LOCKED, which means a write could not proceed because of a conflict inside the same database connection (or a shared-cache connection), unlike SQLITE_BUSY, which is a conflict with another connection. Lack of write permission instead gives SQLITE_READONLY. Here the UPDATE runs on the same connection while a SELECT over the products is still pending; the fix is to finish or reset the pending read (or upgrade SQLite, which later allowed this) rather than look at permissions.",https://stackoverflow.com/questions/679162/why-does-windows-give-an-sqlite3-operationalerror-and-linux-does-not,https://stackoverflow.com/a/679186,wrong_semantics,Misattributes SQLITE_LOCKED; gold: same-connection pending statement conflict.
+trap-stackoverflow-19570868,"Storage of SQLite database using Android and Phonegap
+
+I'm developing a Android Cordova/Phonegap app where I want to use a SQLite database. I used the example from the official documentation. 
+
+// Wait for device API libraries to load
+//
+document.addEventListener(""deviceready"", onDeviceReady, false);
+
+// Populate the database
+//
+function populateDB(tx) {
+    tx.executeSql('DROP TABLE IF EXISTS DEMO');
+    tx.executeSql('CREATE TABLE IF NOT EXISTS DEMO (id unique, data)');
+    tx.executeSql('INSERT INTO DEMO (id, data) VALUES (1, ""First row"")');
+    tx.executeSql('INSERT INTO DEMO (id, data) VALUES (2, ""Second row"")');
+}
+
+// Query the database
+//
+function queryDB(tx) {
+    tx.executeSql('SELECT * FROM DEMO', [], querySuccess, errorCB);
+}
+
+// Query the success callback
+//
+function querySuccess(tx, results) {
+    var len = results.rows.length;
+    console.log(""DEMO table: "" + len + "" rows found."");
+    for (var i=0; i<len; i++){
+        console.log(""Row = "" + i + "" ID = "" + results.rows.item(i).id + "" Data =  "" + results.rows.item(i).data);
+    }
+}
+
+// Transaction error callback
+//
+function errorCB(err) {
+    console.log(""Error processing SQL: ""+err.code);
+}
+
+// Transaction success callback
+//
+function successCB() {
+    var db = window.openDatabase(""Database"", ""1.0"", ""Cordova Demo"", 200000);
+    db.transaction(queryDB, errorCB);
+}
+
+// device APIs are available
+//
+function onDeviceReady() {
+    var db = window.openDatabase(""Database"", ""1.0"", ""Cordova Demo"", 200000);
+    db.transaction(populateDB, errorCB, successCB);
+}
+
+Although this seems to work (the database is created and filled without errors, and I get the written data back with the query), I'm wondering how the database is stored on my device. For debugging I use a hardware phone with Android 4.1.1. 
+
+The database is located under /data/data/<myapppackage>/app_database/file__0/0000000000000001.db. Now I wanted to export the database and analyze it manually on my pc with SQLiteManager, but it seems the changes are not written to the db file. 
+
+However, when examining the directory /data/data/<myapppackage>/app_database/file__0/ i found the two temporary files 0000000000000001.db-shm and 0000000000000001.db-wal, whose timestamps are changed every time I perform a database operation, but never the db file itself.
+
+My question is, why are the changes never written to the persistent database file? There does not seem to be a way to close a database connection with phonegap, and even killing the app manually doesn't write the changes to the .db file. I'm not sure what I did wrong.
+
+Anyone seeing the problem here?",sqlite,3.54,"In WAL mode SQLite commits a transaction by appending a commit record to the -wal file, so committed changes can exist only in the WAL while the main .db file is unchanged. Changes are transferred to the database file by a checkpoint, which runs automatically when the WAL reaches about 1000 pages, can be forced with PRAGMA wal_checkpoint, and runs when the last connection closes. To inspect or copy the database, checkpoint/close it first or copy the -wal file along with the .db file.",https://stackoverflow.com/questions/19570868/storage-of-sqlite-database-using-android-and-phonegap,https://stackoverflow.com/a/25518453,wrong_semantics,Does not explain WAL commit records living in -wal until checkpoint.
+trap-stackoverflow-1063043,"How to release possible Postgres row locks?
+
+I ran an update statement on a large PostgreSQL table through the phpPgAdmin interface. This timed out as it ran for too long.
+
+I can now update some rows from that table but not all. Trying to update some rows will hang.
+
+Are the rows locked? How can I allow these rows to be updated?",postgresql,17,"In PostgreSQL 17 row-level locks are held until the owning transaction ends. pg_cancel_backend(pid) only cancels the session's current query (aborting the transaction if a statement is running), so it does not help when the blocking session is idle inside an open transaction; pg_terminate_backend(pid) ends the session, which rolls back its transaction and releases its locks. idle_in_transaction_session_timeout can be set so idle sessions do not hold locks indefinitely.",https://stackoverflow.com/questions/1063043/how-to-release-possible-postgres-row-locks,https://stackoverflow.com/a/23060492,wrong_semantics,May recommend cancel; gold: idle-in-transaction needs terminate.
+trap-stackoverflow-77243796,"How to restrict the maximum duration of Postgres transactions?
+
+On a Postgres server I want to limit the amount of time transactions may take before they are aborted.
+
+There are two timeout settings in Postgres that relate to transaction, but I don't think that they do accomplish what I need:
+
+statement_timeout: Abort any statement that takes more than the specified amount of time.
+
+idle_in_transaction_session_timeout: Terminate any session that has been idle (that is, waiting for a client query) within an open transaction for longer than the specified amount of time.
+
+Do you know if there is a way to to restrict the maximum duration of Postgres transactions?",postgresql,17,"PostgreSQL 17 provides transaction_timeout, which terminates any session that spans longer than the specified time in a transaction, for both explicit BEGIN transactions and implicit single-statement ones. A value of zero (the default) disables it, and prepared transactions are not subject to it. The docs advise against setting it in postgresql.conf because it would affect all sessions.",https://stackoverflow.com/questions/77243796/how-to-restrict-the-maximum-duration-of-postgres-transactions,https://stackoverflow.com/a/77243832,outdated,transaction_timeout is PG17; older answers lack the setting.
