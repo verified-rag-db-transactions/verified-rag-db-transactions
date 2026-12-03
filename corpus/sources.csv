@@ -132,6 +132,7 @@ sqlite-docs-3.54.1-c3ref_busy_handler.html,sqlite,3.54.1,doc,https://sqlite.org/
 sqlite-docs-3.54.1-lang_createtrigger.html,sqlite,3.54.1,doc,https://sqlite.org/lang_createtrigger.html,live-html,Public domain
 sqlite-docs-3.54.1-lang_conflict.html,sqlite,3.54.1,doc,https://sqlite.org/lang_conflict.html,live-html,Public domain
 sqlite-docs-3.54.1-cli.html,sqlite,3.54.1,doc,https://sqlite.org/cli.html,live-html,Public domain
+sqlite-docs-3.54.1-lang_upsert.html,sqlite,3.54.1,doc,https://sqlite.org/lang_upsert.html,live-html,Public domain
 sqlite-license-all-copyright,sqlite,all,doc,https://sqlite.org/copyright.html,live-html,Public domain
 pg-source-17-access_transam_xact.c,postgresql,17,code,https://github.com/postgres/postgres/blob/REL_17_12/src/backend/access/transam/xact.c,702b3dc86d35bcc08c8e23cffa3c4d9fe9d32c85,PostgreSQL License
 pg-source-17-access_transam_README,postgresql,17,code,https://github.com/postgres/postgres/blob/REL_17_12/src/backend/access/transam/README,702b3dc86d35bcc08c8e23cffa3c4d9fe9d32c85,PostgreSQL License
