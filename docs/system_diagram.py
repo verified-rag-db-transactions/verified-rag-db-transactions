@@ -79,11 +79,11 @@ box(40, Y, 230, BH, "A", "Sources", [
 box(300, Y, 220, BH, "A", "Collect", [
     "fetch_docs · fetch_source", "fetch_stackexchange", "URL, commit, author,", "license kept per file"], tag="A1–A3")
 box(550, Y, 190, BH, "A", "Frozen snapshot", [
-    "data/raw/ (committed)", "253 files", "same bytes for everyone"])
+    "data/raw/ (committed)", "256 files", "same bytes for everyone"])
 box(770, Y, 200, BH, "A", "Chunk + tag", [
-    "10,479 chunks", "docs 2,011 · code 4,818", "Stack Exchange 3,650", "url · system · version", "license · author"], tag="A4")
+    "10,559 chunks", "docs 2,091 · code 4,818", "Stack Exchange 3,650", "url · system · version", "license · author"], tag="A4")
 box(1000, Y, 220, BH, "A", "Index", [
-    "BM25 (shared tokenizer)", "bge-base-en-v1.5", "10,479 × 768 embeddings", "meta.json hashes: refuse", "  a stale index"], tag="A5")
+    "BM25 (shared tokenizer)", "bge-base-en-v1.5", "10,559 × 768 embeddings", "meta.json hashes: refuse", "  a stale index"], tag="A5")
 box(1250, Y, 210, BH, "C", "Test sets", [
     "trap set 82 · general 124", "held out of the index", "harness (C4–C6): LLM", "  judge, order swapped,", "  bootstrap CIs"], tag="C1–C6")
 for x1, x2 in ((270, 300), (520, 550), (740, 770), (970, 1000)):
@@ -105,7 +105,7 @@ box(510, 385, 330, 300, "B", "Answer pipeline", [
     "  3 rules: valid [n], right system", "  4 LLM check each claim: supported,", "     system_match, engine_not_driver",
     "  5 fail → rewrite query, retry ≤ 2", "     (90 s budget per question)", "same output shape in both modes"], tag="B1–B2")
 box(875, 385, 245, 225, "A", "Hybrid retriever", [
-    "system filter first", "BM25 top 50", "+ dense top 50", "RRF fusion (k = 60)", "MiniLM cross-encoder",
+    "system / version filter", "BM25 top 50", "+ dense top 50", "RRF fusion (k = 60)", "MiniLM cross-encoder",
     "  rerank top 30 → top k"], tag="A5")
 box(235, 715, 605, 115, "D", "Query log (JSONL)", [
     "tokens in / out · retrieval, LLM and total latency", "GPU-seconds · estimated cost · invalid citations",

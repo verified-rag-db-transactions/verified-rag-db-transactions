@@ -22,14 +22,14 @@
 <rect x="550" y="88" width="190" height="165" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="562" y="112" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="start">Frozen snapshot</text>
 <text x="562" y="136" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">data/raw/ (committed)</text>
-<text x="562" y="155" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">253 files</text>
+<text x="562" y="155" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">256 files</text>
 <text x="562" y="174" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">same bytes for everyone</text>
 <rect x="770" y="88" width="200" height="165" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="782" y="112" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="start">Chunk + tag</text>
 <rect x="932" y="97" width="30" height="20" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
 <text x="947.0" y="111" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">A4</text>
-<text x="782" y="136" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">10,479 chunks</text>
-<text x="782" y="155" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">docs 2,011 · code 4,818</text>
+<text x="782" y="136" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">10,559 chunks</text>
+<text x="782" y="155" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">docs 2,091 · code 4,818</text>
 <text x="782" y="174" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">Stack Exchange 3,650</text>
 <text x="782" y="193" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">url · system · version</text>
 <text x="782" y="212" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">license · author</text>
@@ -39,7 +39,7 @@
 <text x="1197.0" y="111" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">A5</text>
 <text x="1012" y="136" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">BM25 (shared tokenizer)</text>
 <text x="1012" y="155" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">bge-base-en-v1.5</text>
-<text x="1012" y="174" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">10,479 × 768 embeddings</text>
+<text x="1012" y="174" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">10,559 × 768 embeddings</text>
 <text x="1012" y="193" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">meta.json hashes: refuse</text>
 <text x="1024" y="212" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">a stale index</text>
 <rect x="1250" y="88" width="210" height="165" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="1.6"/>
@@ -92,7 +92,7 @@
 <text x="887" y="409" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="start">Hybrid retriever</text>
 <rect x="1082" y="394" width="30" height="20" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
 <text x="1097.0" y="408" font-size="11" font-weight="bold" fill="#2563eb" text-anchor="middle">A5</text>
-<text x="887" y="433" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">system filter first</text>
+<text x="887" y="433" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">system / version filter</text>
 <text x="887" y="452" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">BM25 top 50</text>
 <text x="887" y="471" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">+ dense top 50</text>
 <text x="887" y="490" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">RRF fusion (k = 60)</text>
