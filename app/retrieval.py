@@ -1,8 +1,9 @@
-"""Placeholder retriever: BM25 over the A4 chunks.
+"""Retrievers for the app.
 
-This stands in for the hybrid index (A5: BM25 + bge-base + cross-encoder) so the
-front end can run end to end now. Anything with the same `search` signature can
-replace it.
+load_retriever() returns the hybrid retriever of A5 (corpus/hybrid_retriever.py: BM25 + bge-base +
+cross-encoder) when its index is next to the chunks (data/index/ beside data/chunks/, made by
+corpus/prepare_data.py or corpus/build_index.py), and plain BM25 over the chunks otherwise, so the
+app and the offline tests still run without the index and the models.
 
 The tokenizer and the passage text come from corpus/hybrid_retriever.py, so BM25 here
 and the BM25 stage of the hybrid retriever cannot drift apart. That module needs only
@@ -18,6 +19,17 @@ from rank_bm25 import BM25Okapi
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "corpus"))
 from hybrid_retriever import passage_text as index_text  # noqa: E402
 from hybrid_retriever import tokenize  # noqa: E402
+
+PG_VERSIONS = ("13", "15", "17")
+
+
+def load_retriever(chunks_path):
+    """(retriever, name): the hybrid retriever if the A5 index is next to the chunks, else BM25."""
+    chunks_path = Path(chunks_path)
+    if (chunks_path.parent.parent / "index" / "meta.json").exists():
+        from hybrid_retriever import HybridRetriever  # imports torch, so only when the index is there
+        return HybridRetriever.from_file(chunks_path), "hybrid"
+    return BM25Retriever.from_file(chunks_path), "bm25"
 
 
 def load_chunks(path):
@@ -36,10 +48,12 @@ class BM25Retriever:
     def from_file(cls, path):
         return cls(load_chunks(path))
 
-    def search(self, query, k=6, system=None):
+    def search(self, query, k=6, system=None, version=None):
         """Top-k chunks for the query as dicts with an added `retrieval_score`.
 
         system: None, "postgresql" or "sqlite". Chunks tagged "both" match either.
+        version: None, or "13", "15" or "17": PostgreSQL doc and code chunks of other versions are
+        left out, as in HybridRetriever.search (Stack Exchange answers have no version and stay).
         """
         q = tokenize(query)
         scores = self.bm25.get_scores(q)
@@ -49,6 +63,8 @@ class BM25Retriever:
         for i in order:
             c = self.chunks[i]
             if system and c["system"] not in (system, "both"):
+                continue
+            if version and c["system"] == "postgresql" and c.get("version") not in (None, version):
                 continue
             # BM25 idf can be <= 0 for very common words, so require a shared word instead of score > 0.
             if not q & self.token_sets[i]:

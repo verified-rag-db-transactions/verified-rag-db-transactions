@@ -14,6 +14,7 @@ import pipeline  # noqa: E402
 import render  # noqa: E402
 import telemetry  # noqa: E402
 from llm import LLMResult  # noqa: E402
+import retrieval  # noqa: E402
 from retrieval import BM25Retriever  # noqa: E402
 
 
@@ -72,7 +73,7 @@ def test_logged_answer_writes_one_record(tmp_path):
     rec = json.loads(log.read_text())
     assert rec["total_tokens"] == 120 and rec["gpu_s"] == 1.5 and rec["n_cited"] == 1
     assert rec["cited_chunk_ids"] == ["pg-iso"] and not rec["cold_start_suspected"]
-    assert rec["est_cost_usd"] == pytest.approx(1.5 * 1.4 / 3600, abs=1e-6)
+    assert rec["est_cost_usd"] == pytest.approx(1.5 * 1.42 / 3600, abs=1e-6)
     assert out["log"]["query_id"] == rec["query_id"]
 
 
@@ -159,3 +160,58 @@ def test_bm25_text_is_the_hybrid_retrievers():
               symbols=["ExecVacuum"])
     assert retrieval.tokenize(retrieval.index_text(c)) == ["t", "notes", "execvacuum", "vacuum", "cannot",
                                                            "run", "inside", "a", "transaction", "block"]
+
+
+def test_bm25_version_filter_drops_other_pg_versions_only():
+    chunks = [chunk("pg13", "postgresql", "isolation level default", version="13"),
+              chunk("pg17", "postgresql", "isolation level default", version="17"),
+              chunk("se", "postgresql", "isolation level answer", source_type="stackexchange", version=None),
+              chunk("sq", "sqlite", "isolation level sqlite", version="3.54.1")]
+    ids = [c["chunk_id"] for c in BM25Retriever(chunks).search("isolation level", k=10, version="13")]
+    assert sorted(ids) == ["pg13", "se", "sq"]
+
+
+def test_answer_passes_version_and_log_records_it(tmp_path):
+    seen = {}
+
+    class Spy(BM25Retriever):
+        def search(self, query, k=6, system=None, version=None):
+            seen["version"] = version
+            return super().search(query, k=k, system=system, version=version)
+
+    log = tmp_path / "q.jsonl"
+    telemetry.logged_answer(lambda q, **kw: pipeline.answer(q, Spy(CHUNKS), FakeLLM("x [1]"), **kw),
+                            "default isolation", system="postgresql", version="17", path=log)
+    assert seen["version"] == "17" and json.loads(log.read_text())["version_filter"] == "17"
+
+
+def test_logged_answer_without_version_does_not_pass_it(tmp_path):
+    # An answer_fn without a version argument (e.g. an older pipeline) still works.
+    def fn(q, system=None, k=6):
+        return pipeline.answer(q, BM25Retriever(CHUNKS), FakeLLM("x [1]"), system=system, k=k)
+    telemetry.logged_answer(fn, "default isolation", path=tmp_path / "q.jsonl")
+
+
+@pytest.mark.parametrize("llm_s, completion_tokens, cold", [
+    (31.5, 512, False),   # a long warm answer (measured: 512 tokens in 31.5 s)
+    (58.0, 512, False),   # the same answer during a burst of 16 requests
+    (25.0, 10, False),
+    (180.0, 512, True),   # waited ~2.5 min for the GPU to start
+    (160.0, 20, True),
+])
+def test_cold_start_allows_for_decoding_time(llm_s, completion_tokens, cold):
+    assert telemetry.cold_start_suspected(llm_s, completion_tokens) is cold
+
+
+def test_query_log_stdout(tmp_path, capsys, monkeypatch):
+    monkeypatch.setenv("QUERY_LOG_STDOUT", "1")
+    telemetry.write({"query_id": "abc"}, tmp_path / "q.jsonl")
+    assert capsys.readouterr().out == 'query_log {"query_id": "abc"}\n'
+
+
+def test_load_retriever_falls_back_to_bm25_without_index(tmp_path):
+    path = tmp_path / "chunks" / "chunks.jsonl"
+    path.parent.mkdir()
+    path.write_text("".join(json.dumps(c) + "\n" for c in CHUNKS))
+    r, name = retrieval.load_retriever(path)
+    assert name == "bm25" and isinstance(r, BM25Retriever)

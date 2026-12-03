@@ -98,9 +98,10 @@ def invalid_numbers(text, n_sources):
     return bad
 
 
-def answer(question, retriever, llm, k=6, system=None, max_tokens=512):
+def answer(question, retriever, llm, k=6, system=None, version=None, max_tokens=512):
+    """version: None, or a PostgreSQL major version ("13", "15", "17") to retrieve from."""
     t0 = time.perf_counter()
-    hits = retriever.search(question, k=k, system=system)
+    hits = retriever.search(question, k=k, system=system, version=version)
     retrieval_s = time.perf_counter() - t0
     sources = [{**c, "n": i} for i, c in enumerate(hits, 1)]
 

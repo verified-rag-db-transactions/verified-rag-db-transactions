@@ -17,9 +17,12 @@ CHUNKS_PATH = Path(os.environ.get("CHUNKS_PATH", ROOT / "data" / "chunks" / "chu
 # Per-query log (D5).
 QUERY_LOG = Path(os.environ.get("QUERY_LOG", ROOT / "app" / "logs" / "queries.jsonl"))
 # Cost of one running Cloud Run instance (L4 + 8 vCPU + 32 GiB), Tier 1 list prices. See serving/README.md.
-INSTANCE_USD_PER_HOUR = float(os.environ.get("INSTANCE_USD_PER_HOUR", "1.4"))
-# An LLM call slower than this most likely waited for a cold start.
+INSTANCE_USD_PER_HOUR = float(os.environ.get("INSTANCE_USD_PER_HOUR", "1.42"))
+# An LLM call that took this much longer than decoding its output explains most likely waited for a
+# cold start (2.5 to 3 min). The L4 decodes about 16 to 18 tokens/s for one request; the floor below
+# is lower, so a slow but warm call (e.g. during a burst of requests) is not counted.
 COLD_START_THRESHOLD_S = float(os.environ.get("COLD_START_THRESHOLD_S", "30"))
+COLD_START_MIN_DECODE_TOK_S = float(os.environ.get("COLD_START_MIN_DECODE_TOK_S", "8"))
 
 # Public deployment: cap questions per browser session so the open page cannot run up
 # the GPU bill. 0 = no cap (local use).
