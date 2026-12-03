@@ -280,9 +280,9 @@ availableSecrets:
 
 For a local build (untested): `docker build --secret id=index_token,env=INDEX_TOKEN --build-arg INDEX_META_URL=... --build-arg INDEX_EMBEDDINGS_URL=... .` with `INDEX_TOKEN` exported.
 
-The index can also be hosted elsewhere (untested), for example in a GCS bucket: `gsutil cp data/index/meta.json data/index/embeddings.npy gs://<bucket>/index-9dd51da30c11/`, then `INDEX_URL=https://storage.googleapis.com/<bucket>/index-9dd51da30c11`, and, for a private bucket, `INDEX_TOKEN` set to an OAuth access token (`gcloud auth print-access-token`) of an account that can read the objects.
+The index can also be hosted in a GCS bucket: `gsutil cp data/index/meta.json data/index/embeddings.npy gs://<bucket>/index-9dd51da30c11/`, then `INDEX_URL=https://storage.googleapis.com/<bucket>/index-9dd51da30c11`, and, for a private bucket, `INDEX_TOKEN` set to an OAuth access token (`gcloud auth print-access-token`) of an account that can read the objects.
 
-Not tested here: the GitHub release itself, the download from `api.github.com`, the Dockerfile and `cloudbuild.yaml` excerpts, and GCS. `check_prepare.py` tests the download logic against a local server that behaves like the GitHub asset API (token required, `Accept: application/octet-stream`, a redirect to a path that rejects the token).
+Tested on Dec 3 with the release `index-9dd51da30c11` and with a private GCS bucket holding the same two files, each time with `INDEX_DOWNLOAD_ONLY=1` and an empty data dir: the GitHub release download (`INDEX_META_URL` + `INDEX_EMBEDDINGS_URL` and a token) ended with a verified index; the GCS download (`INDEX_URL`, `INDEX_TOKEN` from `gcloud auth print-access-token`, `INDEX_META_SHA256` set, empty `HF_HOME`) logged "verified, pinned by INDEX_META_SHA256, 10559 rows" in 87 s, mostly model downloads, and a second run with `HF_HUB_OFFLINE=1` skipped every step (12 s). Not tested: the Dockerfile and `cloudbuild.yaml` excerpts. `check_prepare.py` tests the download logic against a local server that behaves like the GitHub asset API (token required, `Accept: application/octet-stream`, a redirect to a path that rejects the token).
 
 ## Sources and licenses
 
