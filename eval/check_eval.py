@@ -14,6 +14,13 @@ the trap-set freeze (#45) and the general set (#46) are merged. Exits 1 if any c
              data/raw at the item's version and pinned release, and its #anchor exists
   index      no held-out question is in the built index: --index-ids (site, question_id),
              or data/chunks/chunks.jsonl when present
+  coverage   every eval item's question is in eval/eval_holdout_ids.csv
+  overlap    no question is in both eval/trap_set.csv and eval/general_set.csv
+  format     each eval set has exactly the TestItem columns, unique item_ids matching their
+             source post, a valid system / version / split / trap_type, and a gold answer
+             with citations
+  tuning     no tuning question (b_eval/sample_questions.json, corpus/sample_queries.txt)
+             shares a run of 5 words with an eval question's title
 """
 import argparse, csv, hashlib, json, os, re, sys
 
@@ -25,6 +32,12 @@ CORPUS = os.path.join(ROOT, "corpus", "stackexchange_ids.csv")
 MANIFEST = os.path.join(ROOT, "corpus", "code_manifest.csv")
 FREEZE_DOCS = ["FREEZE.md", "GENERAL_SET.md"]
 SETS = ["trap_set.csv", "general_set.csv"]
+COLUMNS = ["item_id", "question", "system", "version", "gold_answer", "gold_citations", "split",
+           "trap_type", "source_post"]   # contracts.TestItem, in order
+TRAP_TYPES = {"wrong_system", "outdated", "conflicting", "docs_vs_code", "driver_vs_engine", "wrong_semantics"}
+VERSIONS = {"postgresql": {"13", "15", "17"}, "sqlite": {"3.54"}}
+TUNING = [("b_eval/sample_questions.json", "json"), ("corpus/sample_queries.txt", "tsv")]
+NGRAM = 5
 
 
 def rel(p):
@@ -167,13 +180,131 @@ def check_index(index_ids):
     return [("PASS", f"none of {len(ids(HOLDOUT))} held-out questions is in {src} ({len(got)} questions)")]
 
 
+def eval_sets():
+    """{file name: rows} for the eval sets on this branch."""
+    return {s: items(os.path.join(EVAL, s)) for s in SETS if os.path.exists(os.path.join(EVAL, s))}
+
+
+def item_key(row):
+    """(site, question_id) from an item_id like trap-stackoverflow-123 or gen-dba-456."""
+    _, site, qid = row["item_id"].split("-", 2)
+    return site, qid
+
+
+def check_coverage():
+    sets = eval_sets()
+    if not sets or not os.path.exists(HOLDOUT):
+        return [("SKIP", "needs an eval set and " + rel(HOLDOUT))]
+    held, rows = ids(HOLDOUT), []
+    for name, rs in sets.items():
+        missing = [r["item_id"] for r in rs if item_key(r) not in held]
+        rows.append(("FAIL", f"{name}: {len(missing)} items not in {rel(HOLDOUT)}: {', '.join(missing[:10])}") if missing
+                    else ("PASS", f"{name}: all {len(rs)} items are in {rel(HOLDOUT)}"))
+    return rows
+
+
+def check_overlap():
+    sets = eval_sets()
+    if len(sets) < 2:
+        return [("SKIP", "needs both eval/trap_set.csv and eval/general_set.csv")]
+    both = {item_key(r) for r in sets["trap_set.csv"]} & {item_key(r) for r in sets["general_set.csv"]}
+    if both:
+        return [("FAIL", f"{len(both)} questions in both sets: " + ", ".join(f"{s}:{q}" for s, q in sorted(both)[:10]))]
+    return [("PASS", "no question is in both the trap set and the general set")]
+
+
+def format_problems(name, rs, header):
+    split = "trap" if name.startswith("trap") else "general"
+    probs = []
+    if header != COLUMNS:
+        probs.append(f"columns {header} != {COLUMNS}")
+    seen = set()
+    for r in rs:
+        iid = r.get("item_id", "")
+        if iid in seen:
+            probs.append(f"{iid}: duplicate item_id")
+        seen.add(iid)
+        m = re.fullmatch(r"(trap|gen)-(stackoverflow|dba)-(\d+)", iid)
+        if not m or m[1] != ("trap" if split == "trap" else "gen"):
+            probs.append(f"{iid}: item_id is not {'trap' if split == 'trap' else 'gen'}-<site>-<question id>")
+        elif m[3] not in r.get("source_post", ""):
+            probs.append(f"{iid}: source_post does not link question {m[3]}")
+        if r.get("system") not in VERSIONS:
+            probs.append(f"{iid}: system {r.get('system')!r}")
+        elif r.get("version") not in VERSIONS[r["system"]]:
+            probs.append(f"{iid}: version {r.get('version')!r} for {r['system']}")
+        if r.get("split") != split:
+            probs.append(f"{iid}: split {r.get('split')!r} in {name}")
+        if split == "trap" and r.get("trap_type") not in TRAP_TYPES:
+            probs.append(f"{iid}: trap_type {r.get('trap_type')!r}")
+        if split == "general" and r.get("trap_type"):
+            probs.append(f"{iid}: general item with trap_type {r['trap_type']!r}")
+        for col in ("question", "gold_answer", "gold_citations"):
+            if not (r.get(col) or "").strip():
+                probs.append(f"{iid}: empty {col}")
+    return probs
+
+
+def check_format():
+    rows = []
+    for name in SETS:
+        p = os.path.join(EVAL, name)
+        if not os.path.exists(p):
+            continue
+        with open(p, newline="", encoding="utf-8") as f:
+            reader = csv.DictReader(f)
+            rs = list(reader)
+            header = list(reader.fieldnames or [])
+        probs = format_problems(name, rs, header)
+        rows.append(("FAIL", f"{name}: {len(probs)} problems: " + "; ".join(probs[:5])) if probs
+                    else ("PASS", f"{name}: {len(rs)} items, columns and values valid"))
+    return rows or [("SKIP", "no eval set (eval/trap_set.csv, eval/general_set.csv) on this branch")]
+
+
+def words(text):
+    return re.findall(r"[a-z0-9_]+", text.lower())
+
+
+def ngrams(text):
+    w = words(text)
+    return {tuple(w[i:i + NGRAM]) for i in range(len(w) - NGRAM + 1)}
+
+
+def tuning_questions(path, kind):
+    if kind == "json":
+        return [q["question"] for q in json.load(open(path, encoding="utf-8"))]
+    return [line.split("\t", 1)[-1] for line in open(path, encoding="utf-8")
+            if line.strip() and not line.startswith("#")]
+
+
+def check_tuning():
+    sets = eval_sets()
+    files = [(rel_path, kind) for rel_path, kind in TUNING if os.path.exists(os.path.join(ROOT, rel_path))]
+    if not sets or not files:
+        return [("SKIP", "needs an eval set and a tuning question file ("
+                 + ", ".join(p for p, _ in TUNING) + ")")]
+    titles = {r["item_id"]: ngrams(r["question"].split("\n", 1)[0]) for rs in sets.values() for r in rs}
+    rows = []
+    for rel_path, kind in files:
+        hits = []
+        for q in tuning_questions(os.path.join(ROOT, rel_path), kind):
+            g = ngrams(q)
+            hits += [(q, iid) for iid, t in titles.items() if g & t]
+        rows.append(("FAIL", f"{rel_path}: {len(hits)} questions share {NGRAM} words with an eval title: "
+                     + "; ".join(f"{q[:50]!r} ~ {iid}" for q, iid in hits[:5])) if hits
+                    else ("PASS", f"{rel_path}: no question shares {NGRAM} words with any of {len(titles)} eval titles"))
+    return rows
+
+
 def main():
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
     ap.add_argument("--index-ids", help="CSV of (site, question_id) in the built index")
     args = ap.parse_args()
     failed = False
     for name, rows in (("hashes", check_hashes()), ("holdout", check_holdout()),
-                       ("citations", check_citations()), ("index", check_index(args.index_ids))):
+                       ("citations", check_citations()), ("index", check_index(args.index_ids)),
+                       ("coverage", check_coverage()), ("overlap", check_overlap()),
+                       ("format", check_format()), ("tuning", check_tuning())):
         for status, msg in rows:
             print(f"{status:4}  {name:9}  {msg}")
             failed |= status == "FAIL"
