@@ -1,4 +1,4 @@
-# Corpus (tasks A1-A5)
+# Corpus (tasks A1-A6)
 
 Raw sources for the transactions assistant. Scripts and source lists live here. The downloaded files are committed in `data/raw/` as one frozen snapshot, so the index and evals all use the same copy. It holds only the source files and their `_ingest_log.csv` files; run state (the Stack Exchange API cache and `_progress.json`) is gitignored, and `code_manifest.csv` records the commit and sha256 of every code file. Doc pages are fetched live and Stack Exchange answers can be edited, so a rebuild may not match it. Licenses for the data are in `data/LICENSE`.
 
@@ -118,6 +118,171 @@ Results sha256 on the 10,559-chunk index: MiniLM `efd6ebc021f372d3c24cffe59f9f3f
 The reranker was chosen on the first 10 queries (Q11 and Q12 were added later for the VACUUM page and SQLite statement rollback), and three of them are close in topic to role B's `b_eval/sample_questions.json` (serialization failures, WAL readers and writers, savepoints). The choice is not an evaluation result: the final evaluation uses role C's eval set.
 
 `check_index.py` refuses an index built before `embeddings_sha256` and `format_sha256` were recorded. It checks the row count, order (chunk id hash), dimension and normalization, `embeddings_sha256`, the query instruction, the pinned revisions, and that the installed library versions and those in `meta.json` equal the pins in `requirements.txt`. It checks that the embedder and the default reranker are in the local Hugging Face cache at their pinned revisions (config and weights present, each file hashed against its blob name where the cache stores blobs by hash); bge-reranker-base is only reported. It loads 10 changed copies of the index and requires a refusal for each (other chunks, revision, max_seq_length, altered or missing hashes, one flipped bit in `embeddings.npy`, changed passage text, changed query instruction). It checks that no held-out answer is indexed and that no sample query shares 5 words in a row with a Stack Exchange title. It queries 50 random chunks with their own section or title and first sentence (50/50 in the hybrid top 10, 7 of them as another version whose `versions` lists the chunk; 50/50 with dense alone and 50/50 with BM25 alone, so this tests the wiring, not retrieval quality). It checks the version collapse against twins it computes itself: no hit of any search it runs (1,206 hits) repeats a text, every hit's `versions` is complete, 21 version phrases are detected or ignored as they should be (including `Npgsql version 15 with PostgreSQL 13` -> 13, and `node-postgres v13`, `with v13 of node-postgres`, `version 13 of pgbouncer` and `since version 17` -> none), and a text in 13, 15 and 17 that is in its own fused top 30 (`mvcc.html#MVCC:0`) comes back once, as 17 without a version, as 13 when the query names PostgreSQL 13 and as 15 with `version=15`, with k hits each time. It checks `search()` arguments, that the system filter returns no chunk of the other system and is applied before the top-50 cut, and that each `both` chunk is found under both filters. For the version filter it runs the 12 sample queries with `version=13`, `version=17` and `system="postgresql", version=15` (360 hits): no PostgreSQL doc or code hit of another version or chunk of another system, k hits each, nothing collapsed, Stack Exchange (298) and SQLite (89, including SQLite answers) hits still returned; the retriever's mask equals the allowed chunks it computes itself, the 72 first-stage lists equal the top 50 of them, and every hit's `bm25_rank` and `dense_rank` are its ranks in those lists. `version=17` equals `version="17"`, `system="sqlite"` with a version gives the same results as without one, `version="16"` is refused also with `system="sqlite"`, and a query that names PostgreSQL 13 without `version=` still returns a text found only in 17 (`transaction-iso.html#XACT-READ-COMMITTED:0`), which `version="13"` removes. Finally it re-embeds 256 chunks and compares them with the stored rows (max abs difference 2.3e-07) and rebuilds BM25 to compare its scores. It took 203 s on an idle CPU before the version-filter checks were added; the run with them took 648 s while another CPU-heavy job shared the 4 cores, so that time is not typical (the new checks add roughly 100 searches, about 2 minutes at the usual 1.1 s median).
+
+## Run in Docker (A6)
+
+`corpus/prepare_data.py` prepares what the app reads. A container is meant to run it on every start, before the app. There is no Dockerfile on this branch: role D writes it. Every run and timing below was measured on the host (Python 3.12, 4 CPU threads), not in a container.
+
+Each step checks its output first and does work only when the output is missing or out of date, so a second start does nothing:
+
+1. raw: `check_raw.py` and `check_stackexchange.py` must pass. `data/raw/` is the committed snapshot and is never fetched at run time (the live pages would change its bytes). If it is missing or altered (including one changed byte in `answers.jsonl`), the script stops.
+2. chunks: builds the chunks into a temp file, runs `check_chunks.py` on it, and writes `$DATA_DIR/chunks/chunks.jsonl` only if that file is missing or differs. If `check_chunks.py` fails, the file in `$DATA_DIR` stays as it was. The bytes are the same as from `build_chunks.py` (the summary prints their sha256). The "passed" lines in the summary are the last output lines of the check scripts.
+3. models: loads the embedder and the reranker that `RERANK_MODEL` selects from the Hugging Face cache at their pinned revisions. A model that is not there is downloaded, and so is one whose snapshot is in the cache but does not load. The summary says which case it was. `BAAI/bge-reranker-base` is downloaded only when `RERANK_MODEL` selects it.
+4. index: `load_index` must accept `$DATA_DIR/index/`. If the index is missing, stale (`StaleIndexError`), or has a `meta.json` that is truncated or not a JSON object, the script downloads it when an index URL is set (see "Publishing the index" below); otherwise, or if the download fails or is refused, it runs `build_index.py` and then checks that the new index loads. If a build is cut off, the next start should find the index refused and build it again. This follows from those checks; it was not tested by cutting off a build.
+
+The download only runs when the local index is missing or refused, and a current index is never fetched again. It fetches `meta.json` first and refuses it if its sha256 is not `INDEX_META_SHA256` (when that is set) or if its `chunks_sha256` is not the sha256 of the chunks, before it fetches the 32 MB `embeddings.npy` (at most the size the local chunk count gives, plus 64 KiB). Both files go to a temp directory, and `load_index` must accept them for the current chunks (chunks hash, chunk count and ids, model revision, `format_sha256`, and the `embeddings_sha256` of the downloaded `embeddings.npy`). Only then do they replace the files in `$DATA_DIR/index/`, one at a time with `os.replace` (first `embeddings.npy`, then `meta.json`). A reader between the two replacements gets `StaleIndexError` from the `embeddings_sha256` check, so it never uses a mixed index. If the download fails or is refused, the script logs `[index] index download from <host> failed: <reason>; building it instead` and builds. With `INDEX_DOWNLOAD_ONLY=1` it exits 1 instead (`prepare_data: FAILED: ... INDEX_DOWNLOAD_ONLY=1 forbids building it here`), and it also exits 1 if the index is refused and no URL is set. A refused download leaves `$DATA_DIR/index/` unchanged. Every request sends `Accept: application/octet-stream`. Both URLs and every redirect target must be https (plain http only to localhost, for a local server); a redirect to plain http elsewhere is refused, and so is a redirect from https to plain http, even to localhost. `INDEX_TOKEN` has its ends stripped (a secret file often ends with a newline); a token that still contains whitespace or a control character is refused without being shown. The script removes `INDEX_TOKEN` from its environment before the first step, so no child process gets it. The token is sent as `Authorization: Bearer <token>` only to the two URLs and not to a redirect target (GitHub redirects an asset to a signed storage URL that rejects a second credential). It is never printed: every message, the FAILED line and any traceback are redacted, including escaped forms of the token. The log shows the host and the URL path, without the query string or user info. `--check-only` prints `would download index: from <host>: ...` and sends no request. Downloads use `urllib` from the standard library, which honours `HTTPS_PROXY`, `HTTP_PROXY` and `NO_PROXY`; for a local plain-http server with a token, put localhost in `NO_PROXY` so the token does not go to a proxy in clear text.
+
+| Variable | Default | Meaning |
+|---|---|---|
+| `DATA_DIR` (or `--data-dir`) | `data/` in the repository | holds `chunks/` and `index/`; put it on a volume |
+| `CHUNKS_PATH` | unset | the app's chunks file (`app/config.py` in #41/#42; the app's default is `data/chunks/chunks.jsonl` in the repository). It must be `$DATA_DIR/chunks/chunks.jsonl` whenever `DATA_DIR` is not the repository's `data/`, and if it is set it must match: otherwise the script stops, because the app would read other chunks |
+| `HF_HOME` | `~/.cache/huggingface` | the model cache; put it on a volume |
+| `RERANK_MODEL` | `cross-encoder/ms-marco-MiniLM-L-6-v2` | or `BAAI/bge-reranker-base` or `none`; give the app the same value |
+| `INDEX_URL` (or `--index-url`) | unset | base URL that serves `meta.json` and `embeddings.npy` (for example a GCS prefix); used only when the local index is missing or refused |
+| `INDEX_META_URL`, `INDEX_EMBEDDINGS_URL` | unset | the two file URLs instead of `INDEX_URL`, both or neither (GitHub release asset API URLs); setting them together with `INDEX_URL` is an error |
+| `INDEX_TOKEN` | unset | sent as `Authorization: Bearer <token>` (ends stripped; no whitespace or control characters inside); never printed, removed from the environment of child processes |
+| `INDEX_META_SHA256` | unset | the expected sha256 of the downloaded `meta.json` (64 hex digits); another `meta.json` is refused. For the current index: `c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e` |
+| `INDEX_DOWNLOAD_ONLY` (or `--index-download-only`) | `0` | `1`: never build the index here; exit 1 if it is missing or refused and the download fails or no URL is set |
+
+Mount the volume somewhere other than the repository's `data/` (for example `/data`): a volume over `data/` hides `data/raw/`, and the script stops.
+
+The image needs:
+
+- the repository with `corpus/`, `data/raw/` and `app/`, and `WORKDIR` at the repository root;
+- the packages in `requirements.txt` (CPU torch first, see Index above) and in `app/requirements.txt` (streamlit, openai; on #41/#42);
+- `VLLM_API_KEY` for the app's LLM calls (and `LLM_BASE_URL` if it is not the default; see `app/README.md`).
+
+The first start, with empty volumes, downloads the models and builds the index. The cached snapshots are 418.7 MiB (439.0 MB) for bge-base-en-v1.5 and 87.6 MiB (91.8 MB) for MiniLM, measured with `du -sLb`. The A5 build of the 10,559 chunks took 1,896 s (32 min) on 4 CPU threads; earlier builds took up to 2,412 s. Later starts skip both steps while the volumes keep `DATA_DIR` and `HF_HOME`. Two such runs on the host took 13.0 s and 12.9 s: the chunks step took 7.7 s and 7.5 s, loading the two models 4.6 s and 4.8 s, the raw check 0.3 s, and the index check 0.4 s and 0.3 s. With a full cache, `prepare_data.py` also runs with `HF_HUB_OFFLINE=1`. On a fresh volume, start one container at a time: two first starts would both build the index.
+
+The app on #41/#42 still loads `BM25Retriever.from_file(config.CHUNKS_PATH)`. It uses the chunks prepared here, but not the index: the index built at the first start is used only once the app switches to `HybridRetriever.from_file(config.CHUNKS_PATH)`, which finds the index in `$DATA_DIR/index/` next to the chunks.
+
+Exit status: 0 ready, 1 failed, and with `--check-only` 2 if a step would do work. Every failure, including bad arguments and unexpected errors (whose traceback is kept), ends with the line `prepare_data: FAILED: <reason>` on stderr. `--check-only` changes nothing: it builds the chunks in a temp directory and reports what it would write, download or build. A missing index prints "would build index", and a stale or unreadable one prints "would rebuild index".
+
+Entrypoint for role D's Dockerfile (add the Streamlit server flags you need):
+
+```
+WORKDIR /app
+ENV DATA_DIR=/data CHUNKS_PATH=/data/chunks/chunks.jsonl HF_HOME=/data/hf
+CMD ["sh", "-c", "python corpus/prepare_data.py && exec streamlit run app/streamlit_app.py"]
+```
+
+Here `/app` stands for the repository root in the image. The `&&` keeps the app from starting when the preparation fails.
+
+`check_prepare.py` tests the script without building the index: `build_index` is replaced by a stub that fails the run unless the case expects a build. It runs these cases, on temp copies where files change, and requires every exit 1 to end with the FAILED line:
+
+- current data: everything skipped, and no file under `data/` or in the cache changes, on two runs;
+- chunks missing or altered: rebuilt with the same sha256;
+- a `write_chunks` that drops a chunk: exit 1 with "check_chunks.py failed", and the chunks in the data dir unchanged;
+- stale, truncated or non-object `meta.json`, or a missing index: `--check-only` reports "would rebuild index" or "would build index" and exits 2, and the real run calls `build_index` once with the `DATA_DIR` paths. A `build_index` that raises ends with its traceback and the FAILED line;
+- `data/raw/` altered (a doc, code or `answers.jsonl` byte), missing, or with an extra file: exit 1 with the check's message;
+- a data dir inside `data/raw/`, `CHUNKS_PATH` unset or pointing elsewhere, and bad arguments: exit 1;
+- models: an empty cache gives "not in the cache, would download", or offline a clear failure; a snapshot without weights gives "in the cache but failed to load"; `RERANK_MODEL` set to `none`, bge-reranker-base or an unknown name;
+- the missing reranker is downloaded into a temp `HF_HOME`, byte-identical to the local cache. This case needs network; `--no-network` skips it;
+- index download from a local `http.server` that serves copies of `data/index/`: a missing or refused index is downloaded, verified and byte-identical to `data/index/`, the build stub is not called, and no temp file is left behind; a second run sends no request; `--check-only` reports "would download index: from 127.0.0.1:<port>: ..." and sends no request. An altered `meta.json`, a truncated `embeddings.npy`, a `meta.json` for other chunks (then `embeddings.npy` is never requested), a `meta.json` without `embeddings_sha256`, a 404, a refused connection, a redirect to plain http on another host (and, calling the redirect handler directly, a redirect from https to http on localhost) and a `meta.json` that does not match `INDEX_META_SHA256` are each logged with the reason, and then the build stub runs once; with the right `INDEX_META_SHA256` the download is accepted. With `INDEX_DOWNLOAD_ONLY=1`, a bad download or a missing URL ends with exit 1 and the FAILED line, the stub is not called, and the index dir is unchanged. A server that requires `Authorization: Bearer <token>` answers 401 without the token or with a wrong one. GitHub-like asset URLs need `Accept: application/octet-stream` and redirect to a path that rejects any `Authorization` header, so the token must not follow the redirect. A token with a trailing `\n` or `\r\n`, or surrounding spaces, is stripped, and the server gets the stripped token. No part of a token, raw or escaped, appears in the output, also not in a traceback whose message contains the token, and the build stub sees no `INDEX_TOKEN` in its environment. Bad settings end with exit 1 before any step: one of the two explicit URLs without the other, `INDEX_URL` together with them, a `file://` URL, plain http to another host (with or without a token), an `INDEX_META_SHA256` that is not 64 hex digits, a token with a tab, a space or a CR LF inside, and `INDEX_DOWNLOAD_ONLY=yes`.
+
+The whole check took 848 s here (390 s before the download cases were added).
+
+## Publishing the index
+
+The image does not have to build the index (about 32 to 40 min on CPU). Publish `data/index/` once per chunks build, and let `prepare_data.py` download it at image build. `load_index` refuses the download if it does not belong to the chunks, the embedding revision or the passage format, and then the build fails or falls back to `build_index.py` (see step 4 above).
+
+The current files (the 10,559-chunk build, chunks sha256 `9dd51da30c111582034f1e63164faf260dd76f3137ab6956e7b459c9090b97b6`):
+
+| File | Bytes | sha256 |
+|---|---|---|
+| `meta.json` | 1,062 | `c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e` |
+| `embeddings.npy` | 32,437,376 | `c852bbca32e315e6f17c9668a01b43b3b7724ccd3422f3113027ef35ba788be2` |
+
+`meta.json` records `embeddings_sha256` = `c852bbca32e3...` and `chunks_sha256` = `9dd51da30c11...`.
+
+### 1. Release (role A, on a machine with `gh` logged in)
+
+The repository is private, so the assets can only be downloaded with a token. Name the tag after the first 12 characters of the chunks sha256, so a new chunks build gets a new release. `--target` must be a commit that is already on GitHub.
+
+```
+sha256sum data/index/meta.json data/index/embeddings.npy        # must match the table above
+python corpus/prepare_data.py --check-only                       # "[index] skipped: ... matches the chunks (10559 rows)"
+gh release create index-9dd51da30c11 data/index/meta.json data/index/embeddings.npy \
+  --repo johnha912/verified-rag-db-transactions --target "$(git rev-parse HEAD)" \
+  --title "Index for chunks 9dd51da30c11 (10,559 chunks)" \
+  --notes "data/index/ from corpus/build_index.py for data/chunks/chunks.jsonl sha256 9dd51da30c111582034f1e63164faf260dd76f3137ab6956e7b459c9090b97b6. meta.json sha256 c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e, embeddings.npy sha256 c852bbca32e315e6f17c9668a01b43b3b7724ccd3422f3113027ef35ba788be2."
+gh api repos/johnha912/verified-rag-db-transactions/releases/tags/index-9dd51da30c11 \
+  --jq '.assets[] | [.name, .size, .url] | @tsv'
+```
+
+The last command prints the API URL of each asset, `https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<id>`. These are `INDEX_META_URL` and `INDEX_EMBEDDINGS_URL`. The `browser_download_url` (`https://github.com/.../releases/download/...`) does not accept a token for a private repository, so use the API URLs. After posting, reload the release page and check that its notes end with the text above (no footer added by a tool).
+
+Check the release from a clean data dir before handing it on. The download must be verified and must not build:
+
+```
+D=$(mktemp -d)
+DATA_DIR=$D CHUNKS_PATH=$D/chunks/chunks.jsonl INDEX_DOWNLOAD_ONLY=1 \
+INDEX_META_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<meta id> \
+INDEX_EMBEDDINGS_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<embeddings id> \
+INDEX_META_SHA256=c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e \
+INDEX_TOKEN="$(gh auth token)" python corpus/prepare_data.py
+# expect: [index] downloaded index: from api.github.com (...): verified, pinned by INDEX_META_SHA256, 10559 rows,
+#         meta.json sha256 c4bf86eabaad, embeddings.npy 32437376 bytes, sha256 c852bbca32e3
+```
+
+The token for the image needs read access to this repository's contents and nothing else. The owner creates it as a fine-grained personal access token: resource owner `johnha912`, only this repository, Repository permissions > Contents: Read-only. Give it a short expiry, and give it to role D through the project's secret store, not in chat or in the repository.
+
+### 2. Image build (role D)
+
+Download the index at image build and bake it into the image together with the models, so Cloud Run starts without network access to GitHub or Hugging Face and never builds. Pass the token as a BuildKit secret: unlike a build argument, it does not stay in the image or its history. The asset URLs are not secret and can be build arguments.
+
+#### Dockerfile excerpt (untested)
+
+The `# syntax` line must be the first line of the file, and the base image and the package installs (CPU torch first, see Index above) come before `COPY . .`. Add `data/index/` and `data/chunks/` to `.dockerignore`, so the image always gets the published index and never a local copy.
+
+```
+# syntax=docker/dockerfile:1
+...
+WORKDIR /app
+COPY . .
+ENV HF_HOME=/opt/hf
+ARG INDEX_META_URL
+ARG INDEX_EMBEDDINGS_URL
+ARG INDEX_META_SHA256
+RUN --mount=type=secret,id=index_token \
+    INDEX_TOKEN="$(cat /run/secrets/index_token)" INDEX_DOWNLOAD_ONLY=1 python corpus/prepare_data.py
+ENV HF_HUB_OFFLINE=1 INDEX_DOWNLOAD_ONLY=1
+CMD ["sh", "-c", "python corpus/prepare_data.py && exec streamlit run app/streamlit_app.py"]
+```
+
+The `RUN` step runs with the default data dir (`data/` in the repository), downloads the two models into `/opt/hf`, writes `data/chunks/chunks.jsonl`, and downloads and verifies `data/index/`. If the download fails, the build fails (`INDEX_DOWNLOAD_ONLY=1`); it never starts the 40-min build. At container start, `prepare_data.py` finds everything current, offline (`HF_HUB_OFFLINE=1`), and the app starts. Do not set `DATA_DIR` to a volume on Cloud Run: an empty volume has no index, and the start would then need the URL and the token.
+
+#### cloudbuild.yaml excerpt (untested)
+
+The secret `index-token` holds the token in Secret Manager.
+
+```
+steps:
+- name: gcr.io/cloud-builders/docker
+  entrypoint: bash
+  env: ["DOCKER_BUILDKIT=1"]
+  secretEnv: ["INDEX_TOKEN"]
+  args:
+  - -c
+  - |
+    printf %s "$$INDEX_TOKEN" > /workspace/index_token
+    docker build --secret id=index_token,src=/workspace/index_token \
+      --build-arg INDEX_META_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<meta id> \
+      --build-arg INDEX_EMBEDDINGS_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<embeddings id> \
+      --build-arg INDEX_META_SHA256=c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e \
+      -t "$_IMAGE" .
+    rm -f /workspace/index_token
+availableSecrets:
+  secretManager:
+  - versionName: projects/$PROJECT_ID/secrets/index-token/versions/latest
+    env: INDEX_TOKEN
+```
+
+For a local build (untested): `docker build --secret id=index_token,env=INDEX_TOKEN --build-arg INDEX_META_URL=... --build-arg INDEX_EMBEDDINGS_URL=... .` with `INDEX_TOKEN` exported.
+
+The index can also be hosted in a GCS bucket: `gsutil cp data/index/meta.json data/index/embeddings.npy gs://<bucket>/index-9dd51da30c11/`, then `INDEX_URL=https://storage.googleapis.com/<bucket>/index-9dd51da30c11`, and, for a private bucket, `INDEX_TOKEN` set to an OAuth access token (`gcloud auth print-access-token`) of an account that can read the objects.
+
+Tested on Dec 3 with the release `index-9dd51da30c11` and with a private GCS bucket holding the same two files, each time with `INDEX_DOWNLOAD_ONLY=1` and an empty data dir: the GitHub release download (`INDEX_META_URL` + `INDEX_EMBEDDINGS_URL` and a token) ended with a verified index; the GCS download (`INDEX_URL`, `INDEX_TOKEN` from `gcloud auth print-access-token`, `INDEX_META_SHA256` set, empty `HF_HOME`) logged "verified, pinned by INDEX_META_SHA256, 10559 rows" in 87 s, mostly model downloads, and a second run with `HF_HUB_OFFLINE=1` skipped every step (12 s). Not tested: the Dockerfile and `cloudbuild.yaml` excerpts. `check_prepare.py` tests the download logic against a local server that behaves like the GitHub asset API (token required, `Accept: application/octet-stream`, a redirect to a path that rejects the token).
 
 ## Sources and licenses
 
