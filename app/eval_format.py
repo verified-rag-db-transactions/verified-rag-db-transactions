@@ -16,7 +16,13 @@ SENTENCE = re.compile(r"[^\n]+")
 SEGMENT = re.compile(r"\S[^\n]*?(?:[.!?](?=\s)|$)", re.M)
 WORD = re.compile(r"[a-z0-9_]+")
 SOURCE_TYPE = {"doc": "doc", "code": "code", "stackexchange": "answer"}
-MARKER = pipeline.CITE
+
+
+def strip_citations(text):
+    """Text without [n] markers; brackets inside code stay (see pipeline.find_citations)."""
+    for m in reversed(pipeline.find_citations(text)):
+        text = text[:m.start()] + text[m.end():]
+    return text
 
 
 def words(text):
@@ -79,10 +85,10 @@ def build_claims(answer_text, sources, question_system):
         if not nums:
             out.append(sentence)
             continue
-        text = re.sub(r"\s+([.!?,;:])", r"\1", re.sub(r"\s+", " ", MARKER.sub("", sentence))).strip(" -*\t")
+        text = re.sub(r"\s+([.!?,;:])", r"\1", re.sub(r"\s+", " ", strip_citations(sentence))).strip(" -*\t")
         claims.append({"text": text, "_nums": nums,
                        "citations": [{**citation(by_n[n], text, question_system), "_n": n} for n in nums]})
-        out.append(re.sub(r"\s+([.!?,;:])", r"\1", MARKER.sub("", sentence)).rstrip() + f" [{len(claims)}]")
+        out.append(re.sub(r"\s+([.!?,;:])", r"\1", strip_citations(sentence)).rstrip() + f" [{len(claims)}]")
     out.append(answer_text[pos:])
     return claims, "".join(out)
 

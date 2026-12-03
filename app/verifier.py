@@ -79,7 +79,7 @@ def precheck(answer_text, sources, system, version):
     cited = pipeline.cited_numbers(answer_text, len(sources))
     if not cited:
         issues.append("The draft cites no source.")
-    for m in pipeline.CITE.finditer(answer_text):
+    for m in pipeline.find_citations(answer_text):
         for part in m.group(1).split(","):
             if not 1 <= int(part) <= len(sources):
                 issues.append(f"Citation [{part.strip()}] does not exist.")

@@ -229,3 +229,6 @@ data/raw/stackexchange/_progress.json
 # A4 chunks, rebuilt from data/raw/ by corpus/build_chunks.py in a few seconds
 data/chunks/
 b_eval/results/
+
+# A5 index (embeddings + meta), rebuilt from data/chunks/ by corpus/build_index.py
+data/index/

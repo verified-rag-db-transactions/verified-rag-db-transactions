@@ -3,10 +3,12 @@
 # Nguyen Ha - 002591929
 """A4: split the raw corpus into tagged chunks, written to data/chunks/chunks.jsonl.
 
-Docs are split by section (each chunk links to its #anchor), code by top-level
-C function or test group (each chunk links to its lines at the pinned commit),
-and Stack Exchange answers by paragraph. No chunk crosses a section, function
-or answer. Every chunk has the same keys; fields that do not apply are null.
+Docs are split by section (each chunk links to its #anchor; <svg> syntax diagrams
+and their show/hide toggles, and the link-only PostgreSQL "See Also" sections, are
+skipped), code by top-level C function or test group
+(each chunk links to its lines at the pinned commit), and Stack Exchange answers by
+paragraph. No chunk crosses a section, function or answer. Every chunk has the same
+keys; fields that do not apply are null.
 
 Only the answers listed in corpus/stackexchange_ids.csv (the curated list, which
 leaves out eval questions) are indexed, not every answer in answers.jsonl.
@@ -24,7 +26,7 @@ from common import ROOT, RAW, doc_rel, read_log, read_sources
 
 OUT = ROOT / "data" / "chunks" / "chunks.jsonl"
 SE_IDS = ROOT / "corpus" / "stackexchange_ids.csv"
-MAX_CHARS = 1500    # about 400 tokens, under the 512-token limit of bge-base and the reranker
+MAX_CHARS = 1500    # most passages fit bge-base's 512 tokens; 2.3% (mostly code) exceed it, see corpus/README.md
 SMALL_UNIT = 500    # whole code units under this size may share a chunk
 TINY_UNIT = 100     # code units under this size join the next unit
 
@@ -55,36 +57,46 @@ def clean(s):
 class Walker:
     """Walk HTML in document order and collect sections of text blocks.
 
-    Each section is {"anchor", "path": [titles], "blocks": [(kind, text)]}, where
-    kind is "text" or "code". PostgreSQL pages nest sections as <div class=sect2 id=...>.
-    SQLite pages are flat: a heading (or a hidden <h _id=...> marker) starts a section.
+    Each section is {"anchor", "path": [titles], "blocks": [(kind, text)], "ctx": [entries]},
+    where kind is "text", "code" or "term" (the text of a definition-list <dt>), and ctx[i] is
+    the tuple of definition-list entries (outermost first) that block i belongs to: an entry is
+    one or more <dt> and the <dd> after them. pack_blocks keeps an entry in one chunk, or starts
+    every chunk of its description with its term. PostgreSQL pages nest sections as
+    <div class=sect2 id=...>. SQLite pages are flat: a heading (or a hidden <h _id=...> marker)
+    starts a section.
     """
 
     def __init__(self, mode, page_title):
         self.mode = mode
-        self.sections = [{"anchor": None, "path": [page_title], "blocks": []}]
+        self.sections = [{"anchor": None, "path": [page_title], "blocks": [], "ctx": []}]
         self.stack = [self.sections[0]]   # pg: open section divs; sqlite: one entry per heading level
         self.levels = [0]
         self.buf = []
+        self.entries = []   # open definition-list entries: [enclosing <dl>, id, has its <dd>]
+        self.next_entry = 0
+
+    def add(self, kind, text):
+        self.stack[-1]["blocks"].append((kind, text))
+        self.stack[-1]["ctx"].append(tuple(e[1] for e in self.entries))
 
     def flush(self):
         text = clean("".join(self.buf))
         self.buf.clear()
         if text and text not in ("|", "-"):
-            self.stack[-1]["blocks"].append(("text", text))
+            self.add("text", text)
 
     def open_section(self, anchor, title, level=None):
         self.flush()
         if self.mode == "pg":
             path = self.stack[-1]["path"] + [title] if len(self.stack) > 1 else [title]
-            sec = {"anchor": anchor, "path": path, "blocks": []}
+            sec = {"anchor": anchor, "path": path, "blocks": [], "ctx": []}
             self.stack.append(sec)
         else:
             while len(self.levels) > 1 and self.levels[-1] >= level:
                 self.levels.pop()
                 self.stack.pop()
             parent = self.stack[-1]["path"] if len(self.stack) > 1 else []
-            sec = {"anchor": anchor, "path": parent + [title], "blocks": []}
+            sec = {"anchor": anchor, "path": parent + [title], "blocks": [], "ctx": []}
             self.stack.append(sec)
             self.levels.append(level)
         self.sections.append(sec)
@@ -96,17 +108,22 @@ class Walker:
             self.buf.append(str(node))
             return
         name = node.name
-        if name in ("script", "style"):
+        # <svg>: SQLite's syntax diagrams. Their shapes are attributes and their text labels
+        # repeat the grammar as bare keyword lists, which would outrank the prose.
+        if name in ("script", "style", "svg"):
             return
         if name == "pre":
             self.flush()
             code = node.get_text().strip("\n")
             if code.strip():
-                self.stack[-1]["blocks"].append(("code", code))
+                self.add("code", code)
             return
         if self.mode == "pg" and name == "div" and node.get("id") and \
                 PG_SECTIONS & set(node.get("class") or []):
             h = node.find(["h1", "h2", "h3", "h4"])
+            if "refsect1" in node["class"] and h is not None and clean(h.get_text(" ")) == "See Also":
+                see_also_links_only(node)
+                return
             self.open_section(node["id"], clean(h.get_text(" ")) if h else node["id"])
             for c in node.children:
                 self.walk(c)
@@ -143,6 +160,42 @@ class Walker:
                 self.walk(c)
             self.flush()
             return
+        if name == "dl":
+            self.flush()
+            for c in node.children:
+                self.walk(c)
+            self.flush()
+            while self.entries and self.entries[-1][0] is node:
+                self.entries.pop()
+            return
+        if name == "dd":
+            dl = node.find_parent("dl")
+            if self.entries and self.entries[-1][0] is dl:
+                self.entries[-1][2] = True
+        if name == "dt":
+            # A <dt> starts an entry of its <dl>, or joins the open one if that has no <dd> yet
+            # (<dt><dt><dd>). Entries are nested by <dl> only: SQLite leaves <dt> unclosed, so
+            # html.parser nests the next <dt> inside the previous <dd>, but it is a sibling entry.
+            self.flush()
+            dl = node.find_parent("dl")
+            entry = self.entries.pop() if self.entries and self.entries[-1][0] is dl else None
+            if entry is None or entry[2]:
+                entry = [dl, self.next_entry, False]
+                self.next_entry += 1
+            self.entries.append(entry)
+            # The term's own text blocks become "term" blocks. With an unclosed <dt>, html.parser
+            # nests the <dd> (or the next <dt>) inside it: the term ends there.
+            blocks, start, marked = self.stack[-1]["blocks"], len(self.stack[-1]["blocks"]), False
+            for c in node.children:
+                if not marked and getattr(c, "name", None) in ("dt", "dd"):
+                    self.flush()
+                    self.mark_terms(blocks, start)
+                    marked = True
+                self.walk(c)
+            self.flush()
+            if not marked:
+                self.mark_terms(blocks, start)
+            return
         block = name in BLOCK_TAGS
         if block:
             self.flush()
@@ -151,20 +204,37 @@ class Walker:
         if block:
             self.flush()
 
+    @staticmethod
+    def mark_terms(blocks, start):
+        for j in range(start, len(blocks)):
+            if blocks[j][0] == "text":
+                blocks[j] = ("term", blocks[j][1])
+
+
+def see_also_links_only(div):
+    """A PostgreSQL "See Also" section is skipped: it is a bare list of links to other reference
+    pages ("COMMIT, ROLLBACK, START TRANSACTION, SAVEPOINT"), which as a chunk matches a query by
+    command names alone. Fail if one ever holds more than its heading and links, so no prose is lost."""
+    assert not div.find("div", class_=re.compile(r"^(refsect|sect)")), f"See Also {div.get('id')} has a subsection"
+    rest = BeautifulSoup(str(div), "html.parser")
+    for t in rest.find_all(["h2", "a"]):
+        t.decompose()
+    assert re.fullmatch(r"[\s,.;]*", rest.get_text()), f"See Also {div.get('id')} has text: {rest.get_text()!r}"
+
 
 def html_blocks(html):
-    """Text blocks of a Stack Exchange answer body."""
+    """Text blocks of a Stack Exchange answer body and their definition-list entries."""
     w = Walker("sqlite", None)
     w.walk(BeautifulSoup(html, "html.parser"))
     w.flush()
-    return [b for s in w.sections for b in s["blocks"]]
+    return [b for s in w.sections for b in s["blocks"]], [e for s in w.sections for e in s["ctx"]]
 
 
 def split_block(kind, text, limit):
     """Split one block longer than limit: prose at sentence ends, code at line ends."""
-    parts = re.split(r"(?<=[.!?])\s+", text) if kind == "text" else text.split("\n")
+    parts = re.split(r"(?<=[.!?])\s+", text) if kind != "code" else text.split("\n")
     parts = [q for p in parts for q in (p[k:k + limit] for k in range(0, max(len(p), 1), limit))]
-    joiner = " " if kind == "text" else "\n"
+    joiner = " " if kind != "code" else "\n"
     out, cur = [], ""
     for p in parts:
         if cur and len(cur) + len(joiner) + len(p) > limit:
@@ -181,21 +251,21 @@ def render(kind, text):
     return f"```\n{text}\n```" if kind == "code" else text
 
 
-def balanced(sizes, sep=0):
-    """Group consecutive items into as few groups of at most MAX_CHARS as possible, of
+def balanced(sizes, sep=0, limit=MAX_CHARS):
+    """Group consecutive items into as few groups of at most limit characters as possible, of
     about equal size, so a long section does not end in a tiny leftover chunk.
     Returns a list of (first, last) item indexes, inclusive."""
     def greedy(target):
         groups, first, cur = [], 0, 0
         for i, n in enumerate(sizes):
-            if i > first and (cur + sep + n > MAX_CHARS or cur + sep + n / 2 > target):
+            if i > first and (cur + sep + n > limit or cur + sep + n / 2 > target):
                 groups.append((first, i - 1))
                 first, cur = i, 0
             cur += (sep if i > first else 0) + n
         return groups + [(first, len(sizes) - 1)] if sizes else groups
 
     total = sum(sizes) + sep * (len(sizes) - 1)
-    fewest = len(greedy(MAX_CHARS * 2))   # plain greedy fill: the fewest groups possible
+    fewest = len(greedy(limit * 2))       # plain greedy fill: the fewest groups possible
     target = total / max(1, fewest)
     groups = greedy(target)
     while len(groups) > fewest:           # even split overshot by one group: loosen it
@@ -204,17 +274,83 @@ def balanced(sizes, sep=0):
     return groups
 
 
-def pack_blocks(blocks):
-    """Join blocks into chunk texts of at most MAX_CHARS."""
-    pieces = []
-    for kind, text in blocks:
-        rendered = len(render(kind, text))
-        if rendered > MAX_CHARS:
-            pieces += split_block(kind, text, MAX_CHARS - (rendered - len(text)))
+def pack_blocks(blocks, ctx=None):
+    """Join blocks into chunk texts of at most MAX_CHARS. With ctx (see Walker), a definition-list
+    entry (its <dt> terms and its <dd>) stays in one chunk when it fits; a longer one is split
+    on its own, and every chunk of it starts with its term (for a nested list, the outer term
+    first), so a chunk that holds part of a description always names what it describes."""
+    items = entry_tree(blocks, ctx or [()] * len(blocks))
+    return ["\n\n".join(g) for g in pack_items(items, MAX_CHARS)]
+
+
+def entry_tree(blocks, ctx):
+    """Blocks as a list of (kind, text) items and {"items": [...]} entries, nested as in ctx."""
+    root = []
+    stack = [((), root)]
+    for block, path in zip(blocks, ctx):
+        while path[:len(stack[-1][0])] != stack[-1][0]:
+            stack.pop()
+        while len(stack[-1][0]) < len(path):
+            entry = {"items": []}
+            stack[-1][1].append(entry)
+            stack.append((path[:len(stack[-1][0]) + 1], entry["items"]))
+        stack[-1][1].append(block)
+    return root
+
+
+def flat(items):
+    for it in items:
+        if isinstance(it, dict):
+            yield from flat(it["items"])
         else:
-            pieces.append((kind, text))
-    groups = balanced([len(render(*p)) for p in pieces], sep=2)
-    return ["\n\n".join(render(*p) for p in pieces[a:b + 1]) for a, b in groups]
+            yield render(*it)
+
+
+def joined(strings):
+    return sum(len(x) for x in strings) + 2 * (len(strings) - 1)
+
+
+def pack_items(items, limit):
+    """Groups (lists of rendered blocks) of at most limit characters each."""
+    out, units = [], []   # units: lists of rendered blocks that stay in one group
+
+    def close():
+        if units:
+            for a, b in balanced([joined(u) for u in units], sep=2, limit=limit):
+                out.append([x for u in units[a:b + 1] for x in u])
+            units.clear()
+
+    def expand(items):   # an entry whose term is in another section is packed as plain blocks
+        for it in items:
+            if isinstance(it, dict) and not (it["items"] and isinstance(it["items"][0], tuple)
+                                             and it["items"][0][0] == "term"):
+                yield from expand(it["items"])
+            else:
+                yield it
+
+    for it in expand(items):
+        if isinstance(it, tuple):
+            kind, text = it
+            r = render(kind, text)
+            if len(r) > limit:
+                units.extend([render(*p)] for p in split_block(kind, text, limit - (len(r) - len(text))))
+            else:
+                units.append([r])
+            continue
+        whole = list(flat(it["items"]))
+        if joined(whole) <= limit:
+            units.append(whole)
+            continue
+        n = 0
+        while isinstance(it["items"][n], tuple) and it["items"][n][0] == "term":
+            n += 1
+        terms = [render(*t) for t in it["items"][:n]]
+        rest = limit - joined(terms) - 2
+        assert rest >= 300, f"term too long to repeat: {terms[0][:60]!r}"
+        close()
+        out.extend(terms + g for g in pack_items(it["items"][n:], rest))
+    close()
+    return out
 
 
 # ---------- docs ----------
@@ -241,13 +377,20 @@ def doc_chunks():
             root = soup.body
             for junk in root.select("div.nosearch"):
                 junk.decompose()
+            # Show/hide toggles of the syntax diagrams: each is a <p> holding only
+            # <b>name:</b> and the button, which would leave stubs like "conflict-clause: hide".
+            for btn in root.select("button[onclick^=hideorshow]"):
+                p = btn.find_parent("p")
+                assert p is not None and p.b is not None and clean(p.get_text(" ")) == \
+                    clean(p.b.get_text(" ") + " " + btn.get_text(" ")), (rel, clean(p.get_text(" ")))
+                p.decompose()
             page_title = clean(soup.title.get_text())
             w = Walker("sqlite", page_title)
         w.walk(root)
         w.flush()
         seen = set()
         for sec in w.sections:
-            texts = pack_blocks(sec["blocks"])
+            texts = pack_blocks(sec["blocks"], sec["ctx"])
             if not texts:
                 continue
             anchor = sec["anchor"]
@@ -564,9 +707,9 @@ def se_chunks():
         r = json.loads(line)
         if (r["site"], r["answer_id"]) not in keep:
             continue
-        blocks = html_blocks(r["body_html"])
+        blocks, ctx = html_blocks(r["body_html"])
         mentioned = versions_mentioned(r["question_title"] + " " + " ".join(t for _, t in blocks))
-        for i, text in enumerate(pack_blocks(blocks)):
+        for i, text in enumerate(pack_blocks(blocks, ctx)):
             yield record(
                 chunk_id=f"se:{r['site']}:{r['answer_id']}:{i}", source_type="stackexchange",
                 system=r["system"], version=None, title=r["question_title"], url=r["answer_url"],

@@ -31,6 +31,7 @@ def make_record(question, result=None, *, system=None, k=None, mode="plain", tot
         "n_sources": len((result or {}).get("sources", [])),
         "n_cited": len((result or {}).get("citations", [])),
         "cited_chunk_ids": [c["chunk_id"] for c in (result or {}).get("citations", [])],
+        "invalid_citations": (result or {}).get("invalid_citations", []),
         "prompt_tokens": usage.get("prompt_tokens"),
         "completion_tokens": usage.get("completion_tokens"),
         "total_tokens": (usage["prompt_tokens"] + usage["completion_tokens"]) if usage else None,

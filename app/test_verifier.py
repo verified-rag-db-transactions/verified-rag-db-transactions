@@ -79,6 +79,11 @@ def test_precheck_flags_cross_system_and_missing_citation():
     assert "PostgreSQL 17 but the question names PostgreSQL 15" in verifier.precheck("x [1]", srcs, "postgresql", "15")[0]
 
 
+def test_precheck_ignores_brackets_inside_code():
+    srcs = [{"n": 1, "system": "postgresql", "version": "17"}]
+    assert verifier.precheck("Use `a[7]` or\n```\nSELECT arr[9];\n```\nfor arrays [1].", srcs, None, None) == []
+
+
 def test_unparseable_check_is_asked_again_then_reported_as_unchecked():
     out = run(ScriptedLLM("Read Committed [1].", "I think it is fine.", "still not json"))
     assert out["verification"]["status"] == "unchecked" and not out["verification"]["attempts"][0]["check_ok"]
