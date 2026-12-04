@@ -36,8 +36,9 @@ echo "==> Deploying $SERVICE (public, CPU only, max 1 instance, $MAX_Q questions
 # 4 vCPU / 4 GiB: the hybrid retriever embeds the query and reranks 30 passages on CPU, and holds
 # torch, two models and the index in memory. Streamlit keeps a websocket open per browser tab:
 # session affinity keeps a tab on one instance, and --timeout 3600 lets the socket live up to an
-# hour (it reconnects after). The startup probe allows for prepare_data.py's checks (~15 s) and
-# Streamlit's start.
+# hour (it reconnects after). SKIP_PREPARE=1 skips the start-time prepare_data.py check (~60 s on
+# Cloud Run): the image was verified at build, and load_index re-checks the index when the
+# retriever loads. The startup probe allows for Streamlit's start.
 gcloud run deploy "$SERVICE" \
   --image "$IMAGE" \
   --region "$REGION" \
@@ -46,7 +47,7 @@ gcloud run deploy "$SERVICE" \
   --concurrency 80 --timeout 3600 --session-affinity \
   --port 8080 \
   --startup-probe "tcpSocket.port=8080,initialDelaySeconds=0,periodSeconds=5,timeoutSeconds=5,failureThreshold=36" \
-  --set-env-vars "LLM_BASE_URL=${LLM_URL},MAX_QUERIES_PER_SESSION=${MAX_Q}" \
+  --set-env-vars "LLM_BASE_URL=${LLM_URL},MAX_QUERIES_PER_SESSION=${MAX_Q},SKIP_PREPARE=1" \
   --set-secrets "VLLM_API_KEY=${SECRET}:latest" \
   --allow-unauthenticated
 
