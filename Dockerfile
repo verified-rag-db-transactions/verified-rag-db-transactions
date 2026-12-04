@@ -5,7 +5,9 @@
 # The build runs corpus/prepare_data.py (A6): it checks the committed raw snapshot (data/raw/),
 # builds the chunks, downloads the two pinned retrieval models and downloads the published A5 index,
 # verified against the chunks (it never starts the 40-min index build). At every start the same
-# script only verifies them (about 15 s, offline), then Streamlit starts.
+# script only verifies them (about 15 s, offline), then Streamlit starts. SKIP_PREPARE=1 skips that
+# start-time check (used on Cloud Run, where it takes ~60 s): the image was verified at build, and
+# the retriever's load_index still checks the index against the chunks when it loads.
 #
 # The LLM is not in this image: the app calls the self-hosted Qwen2.5-7B server of serving/
 # (LLM_BASE_URL, default our Cloud Run endpoint) with VLLM_API_KEY.
@@ -42,4 +44,4 @@ ENV HF_HUB_OFFLINE=1 \
     PORT=8080
 
 EXPOSE 8080
-CMD ["sh", "-c", "python corpus/prepare_data.py && exec streamlit run app/streamlit_app.py --server.port ${PORT} --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false"]
+CMD ["sh", "-c", "{ [ \"$SKIP_PREPARE\" = 1 ] || python corpus/prepare_data.py; } && exec streamlit run app/streamlit_app.py --server.port ${PORT} --server.address 0.0.0.0 --server.headless true --browser.gatherUsageStats false"]
