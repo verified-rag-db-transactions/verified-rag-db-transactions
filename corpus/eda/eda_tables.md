@@ -36,24 +36,24 @@ p90 uses linear interpolation (numpy default).
 
 ### 3a. Collected, indexed and held out, by site and system
 
-| site | system | collected | indexed | held out | excluded (other DB, eval, near-duplicate) |
+| site | system | collected | indexed | held out | excluded (label curation) |
 |---|---|---:|---:|---:|---:|
-| dba | postgresql | 644 | 588 | 17 | 39 |
+| dba | postgresql | 644 | 588 | 40 | 16 |
 | dba | sqlite | 9 | 8 | 1 | 0 |
 | dba | both | 1 | 1 | 0 | 0 |
-| stackoverflow | postgresql | 1,791 | 1,609 | 43 | 139 |
-| stackoverflow | sqlite | 822 | 717 | 42 | 63 |
+| stackoverflow | postgresql | 1,791 | 1,609 | 120 | 62 |
+| stackoverflow | sqlite | 822 | 717 | 90 | 15 |
 | stackoverflow | both | 3 | 2 | 0 | 1 |
-| **total** |  | 3,270 | 2,925 | 103 | 242 |
+| **total** |  | 3,270 | 2,925 | 251 | 94 |
 
-`collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; `held out` = `stackexchange_holdout_ids.csv`; excluded = the rest.
+`collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; `held out` = collected answers whose question is in `eval/eval_holdout_ids.csv` (126 of its 292 questions were collected); excluded = the rest.
 
 ### 3b. Answer score and accepted share
 
 | set | answers | min score | median | p90 | max | accepted | accepted share |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | indexed | 2,925 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% |
-| held out | 103 | 1 | 4.0 | 15.6 | 64 | 40 | 38.8% |
+| held out | 251 | 1 | 4.0 | 20.0 | 154 | 94 | 37.5% |
 
 Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores.
 

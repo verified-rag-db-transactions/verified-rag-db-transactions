@@ -3,7 +3,7 @@
 # Nguyen Ha - 002591929
 """A7: corpus EDA. Usage: python corpus/eda.py
 
-Reads data/chunks/chunks.jsonl, data/raw/stackexchange/answers.jsonl and the lists in corpus/,
+Reads data/chunks/chunks.jsonl, data/raw/stackexchange/answers.jsonl, the lists in corpus/ and eval/eval_holdout_ids.csv,
 writes corpus/eda/eda_tables.md and four figures, each as a PNG (static, for the report) and an HTML
 (interactive). PNG export needs kaleido and a Chromium; if kaleido cannot find one, set BROWSER_PATH. Output is deterministic: running it twice
 gives the same bytes. It fails if the corpus differs from the numbers the checks report.
@@ -35,7 +35,13 @@ def read_jsonl(path):
 chunks = read_jsonl(ROOT / "data" / "chunks" / "chunks.jsonl")
 answers = read_jsonl(RAW / "stackexchange" / "answers.jsonl")
 indexed = read_csv("stackexchange_ids.csv")
-heldout = read_csv("stackexchange_holdout_ids.csv")
+recut = read_csv("stackexchange_holdout_ids.csv")  # the 103-answer trap-set re-cut, a subset of the final hold-out
+with open(ROOT / "eval" / "eval_holdout_ids.csv", newline="", encoding="utf-8") as f:
+    held_q = {(r["site"], int(r["question_id"])) for r in csv.DictReader(f)}  # final eval hold-out (#45)
+# held out = every collected answer whose question is on the final hold-out list; string fields as in the CSVs
+heldout = [{**a, "answer_id": str(a["answer_id"]), "is_accepted": str(a["is_accepted"])}
+           for a in answers if (a["site"], a["question_id"]) in held_q]
+held_q_collected = {(a["site"], int(a["question_id"])) for a in heldout}
 sources = read_csv("sources.csv")
 manifest = read_csv("code_manifest.csv")
 
@@ -43,9 +49,15 @@ manifest = read_csv("code_manifest.csv")
 by_type = Counter(c["source_type"] for c in chunks)
 assert len(chunks) == 10559, len(chunks)
 assert by_type == {"doc": 2091, "code": 4818, "stackexchange": 3650}, by_type
-assert len(answers) == 3270 and len(indexed) == 2925 and len(heldout) == 103
+assert len(answers) == 3270 and len(indexed) == 2925 and len(heldout) == 251, (len(answers), len(indexed), len(heldout))
+assert len(held_q) == 292 and len(held_q_collected) == 126, (len(held_q), len(held_q_collected))
+assert len({a["answer_id"] for a in answers}) == len(answers)
 assert {int(r["answer_id"]) for r in indexed} == {c["answer_id"] for c in chunks if c["source_type"] == "stackexchange"}
-assert not {r["answer_id"] for r in indexed} & {r["answer_id"] for r in heldout}
+assert {int(r["answer_id"]) for r in indexed} <= {a["answer_id"] for a in answers}
+assert not {r["answer_id"] for r in indexed} & {r["answer_id"] for r in heldout}  # no held-out answer is indexed
+assert len(recut) == 103 and {r["answer_id"] for r in recut} <= {r["answer_id"] for r in heldout}
+n_excluded = len(answers) - len(indexed) - len(heldout)
+assert n_excluded == 94, n_excluded
 files = sorted(p for d in ("docs", "code") for p in (RAW / d).rglob("*")
                if p.is_file() and p.name != "_ingest_log.csv")
 assert len(files) == 256, len(files)
@@ -98,13 +110,13 @@ coll, idx, held = (n_by(answers, lambda r: (r["site"], r["system"])),
 keys = sorted(set(coll) | set(idx) | set(held), key=lambda k: (k[0], SYSTEMS.index(k[1])))
 rows = [(s, y, fmt(coll[(s, y)]), fmt(idx[(s, y)]), fmt(held[(s, y)]),
          fmt(coll[(s, y)] - idx[(s, y)] - held[(s, y)])) for s, y in keys]
-rows.append(("**total**", "", fmt(len(answers)), fmt(len(indexed)), fmt(len(heldout)),
-             fmt(len(answers) - len(indexed) - len(heldout))))
+rows.append(("**total**", "", fmt(len(answers)), fmt(len(indexed)), fmt(len(heldout)), fmt(n_excluded)))
 md += ["## 3. Stack Exchange answers", "",
        "### 3a. Collected, indexed and held out, by site and system", "",
-       table(["site", "system", "collected", "indexed", "held out", "excluded (other DB, eval, near-duplicate)"], rows, 2), "",
+       table(["site", "system", "collected", "indexed", "held out", "excluded (label curation)"], rows, 2), "",
        "`collected` = rows of `answers.jsonl` (system as labeled there); `indexed` = `stackexchange_ids.csv`; "
-       "`held out` = `stackexchange_holdout_ids.csv`; excluded = the rest.", ""]
+       "`held out` = collected answers whose question is in `eval/eval_holdout_ids.csv` "
+       f"({len(held_q_collected)} of its {len(held_q)} questions were collected); excluded = the rest.", ""]
 
 rows = []
 for name, rs in (("indexed", indexed), ("held out", heldout)):
