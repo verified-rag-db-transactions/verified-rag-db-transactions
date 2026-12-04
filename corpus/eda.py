@@ -6,7 +6,8 @@
 Reads data/chunks/chunks.jsonl, data/raw/stackexchange/answers.jsonl, the lists in corpus/ and eval/eval_holdout_ids.csv,
 writes corpus/eda/eda_tables.md and four figures, each as a PNG (static, for the report) and an HTML
 (interactive). PNG export needs kaleido and a Chromium; if kaleido cannot find one, set BROWSER_PATH. Output is deterministic: running it twice
-gives the same bytes. It fails if the corpus differs from the numbers the checks report.
+gives the same bytes. It fails if the corpus differs from the numbers the checks report, or if the Stack Exchange
+split differs from the one eval/eval_holdout_ids.csv gives (251 held-out answers from 126 questions, 94 excluded).
 """
 import csv
 import json
@@ -45,7 +46,8 @@ held_q_collected = {(a["site"], int(a["question_id"])) for a in heldout}
 sources = read_csv("sources.csv")
 manifest = read_csv("code_manifest.csv")
 
-# ---- the EDA fails if the data changes: totals from check_chunks.py, check_stackexchange.py, check_raw.py
+# ---- the EDA fails if the data changes: totals from check_chunks.py, check_stackexchange.py, check_raw.py;
+# the held-out split (251 answers, 126 questions, 94 excluded) comes from eval/eval_holdout_ids.csv, not from a check
 by_type = Counter(c["source_type"] for c in chunks)
 assert len(chunks) == 10559, len(chunks)
 assert by_type == {"doc": 2091, "code": 4818, "stackexchange": 3650}, by_type
@@ -54,10 +56,16 @@ assert len(held_q) == 292 and len(held_q_collected) == 126, (len(held_q), len(he
 assert len({a["answer_id"] for a in answers}) == len(answers)
 assert {int(r["answer_id"]) for r in indexed} == {c["answer_id"] for c in chunks if c["source_type"] == "stackexchange"}
 assert {int(r["answer_id"]) for r in indexed} <= {a["answer_id"] for a in answers}
-assert not {r["answer_id"] for r in indexed} & {r["answer_id"] for r in heldout}  # no held-out answer is indexed
-assert len(recut) == 103 and {r["answer_id"] for r in recut} <= {r["answer_id"] for r in heldout}
+assert not {int(r["answer_id"]) for r in indexed} & {int(r["answer_id"]) for r in heldout}  # no held-out answer is indexed
+assert len(recut) == 103 and {int(r["answer_id"]) for r in recut} <= {int(r["answer_id"]) for r in heldout}
 n_excluded = len(answers) - len(indexed) - len(heldout)
 assert n_excluded == 94, n_excluded
+# corpus/README.md: the 251 are the 103, the 2 near-duplicates (question 13531115) and 146 of the 240 earlier removals
+near_dup = {a["answer_id"] for a in answers if (a["site"], a["question_id"]) == ("stackoverflow", 13531115)}
+earlier = ({a["answer_id"] for a in answers} - {int(r["answer_id"]) for r in indexed}
+           - {int(r["answer_id"]) for r in recut} - near_dup)
+held_ids = {int(r["answer_id"]) for r in heldout}
+assert (len(near_dup), len(earlier), len(near_dup & held_ids), len(earlier & held_ids)) == (2, 240, 2, 146)
 files = sorted(p for d in ("docs", "code") for p in (RAW / d).rglob("*")
                if p.is_file() and p.name != "_ingest_log.csv")
 assert len(files) == 256, len(files)
@@ -118,15 +126,32 @@ md += ["## 3. Stack Exchange answers", "",
        "`held out` = collected answers whose question is in `eval/eval_holdout_ids.csv` "
        f"({len(held_q_collected)} of its {len(held_q)} questions were collected); excluded = the rest.", ""]
 
-rows = []
+qkey = lambda r: (r["site"], int(r["question_id"]))
+rows, rows_split = [], []
 for name, rs in (("indexed", indexed), ("held out", heldout)):
     sc = np.array([int(r["score"]) for r in rs])
     acc = sum(r["is_accepted"] == "True" for r in rs)
+    per_q = Counter(qkey(r) for r in rs)
+    acc_q = Counter(qkey(r) for r in rs if r["is_accepted"] == "True")
+    assert max(acc_q.values()) == 1, name  # a question accepts at most one answer
     rows.append((name, fmt(len(rs)), int(sc.min()), f"{np.median(sc):.1f}", f"{np.percentile(sc, 90):.1f}", int(sc.max()),
-                 fmt(acc), f"{100 * acc / len(rs):.1f}%"))
+                 fmt(acc), f"{100 * acc / len(rs):.1f}%", fmt(len(per_q)), f"{len(rs) / len(per_q):.2f}",
+                 fmt(len(acc_q)), f"{100 * len(acc_q) / len(per_q):.1f}%"))
+    split = []
+    for one in (True, False):
+        part = [r for r in rs if (per_q[qkey(r)] == 1) == one]
+        pacc = sum(r["is_accepted"] == "True" for r in part)
+        split += [fmt(len(part)), fmt(pacc), f"{100 * pacc / len(part):.1f}%"]
+    rows_split.append((name, *split))
 md += ["### 3b. Answer score and accepted share", "",
-       table(["set", "answers", "min score", "median", "p90", "max", "accepted", "accepted share"], rows), "",
-       "Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores.", ""]
+       table(["set", "answers", "min score", "median", "p90", "max", "accepted", "accepted share",
+              "questions", "answers per question", "questions with an accepted answer", "share of questions"], rows), "",
+       "Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores. "
+       "Questions are counted by (site, question_id) among the answers in each set; a question accepts at most one answer, "
+       "so sets with more answers per question tend to have a lower accepted share per answer.", "",
+       "Accepted share by the number of answers a question has in the set:", "",
+       table(["set", "answers (1-answer questions)", "accepted", "share",
+              "answers (questions with 2+)", "accepted", "share"], rows_split), ""]
 lic = Counter(r["license"] for r in indexed)
 licall = Counter(r["license"] for r in answers)
 rows = [(k, fmt(licall[k]), fmt(lic[k])) for k in sorted(licall)]

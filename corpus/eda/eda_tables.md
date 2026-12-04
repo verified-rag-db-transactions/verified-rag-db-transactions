@@ -50,12 +50,19 @@ p90 uses linear interpolation (numpy default).
 
 ### 3b. Answer score and accepted share
 
-| set | answers | min score | median | p90 | max | accepted | accepted share |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| indexed | 2,925 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% |
-| held out | 251 | 1 | 4.0 | 20.0 | 154 | 94 | 37.5% |
+| set | answers | min score | median | p90 | max | accepted | accepted share | questions | answers per question | questions with an accepted answer | share of questions |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| indexed | 2,925 | 1 | 2.0 | 11.0 | 540 | 1,466 | 50.1% | 2,210 | 1.32 | 1,466 | 66.3% |
+| held out | 251 | 1 | 4.0 | 20.0 | 154 | 94 | 37.5% | 126 | 1.99 | 94 | 74.6% |
 
-Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores.
+Scores are integers; p90 uses linear interpolation (numpy default), so it can fall between scores. Questions are counted by (site, question_id) among the answers in each set; a question accepts at most one answer, so sets with more answers per question tend to have a lower accepted share per answer.
+
+Accepted share by the number of answers a question has in the set:
+
+| set | answers (1-answer questions) | accepted | share | answers (questions with 2+) | accepted | share |
+|---|---:|---:|---:|---:|---:|---:|
+| indexed | 1,693 | 1,101 | 65.0% | 1,232 | 365 | 29.6% |
+| held out | 50 | 35 | 70.0% | 201 | 59 | 29.4% |
 
 ### 3c. License counts
 
