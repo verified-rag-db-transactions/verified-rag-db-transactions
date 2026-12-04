@@ -78,17 +78,18 @@
 <rect x="510" y="385" width="330" height="300" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.6"/>
 <text x="522" y="409" font-size="15" font-weight="bold" fill="#7c3aed" text-anchor="start">Answer pipeline</text>
 <rect x="775" y="394" width="57" height="20" rx="10" fill="#ffffff" stroke="#7c3aed" stroke-width="1"/>
-<text x="803.5" y="408" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">B1–B2</text>
+<text x="803.5" y="408" font-size="11" font-weight="bold" fill="#7c3aed" text-anchor="middle">B1–B3</text>
 <text x="522" y="433" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">plain: retrieve → draft</text>
 <text x="522" y="452" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">verified:</text>
 <text x="534" y="471" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">1 detect system / version</text>
 <text x="534" y="490" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">2 retrieve (filtered), draft [n]</text>
-<text x="534" y="509" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">3 rules: valid [n], right system</text>
+<text x="534" y="509" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">3 rules: valid [n], right system + version</text>
 <text x="534" y="528" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">4 LLM check each claim: supported,</text>
 <text x="534" y="547" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">system_match, engine_not_driver</text>
-<text x="534" y="566" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">5 fail → rewrite query, retry ≤ 2</text>
-<text x="534" y="585" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">(90 s budget per question)</text>
-<text x="522" y="604" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">same output shape in both modes</text>
+<text x="534" y="566" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">5 compare PG versions → Sources disagree</text>
+<text x="534" y="585" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">6 fail → rewrite query, retry ≤ 2;</text>
+<text x="534" y="604" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">stop if same passages (90 s budget)</text>
+<text x="522" y="623" font-size="13" font-weight="normal" fill="#1f2937" text-anchor="start">same output shape in both modes</text>
 <rect x="875" y="385" width="245" height="225" rx="10" fill="#eff6ff" stroke="#2563eb" stroke-width="1.6"/>
 <text x="887" y="409" font-size="15" font-weight="bold" fill="#2563eb" text-anchor="start">Hybrid retriever</text>
 <rect x="1082" y="394" width="30" height="20" rx="10" fill="#ffffff" stroke="#2563eb" stroke-width="1"/>
