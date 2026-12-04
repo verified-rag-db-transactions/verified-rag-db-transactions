@@ -6,19 +6,28 @@ Every [n] in the answer links to its source (doc section, GitHub lines at the
 pinned commit, or Stack Exchange answer), and each source shows the passage the
 model saw.
 """
+import inspect
+
 import openai
 import streamlit as st
 
 import config
 import pipeline
 import telemetry
-from render import code_language, escape_dollars, linkify
+import verifier
+from render import claim_rows, code_language, escape_dollars, linkify, verification_summary
 from llm import LLM
 from retrieval import PG_VERSIONS, load_retriever
 
 st.set_page_config(page_title="Verified RAG: DB Transactions", page_icon="🗄️", layout="wide")
 
 SYSTEMS = {"Any": None, "PostgreSQL": "postgresql", "SQLite": "sqlite"}
+MODES = {"Plain": "plain", "Verified": "verified"}
+ANSWER_FNS = {"plain": pipeline.answer, "verified": verifier.verified_answer}
+
+
+def takes_version(fn):
+    return "version" in inspect.signature(fn).parameters
 EXAMPLES = [
     "What is the default transaction isolation level in PostgreSQL?",
     "Does SQLite support SERIALIZABLE isolation?",
@@ -64,7 +73,29 @@ def render_source(s, cited):
             st.markdown(escape_dollars(s["text"]))
 
 
+def render_verification(v):
+    level, message = verification_summary(v)
+    getattr(st, level)(message)
+
+
+def render_verification_details(v):
+    with st.expander(f"How it was checked ({len(v.get('attempts') or [])} attempt(s))"):
+        for i, a in enumerate(v.get("attempts") or [], 1):
+            st.markdown(f"**Attempt {i}** · search: `{a.get('query', '')}`")
+            for issue in a.get("issues") or []:
+                st.markdown(f"- ❌ {escape_dollars(issue)}")
+            rows = claim_rows(a.get("claims"))
+            if rows:
+                st.dataframe(rows, hide_index=True, width="stretch")
+            elif not a.get("issues"):
+                st.caption("No cited claims to check.")
+        st.caption(f"Checks per claim: supported by its source, right system/version, engine (not a driver). "
+                   f"Conflict check between PostgreSQL versions: {v.get('conflict_check', 'off')}.")
+
+
 def render_answer(result):
+    if result.get("verification"):
+        render_verification(result["verification"])
     st.markdown(linkify(result["answer"], result["sources"]))
     invalid = result.get("invalid_citations") or []
     if invalid:
@@ -82,10 +113,12 @@ def render_answer(result):
         with st.popover(f"Other retrieved passages ({len(others)})"):
             for s in others:
                 render_source(s, cited=False)
+    if result.get("verification"):
+        render_verification_details(result["verification"])
     log = result.get("log", {})
     st.caption(
         f"{log.get('total_tokens')} tokens ({log.get('prompt_tokens')} in / {log.get('completion_tokens')} out) · "
-        f"LLM {log.get('llm_s')} s · retrieval {log.get('retrieval_s')} s · ~\\${log.get('est_cost_usd')}"
+        f"{log.get('mode')} · LLM {log.get('llm_s')} s · retrieval {log.get('retrieval_s')} s · ~\\${log.get('est_cost_usd')}"
     )
 
 
@@ -99,12 +132,18 @@ def show_turn(turn):
 # ---------- sidebar ----------
 with st.sidebar:
     st.header("Settings")
+    mode = MODES[st.radio("Mode", list(MODES), horizontal=True,
+                          help="Verified drafts an answer, checks every cited claim against its source (and the "
+                               "database system, version and engine vs. driver), and retries with a new search if a "
+                               "check fails. It takes about 1 to 2 minutes per question; plain takes about 20 s.")]
     system_name = st.radio("Database", list(SYSTEMS), horizontal=True)
     pg_version = None
     if SYSTEMS[system_name] == "postgresql":
         choice = st.radio("PostgreSQL version", ["Any", *PG_VERSIONS], horizontal=True,
                           help="Only retrieve docs and code of this version. Stack Exchange answers have no version and stay.")
         pg_version = None if choice == "Any" else choice
+        if pg_version and mode == "verified" and not takes_version(verifier.verified_answer):
+            st.caption("Verified mode does not take the version filter yet; it detects the version from the question.")
     k = st.slider("Passages retrieved", 3, 10, 6)
     st.divider()
     st.caption(f"Model: `{config.LLM_MODEL}`, self-hosted on Cloud Run (L4)")
@@ -159,11 +198,15 @@ if question and not limit_reached:
         st.markdown(escape_dollars(question))
     with st.chat_message("assistant"):
         llm = get_llm()
-        with st.spinner("Retrieving and generating... the first query after idle can take a few minutes while the GPU starts."):
+        wait = ("Drafting, checking each claim and retrying if needed (about 1 to 2 min)..." if mode == "verified"
+                else "Retrieving and generating...")
+        with st.spinner(wait + " The first question after idle can take a few minutes more while the GPU starts."):
             try:
+                answer_fn = ANSWER_FNS[mode]
                 result = telemetry.logged_answer(
-                    lambda q, **kw: pipeline.answer(q, retriever, llm, **kw),
-                    question, system=SYSTEMS[system_name], version=pg_version, k=k)
+                    lambda q, **kw: answer_fn(q, retriever, llm, **kw),
+                    question, system=SYSTEMS[system_name], k=k, mode=mode,
+                    version=pg_version if takes_version(answer_fn) else None)
                 turn = {"question": question, "result": result}
             except openai.APIError as e:  # timeouts, connection errors and HTTP errors from the LLM server
                 turn = {"question": question, "error": f"The LLM request failed: {type(e).__name__}: {e}"}
