@@ -101,6 +101,7 @@ the LLM key from Secret Manager on the server side. The LLM endpoint itself stay
 | Cost guard | 30 questions per browser session (`MAX_QUERIES_PER_SESSION`); the GPU behind it is max 1 instance |
 | Image | the root `Dockerfile`: chunks, models and the verified index are built into it (A6) |
 | Query log | each record also goes to Cloud Logging (`query_log {...}` lines of the `rag-app` service) |
+| Start | `SKIP_PREPARE=1`: no start-time `prepare_data.py` check (the image was verified at build; `load_index` re-checks the index on load). `docker run` keeps the check |
 
 ```bash
 # Needs serving/deploy.sh to have run once (it creates the vllm-api-key secret)
