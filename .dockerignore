@@ -1,0 +1,16 @@
+.git
+**/__pycache__
+**/.pytest_cache
+**/.ipynb_checkpoints
+.venv
+venv*
+.env
+# Built inside the image by corpus/prepare_data.py, never copied from a local checkout
+data/chunks
+data/index
+data/raw/stackexchange/api_cache
+data/raw/stackexchange/_progress.json
+app/logs
+# Not needed to run the app
+serving
+docs/*.png

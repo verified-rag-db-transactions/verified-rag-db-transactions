@@ -14,7 +14,7 @@ import pipeline
 import telemetry
 from render import code_language, escape_dollars, linkify
 from llm import LLM
-from retrieval import BM25Retriever
+from retrieval import PG_VERSIONS, load_retriever
 
 st.set_page_config(page_title="Verified RAG: DB Transactions", page_icon="🗄️", layout="wide")
 
@@ -27,9 +27,13 @@ EXAMPLES = [
 ]
 
 
-@st.cache_resource(show_spinner="Loading the index...")
+RETRIEVERS = {"hybrid": "hybrid (BM25 + bge-base + MiniLM reranker, A5)",
+              "bm25": "BM25 only (no index next to the chunks; run corpus/prepare_data.py for the hybrid index)"}
+
+
+@st.cache_resource(show_spinner="Loading the index and the retrieval models (about 30 s after a restart)...")
 def get_retriever():
-    return BM25Retriever.from_file(config.CHUNKS_PATH)
+    return load_retriever(config.CHUNKS_PATH)
 
 
 @st.cache_resource
@@ -96,6 +100,11 @@ def show_turn(turn):
 with st.sidebar:
     st.header("Settings")
     system_name = st.radio("Database", list(SYSTEMS), horizontal=True)
+    pg_version = None
+    if SYSTEMS[system_name] == "postgresql":
+        choice = st.radio("PostgreSQL version", ["Any", *PG_VERSIONS], horizontal=True,
+                          help="Only retrieve docs and code of this version. Stack Exchange answers have no version and stay.")
+        pg_version = None if choice == "Any" else choice
     k = st.slider("Passages retrieved", 3, 10, 6)
     st.divider()
     st.caption(f"Model: `{config.LLM_MODEL}`, self-hosted on Cloud Run (L4)")
@@ -106,7 +115,7 @@ with st.sidebar:
             st.success("LLM server is warm.")
         else:
             st.info("Not warm yet. The first query will start it (can take a few minutes).")
-    st.caption("Retrieval: BM25 placeholder until A5. Verifier: not yet (B2).")
+    retrieval_note = st.empty()  # filled once the retriever is loaded below
     if st.button("Clear chat"):
         st.session_state.history = []
 
@@ -121,6 +130,8 @@ if not config.CHUNKS_PATH.exists():
     st.error(f"No chunks at `{config.CHUNKS_PATH}`. Run `python corpus/build_chunks.py` first, or set CHUNKS_PATH.")
     st.stop()
 
+retriever, retriever_name = get_retriever()
+retrieval_note.caption(f"Retrieval: {RETRIEVERS[retriever_name]}")
 st.session_state.setdefault("history", [])
 
 if not st.session_state.history:
@@ -135,17 +146,24 @@ for turn in st.session_state.history:
     with st.chat_message("assistant"):
         show_turn(turn)
 
-question = st.chat_input("Ask about transactions, isolation, locking, WAL, savepoints...") or st.session_state.pop("pending", None)
-if question:
+st.session_state.setdefault("n_queries", 0)
+limit_reached = 0 < config.MAX_QUERIES_PER_SESSION <= st.session_state.n_queries
+if limit_reached:
+    st.info(f"This demo allows {config.MAX_QUERIES_PER_SESSION} questions per session to keep GPU costs down. "
+            "Reload the page to start a new session.")
+question = st.chat_input("Ask about transactions, isolation, locking, WAL, savepoints...",
+                         disabled=limit_reached) or st.session_state.pop("pending", None)
+if question and not limit_reached:
+    st.session_state.n_queries += 1
     with st.chat_message("user"):
         st.markdown(escape_dollars(question))
     with st.chat_message("assistant"):
-        retriever, llm = get_retriever(), get_llm()
+        llm = get_llm()
         with st.spinner("Retrieving and generating... the first query after idle can take a few minutes while the GPU starts."):
             try:
                 result = telemetry.logged_answer(
                     lambda q, **kw: pipeline.answer(q, retriever, llm, **kw),
-                    question, system=SYSTEMS[system_name], k=k)
+                    question, system=SYSTEMS[system_name], version=pg_version, k=k)
                 turn = {"question": question, "result": result}
             except openai.APIError as e:  # timeouts, connection errors and HTTP errors from the LLM server
                 turn = {"question": question, "error": f"The LLM request failed: {type(e).__name__}: {e}"}

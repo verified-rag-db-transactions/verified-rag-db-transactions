@@ -87,7 +87,7 @@ SKIP_BUILD=1 PROJECT_ID=euphoric-loop-516021-j8 VLLM_API_KEY=<new key> serving/d
 
 The Artifact Registry repo keeps only the two newest images (`ar-cleanup-policy.json`), since each is ~25 GB.
 
-**Cold start.** After ~15 min idle the service scales to zero. The first deploy took ~11 min to become
+**Cold start.** After ~10 min idle the service scales to zero. The first deploy took ~11 min to become
 ready, mostly pulling the 25 GB image, so a request after idle can wait several minutes. Use a client
 timeout of at least 900 s. Warm requests take about 1-2 s.
 
