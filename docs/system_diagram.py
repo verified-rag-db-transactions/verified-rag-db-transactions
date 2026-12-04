@@ -102,8 +102,10 @@ box(235, 385, 240, 225, "D", "Streamlit UI", [
     "  Stack Exchange answer", "passage, author, license", "30 questions / session"], tag="D4")
 box(510, 385, 330, 300, "B", "Answer pipeline", [
     "plain: retrieve → draft", "verified:", "  1 detect system / version", "  2 retrieve (filtered), draft [n]",
-    "  3 rules: valid [n], right system", "  4 LLM check each claim: supported,", "     system_match, engine_not_driver",
-    "  5 fail → rewrite query, retry ≤ 2", "     (90 s budget per question)", "same output shape in both modes"], tag="B1–B2")
+    "  3 rules: valid [n], right system + version", "  4 LLM check each claim: supported,",
+    "     system_match, engine_not_driver", "  5 compare PG versions → Sources disagree",
+    "  6 fail → rewrite query, retry ≤ 2;", "     stop if same passages (90 s budget)",
+    "same output shape in both modes"], tag="B1–B3")
 box(875, 385, 245, 225, "A", "Hybrid retriever", [
     "system / version filter", "BM25 top 50", "+ dense top 50", "RRF fusion (k = 60)", "MiniLM cross-encoder",
     "  rerank top 30 → top k"], tag="A5")
