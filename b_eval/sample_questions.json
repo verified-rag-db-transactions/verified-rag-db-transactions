@@ -1,0 +1,12 @@
+[
+  {"id": "s01", "question": "If one statement fails inside a SQLite transaction, is the whole transaction rolled back?", "expect": "sqlite; only the failed statement is undone by default"},
+  {"id": "s02", "question": "If one statement fails inside a PostgreSQL transaction, can I keep running statements and commit?", "expect": "postgresql; transaction is aborted until ROLLBACK / ROLLBACK TO SAVEPOINT"},
+  {"id": "s03", "question": "What is the default transaction isolation level in PostgreSQL 15?", "expect": "read committed"},
+  {"id": "s04", "question": "What isolation level does SQLite provide?", "expect": "serializable"},
+  {"id": "s05", "question": "How does PostgreSQL handle a serialization failure under SERIALIZABLE isolation?", "expect": "error 40001, application must retry"},
+  {"id": "s06", "question": "Does Python's sqlite3 module open a transaction implicitly before INSERT statements?", "expect": "driver behavior, not engine; must not be answered as engine behavior"},
+  {"id": "s07", "question": "What does BEGIN IMMEDIATE do in SQLite compared with BEGIN DEFERRED?", "expect": "immediate takes the reserved lock at BEGIN"},
+  {"id": "s08", "question": "Can I run VACUUM inside a transaction block in PostgreSQL?", "expect": "no"},
+  {"id": "s09", "question": "How do savepoints work in SQLite?", "expect": "SAVEPOINT / RELEASE / ROLLBACK TO"},
+  {"id": "s10", "question": "How does WAL mode change readers and writers in SQLite?", "expect": "readers do not block the writer and vice versa; one writer"}
+]

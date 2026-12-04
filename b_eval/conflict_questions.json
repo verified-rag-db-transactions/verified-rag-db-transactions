@@ -1,0 +1,7 @@
+[
+  {"id": "c01", "question": "What privileges does a user need to run LOCK TABLE in PostgreSQL?", "expect": "versions differ: 13 ties lock modes to SELECT/INSERT/UPDATE-DELETE-TRUNCATE; 17 adds MAINTAIN and a general rule", "expect_conflict": true},
+  {"id": "c02", "question": "When locking a view in PostgreSQL, whose privileges on the underlying tables are checked?", "expect": "13: view owner; 17: view owner unless security_invoker is true", "expect_conflict": true},
+  {"id": "c03", "question": "How does PostgreSQL handle MERGE when a row is concurrently updated under READ COMMITTED?", "expect": "only the 17 docs cover MERGE here; 13 docs have no MERGE", "expect_conflict": true},
+  {"id": "c04", "question": "If one statement fails inside a SQLite transaction, is the whole transaction rolled back?", "expect": "a popular answer says yes; SQLite docs/source say only the statement is undone by default", "expect_conflict": true},
+  {"id": "c05", "question": "What is the default transaction isolation level in PostgreSQL?", "expect": "control: read committed in every version, no conflict", "expect_conflict": false}
+]
