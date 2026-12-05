@@ -255,3 +255,25 @@ def test_unknown_check_name_is_rejected():
     import pytest
     with pytest.raises(ValueError):
         run(ScriptedLLM(), skip_checks=("nope",))
+
+
+def test_plain_budget_packs_passages_within_budget():
+    import plain_budget
+    from test_app import CHUNKS
+    srcs = [{**c, "n": i} for i, c in enumerate(CHUNKS, 1)]
+    q = "What is the default isolation level?"
+    one = plain_budget.pack(srcs, 10, q)
+    assert len(one) == 1  # never fewer than one source
+    everything = plain_budget.pack(srcs, 10**6, q)
+    assert len(everything) == len(srcs)
+    mid = plain_budget.pack(srcs, 400, q)
+    chars = sum(len(m["content"]) for m in plain_budget.pipeline.build_messages(q, mid))
+    assert len(mid) >= 1 and (len(mid) == 1 or chars / plain_budget.CHARS_PER_TOKEN <= 400 - plain_budget.COMPLETION_RESERVE)
+
+
+def test_plain_budget_answer_has_pipeline_shape():
+    import plain_budget
+    out = plain_budget.budget_answer("What is the default isolation level in PostgreSQL?", BM25Retriever(CHUNKS),
+                                     ScriptedLLM("Read Committed [1]."), token_budget=100000)
+    assert out["mode"] == "plain_budget" and out["budget"]["passages"] == len(out["sources"])
+    assert out["usage"] == {"prompt_tokens": 100, "completion_tokens": 10} and out["citations"]
