@@ -39,3 +39,5 @@ Any trap can also be caught by `support` alone.
 ## Amendments
 Questions and gold answers stay frozen; any later change to type labels is logged here, dated.
 - 2026-11-30 (before the freeze): added `wrong_semantics`; 19 items re-typed.
+- 2026-12-04: written overlap order for items that fit several types (labels unchanged): `driver_vs_engine` → `wrong_system` → `outdated` → `docs_vs_code` → `conflicting` → `wrong_semantics` (the last only when no other type fits).
+- 2026-12-04: blind second labeling (A8, #50) done: 34 items, raw agreement 12/34, Cohen's kappa 0.214 (95% bootstrap CI 0.048 to 0.383). `trap_set.csv` committed; its SHA-256 matches the table above.
