@@ -64,6 +64,40 @@ def test_gives_up_after_two_retries_and_flags_answer():
     assert "Not fully verified" in out["answer"]
 
 
+class VersionSpy(BM25Retriever):
+    seen = None
+
+    def search(self, query, k=6, system=None, version=None):
+        VersionSpy.seen = version
+        return super().search(query, k=k, system=system)
+
+
+class NoVersionRetriever(BM25Retriever):
+    def search(self, query, k=6, system=None):
+        return super().search(query, k=k, system=system)
+
+
+def test_version_filters_retrieval_and_checks():
+    def go(q, **kw):
+        VersionSpy.seen = "unset"
+        out = verifier.verified_answer(q, VersionSpy(CHUNKS), ScriptedLLM("Read Committed [1].", GOOD), k=3,
+                                       detect_conflicts=False, max_retries=0, **kw)
+        return out, VersionSpy.seen
+
+    out, seen = go("What is the default isolation level in PostgreSQL?", version="13")
+    assert seen == "13" and out["verification"]["version"] == "13"
+    assert go("What is the default isolation level in PostgreSQL 15?")[1] == "15"  # named in the question
+    assert go("What is the default isolation level in PostgreSQL 15?", version="17")[1] == "17"  # explicit wins
+    assert go("Is SQLite isolation serializable?", version="13")[1] is None  # no PostgreSQL version for SQLite
+    assert go("What is the default isolation level?")[1] is None
+
+
+def test_retriever_without_version_argument_still_works():
+    out = verifier.verified_answer("What is the default isolation level in PostgreSQL 15?", NoVersionRetriever(CHUNKS),
+                                   ScriptedLLM("Read Committed [1].", GOOD), k=3, detect_conflicts=False, max_retries=0)
+    assert out["verification"]["attempts"][0]["query"]
+
+
 def test_detected_system_filters_retrieval():
     out = verifier.verified_answer("Is SQLite isolation serializable?", BM25Retriever(CHUNKS),
                                    ScriptedLLM("SQLite is serializable [1].", GOOD), k=5, detect_conflicts=False)

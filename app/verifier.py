@@ -13,6 +13,7 @@ Same retriever, corpus and model as the plain mode in pipeline.py; the only addi
 
 `usage` and `timings["retrieval_s" | "llm_s"]` are sums over all steps, so telemetry.py works unchanged.
 """
+import inspect
 import json
 import re
 import time
@@ -246,7 +247,9 @@ def draft_messages(question, sources):
 # ---------- the loop ----------
 
 def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
-                    max_retries=2, budget_s=90.0, detect_conflicts=True, llm_conflicts=False, clock=time.perf_counter):
+                    max_retries=2, budget_s=90.0, detect_conflicts=True, llm_conflicts=False, clock=time.perf_counter,
+                    version=None):
+    """version: PostgreSQL version (13, 15 or 17) to retrieve and check against; default: the one named in the question."""
     t_start = clock()
     steps, usage = [], {"prompt_tokens": 0, "completion_tokens": 0}
 
@@ -260,11 +263,14 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
 
     def retrieve(query):
         t0 = clock()
-        hits = retriever.search(query, k=k, system=sys_filter)
+        kw = {"version": version} if version and sys_filter == "postgresql" and takes_version else {}
+        hits = retriever.search(query, k=k, system=sys_filter, **kw)
         steps.append({"step": "retrieve", "s": clock() - t0})
         return [{**c, "n": i} for i, c in enumerate(hits, 1)]
 
-    detected, version = detect_system(question), detect_version(question)
+    detected = detect_system(question)
+    version = str(version) if version is not None else detect_version(question)
+    takes_version = "version" in inspect.signature(retriever.search).parameters
     sys_filter = system or detected
     query, prev_ids, same_sources = question, None, False
     attempts, best = [], None
