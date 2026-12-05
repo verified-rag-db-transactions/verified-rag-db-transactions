@@ -13,6 +13,7 @@ Same retriever, corpus and model as the plain mode in pipeline.py; the only addi
 
 `usage` and `timings["retrieval_s" | "llm_s"]` are sums over all steps, so telemetry.py works unchanged.
 """
+import inspect
 import json
 import re
 import time
@@ -73,7 +74,11 @@ def detect_version(question):
     return m.group(1) if m and m.group(1) in PG_VERSIONS else None
 
 
-def precheck(answer_text, sources, system, version):
+# Check names as in the eval format; skip_checks switches one off for ablations.
+CHECK_FIELD = {"support": "supported", "system_version": "system_match", "engine_vs_driver": "engine_not_driver"}
+
+
+def precheck(answer_text, sources, system, version, skip_checks=()):
     """Issues found without an LLM: bad citations and cited sources about the wrong system or version."""
     issues = []
     cited = pipeline.cited_numbers(answer_text, len(sources))
@@ -84,7 +89,7 @@ def precheck(answer_text, sources, system, version):
             if not 1 <= int(part) <= len(sources):
                 issues.append(f"Citation [{part.strip()}] does not exist.")
     by_n = {s["n"]: s for s in sources}
-    for n in cited:
+    for n in [] if "system_version" in skip_checks else cited:
         s = by_n[n]
         if system and s["system"] not in (system, "both"):
             issues.append(f"[{n}] is about {s['system']} but the question is about {system}.")
@@ -114,15 +119,16 @@ def check_messages(question, draft, cited_sources):
     ]
 
 
-def claim_issues(report):
-    """Issues from the checker's JSON, or None if the report is unusable."""
+def claim_issues(report, skip_checks=()):
+    """Issues from the checker's JSON, or None if the report is unusable. Fields of skipped checks are ignored."""
     if not isinstance(report, dict) or not isinstance(report.get("claims"), list):
         return None
     issues = []
     for c in report["claims"]:
         if not isinstance(c, dict):
             continue
-        reasons = [name for name in ("supported", "system_match", "engine_not_driver") if c.get(name) is False]
+        reasons = [name for name in CHECK_FIELD.values()
+                   if name not in {CHECK_FIELD[k] for k in skip_checks} and c.get(name) is False]
         if reasons:
             issues.append(f"Claim \"{str(c.get('claim', ''))[:160]}\" fails {', '.join(reasons)}: {c.get('reason', '')}")
     return issues
@@ -246,7 +252,15 @@ def draft_messages(question, sources):
 # ---------- the loop ----------
 
 def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
-                    max_retries=2, budget_s=90.0, detect_conflicts=True, llm_conflicts=False, clock=time.perf_counter):
+                    max_retries=2, budget_s=90.0, detect_conflicts=True, llm_conflicts=False, clock=time.perf_counter,
+                    version=None, skip_checks=()):
+    """version: PostgreSQL version (13, 15 or 17) to retrieve and check against; default: the one named in the question.
+    skip_checks: ablation, names from CHECK_FIELD ("support", "system_version", "engine_vs_driver"). A skipped check
+    does not fail a claim or trigger a retry (system_version also skips the rule-based system/version pre-check). The
+    checker prompt and the LLM calls stay the same, so the cost is comparable. detect_conflicts=False drops the conflict check."""
+    unknown = set(skip_checks) - set(CHECK_FIELD)
+    if unknown:
+        raise ValueError(f"unknown checks {sorted(unknown)}; choose from {sorted(CHECK_FIELD)}")
     t_start = clock()
     steps, usage = [], {"prompt_tokens": 0, "completion_tokens": 0}
 
@@ -260,11 +274,14 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
 
     def retrieve(query):
         t0 = clock()
-        hits = retriever.search(query, k=k, system=sys_filter)
+        kw = {"version": version} if version and sys_filter == "postgresql" and takes_version else {}
+        hits = retriever.search(query, k=k, system=sys_filter, **kw)
         steps.append({"step": "retrieve", "s": clock() - t0})
         return [{**c, "n": i} for i, c in enumerate(hits, 1)]
 
-    detected, version = detect_system(question), detect_version(question)
+    detected = detect_system(question)
+    version = str(version) if version is not None else detect_version(question)
+    takes_version = "version" in inspect.signature(retriever.search).parameters
     sys_filter = system or detected
     query, prev_ids, same_sources = question, None, False
     attempts, best = [], None
@@ -280,16 +297,16 @@ def verified_answer(question, retriever, llm, k=6, system=None, max_tokens=512,
         prev_ids = ids
         draft = llm_step("draft", draft_messages(question, sources), max_tokens)
         cited = pipeline.cited_numbers(draft, len(sources))
-        pre = precheck(draft, sources, sys_filter, version)
+        pre = precheck(draft, sources, sys_filter, version, skip_checks)
 
         claims, issues = [], list(pre)
         check_ok = True
         if cited:
             msgs = check_messages(question, draft, [s for s in sources if s["n"] in cited])
             report = parse_json(llm_step("check", msgs, 700))
-            if claim_issues(report) is None:  # malformed JSON from the 7B model: ask once more
+            if claim_issues(report, skip_checks) is None:  # malformed JSON from the 7B model: ask once more
                 report = parse_json(llm_step("check_retry", msgs, 700))
-            found = claim_issues(report)
+            found = claim_issues(report, skip_checks)
             if found is None:
                 check_ok = False
             else:
