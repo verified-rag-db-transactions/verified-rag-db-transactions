@@ -1,0 +1,28 @@
+# Builds the LLM image on Cloud Build and pushes it to Artifact Registry.
+# The image is ~25 GB (vLLM base + baked weights), so it is built in the cloud
+# instead of on a laptop. Called by deploy.sh:
+#   gcloud builds submit serving/ --config serving/cloudbuild.yaml \
+#     --substitutions=_IMAGE=REGION-docker.pkg.dev/PROJECT/rag/rag-llm:TAG
+
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --tag=${_IMAGE}
+      - --build-arg=MODEL_REVISION=${_MODEL_REVISION}
+      - .
+
+images:
+  - ${_IMAGE}
+
+substitutions:
+  _IMAGE: ""
+  # Qwen/Qwen2.5-7B-Instruct commit on Hugging Face, pinned for reproducibility.
+  _MODEL_REVISION: a09a35458c702b33eeacc393d103063234e8bc28
+
+options:
+  machineType: E2_HIGHCPU_8
+  diskSizeGb: 200
+  logging: CLOUD_LOGGING_ONLY
+
+timeout: 3600s

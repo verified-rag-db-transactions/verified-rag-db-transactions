@@ -1,1 +1,17 @@
 requests==2.32.3
+beautifulsoup4==4.15.0
+# A5 index (corpus/build_index.py, corpus/hybrid_retriever.py)
+numpy==2.5.5
+rank_bm25==0.2.2
+sentence-transformers==6.3.0
+transformers==5.24.1
+# libraries sentence-transformers and transformers load the models and tokenizers with
+# (scipy and scikit-learn are required by sentence-transformers); recorded in data/index/meta.json
+tokenizers==0.23.3
+huggingface_hub==2.5.0
+safetensors==0.8.0
+scipy==1.18.1
+scikit-learn==1.9.1
+# torch: install the CPU wheel first, e.g. uv pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+# (the default PyPI wheel on Linux pulls the CUDA libraries); 2.15.0+cpu satisfies this pin.
+torch==2.15.0
