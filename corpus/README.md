@@ -303,8 +303,8 @@ Every doc and code file has its URL in `sources.csv`. Every code file has its co
 - 240 removed in the earlier curation:
   - answers about another database (MySQL, SQL Server, Oracle and so on) whose questions also carry a `postgresql` or `sqlite` tag, so they were labeled with the wrong system, and
   - evaluation questions and close duplicates of them.
-- 103 answers from 59 questions held out for the trap set. They are listed, with the same columns, in `stackexchange_holdout_ids.csv`.
-- 2 answers to Stack Overflow question 13531115, which shares a long quoted passage with held-out question 2776934, so it counts as a near-duplicate.
+- 103 answers from 59 questions held out for the trap set. They are listed, with the same columns, in `stackexchange_holdout_ids.csv`. The final eval hold-out list, `eval/eval_holdout_ids.csv` (#45), is wider: its questions cover 251 collected answers from 126 questions, none of them in `stackexchange_ids.csv`. Those 251 are these 103, the 2 near-duplicates below and 146 of the 240 from the earlier curation; the other 94 of the 240 were removed in label curation only.
+- 2 answers to Stack Overflow question 13531115, which shares a long quoted passage with held-out question 2775595 (answer 2776934), so it counts as a near-duplicate.
 
 `data/raw/stackexchange/answers.jsonl` keeps all 3,270 answers as collected. The index must contain exactly the answers in `stackexchange_ids.csv`, and eval and trap questions come from outside it. Edit this file by hand: `export_stackexchange_ids.py` wrote the first version and now refuses to overwrite it. `check_stackexchange.py` checks that every listed answer exists in `answers.jsonl` and that the held-out answers, their questions and the near-duplicate question are not in the list.
 
@@ -334,3 +334,18 @@ The PostgreSQL VACUUM reference page (`sql-vacuum.html`) for 13, 15 and 17 was a
   - Tag names differ by site: dba uses `transaction`, Stack Overflow uses `transactions`, and only Stack Overflow has `wal`.
   - The API's `has_more` can be false before the last page, so paging uses `total`.
 - The plan targeted about 5k answers. Questions that pair `postgresql` or `sqlite` with a transaction tag (transactions, isolation, locking, MVCC, deadlocks, savepoints, VACUUM and so on) yield 3,270 answers with score >= 1. The other options were score-0 answers or answers about other databases, so we stopped there.
+
+## EDA (A7)
+
+```
+.venv/Scripts/python corpus/eda.py     # needs data/chunks/chunks.jsonl (build_chunks.py), writes corpus/eda/
+```
+
+PNG export uses kaleido, which needs a Chromium. If it finds none, point it at one: `BROWSER_PATH=/path/to/chrome`.
+
+Outputs in `corpus/eda/`: `eda_tables.md` (chunks by source type x system x version, chunk length, Stack Exchange collected/indexed/held out, scores and licenses, raw files and bytes, top code files, doc pages) and four figures made with plotly, each as a static PNG for the report (1000x600, scale 2) and an interactive HTML (loads plotly.js from the CDN): `chunks_by_source_system`, `chunk_length_hist`, `se_score_distribution` (share of answers with score >= x, indexed vs held out) and `chunks_per_pg_version`. The script asserts the totals from the checks (10,559 chunks, 256 raw files, 2,925 indexed answers) and the Stack Exchange split (251 held-out answers from 126 of the 292 questions in `eval/eval_holdout_ids.csv`, none of them indexed, the 103 in `stackexchange_holdout_ids.csv` among them; 94 excluded) and gives the same bytes on every run on one machine. Key facts, all from `eda_tables.md`:
+
+- Code is the largest source (4,818 chunks), then Stack Exchange (3,650) and docs (2,091); the PostgreSQL 17 docs have 785 chunks against 351 for 13 and 363 for 15, mostly because of 13 pages fetched only for 17 (such as app-psql and monitoring-stats), which add 407 chunks; the 32 pages shared by all three versions give 337, 358 and 370.
+- Median chunk length is 750.5 characters for Stack Exchange, 995 for docs and 1,064.5 for code; the longest chunk is 1,500 in all three.
+- Of 3,270 collected answers, 2,925 are indexed, 251 held out (every collected answer whose question is in `eval/eval_holdout_ids.csv`, which includes near-duplicates of eval questions) and 94 dropped in label curation. A typical indexed answer has a score of 2 (median; 1 in 10 has 11 or more), and half (50.1%) were accepted by the asker. Held-out answers score higher (median 4, p90 20). Their accepted share is lower (37.5%) because held-out questions have more answers each (1.99 vs 1.32) and a question accepts at most one; per question, 74.6% of held-out questions have an accepted answer against 66.3% of indexed ones.
+- `btree.c` (397), `pager.c` (284) and the three `xact.c` files (175 to 187) have the most chunks of the 118 code files.
