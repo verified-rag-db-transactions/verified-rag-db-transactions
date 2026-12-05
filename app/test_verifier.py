@@ -231,3 +231,27 @@ def test_summary_cuts_at_sentence_boundaries_and_keeps_case():
     long = verifier._summary(["word " * 200])
     assert len(long) <= 454 and long.endswith("...") and not long.endswith("wor ...")
     assert verifier._summary(["A" * 20 + ".", "B" * 400 + "."], limit=300) == "A" * 20
+
+
+def test_skip_checks_ignores_that_field_only():
+    wrong_system = json.dumps({"claims": [{"claim": "c", "cites": [1], "supported": True, "system_match": False,
+                                           "engine_not_driver": True, "reason": "other db"}]})
+    out = run(ScriptedLLM("Read Committed [1].", wrong_system), max_retries=0)
+    assert out["verification"]["status"] == "failed_after_retries"
+    out = run(ScriptedLLM("Read Committed [1].", wrong_system), max_retries=0, skip_checks=("system_version",))
+    assert out["verification"]["status"] == "passed"
+    out = run(ScriptedLLM("Read Committed [1].", wrong_system), max_retries=0, skip_checks=("support",))
+    assert out["verification"]["status"] == "failed_after_retries"  # system_match still counts
+
+
+def test_skip_system_version_also_skips_the_rule_check():
+    srcs = [{"n": 1, "system": "sqlite", "version": "3.54.1"}]
+    assert verifier.precheck("x [1]", srcs, "postgresql", None)
+    assert verifier.precheck("x [1]", srcs, "postgresql", None, skip_checks=("system_version",)) == []
+    assert verifier.precheck("no cite", srcs, None, None, skip_checks=("system_version",))  # citation rules stay
+
+
+def test_unknown_check_name_is_rejected():
+    import pytest
+    with pytest.raises(ValueError):
+        run(ScriptedLLM(), skip_checks=("nope",))
