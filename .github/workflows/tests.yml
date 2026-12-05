@@ -1,0 +1,24 @@
+name: tests
+
+# App unit tests and the offline corpus checks on the committed snapshot.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install app dependencies
+        run: pip install -r app/requirements.txt
+      - name: App tests (verifier, pipeline, eval format, app)
+        run: python -m pytest -q app/
+      - name: Check the raw snapshot
+        run: python corpus/check_raw.py
+      - name: Check the Stack Exchange answer lists
+        run: python corpus/check_stackexchange.py
