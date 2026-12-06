@@ -203,29 +203,29 @@ The repository is private, so the assets can only be downloaded with a token. Na
 sha256sum data/index/meta.json data/index/embeddings.npy        # must match the table above
 python corpus/prepare_data.py --check-only                       # "[index] skipped: ... matches the chunks (10559 rows)"
 gh release create index-9dd51da30c11 data/index/meta.json data/index/embeddings.npy \
-  --repo johnha912/verified-rag-db-transactions --target "$(git rev-parse HEAD)" \
+  --repo verified-rag-db-transactions/verified-rag-db-transactions --target "$(git rev-parse HEAD)" \
   --title "Index for chunks 9dd51da30c11 (10,559 chunks)" \
   --notes "data/index/ from corpus/build_index.py for data/chunks/chunks.jsonl sha256 9dd51da30c111582034f1e63164faf260dd76f3137ab6956e7b459c9090b97b6. meta.json sha256 c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e, embeddings.npy sha256 c852bbca32e315e6f17c9668a01b43b3b7724ccd3422f3113027ef35ba788be2."
-gh api repos/johnha912/verified-rag-db-transactions/releases/tags/index-9dd51da30c11 \
+gh api repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/tags/index-9dd51da30c11 \
   --jq '.assets[] | [.name, .size, .url] | @tsv'
 ```
 
-The last command prints the API URL of each asset, `https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<id>`. These are `INDEX_META_URL` and `INDEX_EMBEDDINGS_URL`. The `browser_download_url` (`https://github.com/.../releases/download/...`) does not accept a token for a private repository, so use the API URLs. After posting, reload the release page and check that its notes end with the text above (no footer added by a tool).
+The last command prints the API URL of each asset, `https://api.github.com/repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/assets/<id>`. These are `INDEX_META_URL` and `INDEX_EMBEDDINGS_URL`. The `browser_download_url` (`https://github.com/.../releases/download/...`) does not accept a token for a private repository, so use the API URLs. After posting, reload the release page and check that its notes end with the text above (no footer added by a tool).
 
 Check the release from a clean data dir before handing it on. The download must be verified and must not build:
 
 ```
 D=$(mktemp -d)
 DATA_DIR=$D CHUNKS_PATH=$D/chunks/chunks.jsonl INDEX_DOWNLOAD_ONLY=1 \
-INDEX_META_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<meta id> \
-INDEX_EMBEDDINGS_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<embeddings id> \
+INDEX_META_URL=https://api.github.com/repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/assets/<meta id> \
+INDEX_EMBEDDINGS_URL=https://api.github.com/repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/assets/<embeddings id> \
 INDEX_META_SHA256=c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e \
 INDEX_TOKEN="$(gh auth token)" python corpus/prepare_data.py
 # expect: [index] downloaded index: from api.github.com (...): verified, pinned by INDEX_META_SHA256, 10559 rows,
 #         meta.json sha256 c4bf86eabaad, embeddings.npy 32437376 bytes, sha256 c852bbca32e3
 ```
 
-The token for the image needs read access to this repository's contents and nothing else. The owner creates it as a fine-grained personal access token: resource owner `johnha912`, only this repository, Repository permissions > Contents: Read-only. Give it a short expiry, and give it to role D through the project's secret store, not in chat or in the repository.
+The token for the image needs read access to this repository's contents and nothing else. The owner creates it as a fine-grained personal access token: resource owner `verified-rag-db-transactions` (the organization), only this repository, Repository permissions > Contents: Read-only. Give it a short expiry, and give it to role D through the project's secret store, not in chat or in the repository.
 
 ### 2. Image build (role D)
 
@@ -267,8 +267,8 @@ steps:
   - |
     printf %s "$$INDEX_TOKEN" > /workspace/index_token
     docker build --secret id=index_token,src=/workspace/index_token \
-      --build-arg INDEX_META_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<meta id> \
-      --build-arg INDEX_EMBEDDINGS_URL=https://api.github.com/repos/johnha912/verified-rag-db-transactions/releases/assets/<embeddings id> \
+      --build-arg INDEX_META_URL=https://api.github.com/repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/assets/<meta id> \
+      --build-arg INDEX_EMBEDDINGS_URL=https://api.github.com/repos/verified-rag-db-transactions/verified-rag-db-transactions/releases/assets/<embeddings id> \
       --build-arg INDEX_META_SHA256=c4bf86eabaada0677f0a0fbc9780eb991b51b62498cb7b862c7df8aaeabe565e \
       -t "$_IMAGE" .
     rm -f /workspace/index_token
