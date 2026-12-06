@@ -16,7 +16,7 @@ You need Docker (about 4 GB of free disk space) and the key of the LLM server in
 in this repository. Graders get it with our submission.
 
 ```bash
-git clone https://github.com/johnha912/verified-rag-db-transactions.git
+git clone https://github.com/verified-rag-db-transactions/verified-rag-db-transactions.git
 cd verified-rag-db-transactions
 export VLLM_API_KEY=...
 ./docker_run.sh                 # builds the image, then serves the app at http://localhost:8501

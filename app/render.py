@@ -51,3 +51,32 @@ def code_language(s):
         if name.endswith(ext):
             return lang
     return "text"  # READMEs and anything else
+
+
+CHECKS = ("supported", "system_match", "engine_not_driver")
+
+
+def verification_summary(v):
+    """(level, message) for the banner above a verified answer: level is "success" or "warning"."""
+    retries = v.get("retries") or 0
+    after = f" after {retries} retr{'y' if retries == 1 else 'ies'}" if retries else ""
+    if v.get("status") == "passed":
+        return "success", f"Verified: every cited claim passed the checks{after}."
+    if v.get("status") == "unchecked":
+        return "warning", "Not verified: the checker returned no usable result for this answer."
+    why = ("the time budget ran out" if v.get("budget_exhausted")
+           else "a rewritten search found the same passages" if v.get("stopped_same_sources")
+           else "the retries ran out")
+    return "warning", f"Not fully verified: some claims still failed the checks{after} ({why}). The failed claims are listed below."
+
+
+def claim_rows(claims):
+    """One row per checked claim for the details table."""
+    rows = []
+    for c in claims or []:
+        if not isinstance(c, dict):
+            continue
+        rows.append({"claim": str(c.get("claim", "")), "cites": ", ".join(f"[{n}]" for n in c.get("cites") or []),
+                     **{k: ("✅" if c.get(k) is True else "❌" if c.get(k) is False else "?") for k in CHECKS},
+                     "reason": str(c.get("reason", ""))})
+    return rows

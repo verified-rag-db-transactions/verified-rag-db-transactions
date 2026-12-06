@@ -59,6 +59,10 @@ def make_record(question, result=None, *, system=None, version=None, k=None, mod
         "gpu_s": round(llm_s, 3) if llm_s is not None else None,
         "est_cost_usd": round(llm_s * config.INSTANCE_USD_PER_HOUR / 3600, 6) if llm_s is not None else None,
         "cold_start_suspected": cold_start_suspected(llm_s, usage.get("completion_tokens")),
+        "verification_status": ((result or {}).get("verification") or {}).get("status"),
+        "retries": ((result or {}).get("verification") or {}).get("retries"),
+        "llm_calls": sum(1 for s in ((result or {}).get("timings") or {}).get("steps", []) if s.get("step") != "retrieve")
+                     or (1 if llm_s is not None else 0),
         "error": error,
     }
 

@@ -23,6 +23,10 @@ export VLLM_API_KEY=...                 # ask Peihan; never commit it
 streamlit run app/streamlit_app.py
 ```
 
+The sidebar switches between **plain** mode (`pipeline.answer`, ~20 s) and **verified** mode
+(`verifier.verified_answer` from B2, ~1 to 2 min): a verified answer shows whether every cited claim
+passed the checks, and "How it was checked" lists each attempt, its search and each claim's checks.
+
 The app uses the hybrid retriever of A5 (`corpus/hybrid_retriever.py`) when `data/index/` is next to
 `data/chunks/`, and plain BM25 over the chunks otherwise (the sidebar says which). With PostgreSQL
 selected, the sidebar also filters by version (13, 15, 17).
