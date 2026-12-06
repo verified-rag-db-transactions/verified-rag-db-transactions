@@ -215,3 +215,31 @@ def test_load_retriever_falls_back_to_bm25_without_index(tmp_path):
     path.write_text("".join(json.dumps(c) + "\n" for c in CHUNKS))
     r, name = retrieval.load_retriever(path)
     assert name == "bm25" and isinstance(r, BM25Retriever)
+
+
+def test_verification_summary_levels():
+    assert render.verification_summary({"status": "passed", "retries": 0}) == (
+        "success", "Verified: every cited claim passed the checks.")
+    assert render.verification_summary({"status": "passed", "retries": 1})[1].endswith("after 1 retry.")
+    assert render.verification_summary({"status": "unchecked"})[0] == "warning"
+    level, msg = render.verification_summary({"status": "failed_after_retries", "retries": 2, "budget_exhausted": True})
+    assert level == "warning" and "after 2 retries" in msg and "time budget" in msg
+
+
+def test_claim_rows_marks_each_check():
+    rows = render.claim_rows([{"claim": "x", "cites": [1, 2], "supported": True, "system_match": False,
+                               "reason": "other db"}, "junk"])
+    assert rows == [{"claim": "x", "cites": "[1], [2]", "supported": "✅", "system_match": "❌",
+                     "engine_not_driver": "?", "reason": "other db"}]
+
+
+def test_log_records_verification_fields():
+    result = {"usage": {"prompt_tokens": 10, "completion_tokens": 5},
+              "timings": {"retrieval_s": 0.1, "llm_s": 20.0, "steps": [{"step": "retrieve"}, {"step": "draft"},
+                                                                       {"step": "check"}]},
+              "verification": {"status": "passed", "retries": 0}}
+    rec = telemetry.make_record("q", result, mode="verified")
+    assert (rec["verification_status"], rec["retries"], rec["llm_calls"]) == ("passed", 0, 2)
+    plain = telemetry.make_record("q", {"usage": {"prompt_tokens": 1, "completion_tokens": 1},
+                                        "timings": {"retrieval_s": 0.1, "llm_s": 2.0}})
+    assert (plain["verification_status"], plain["llm_calls"]) == (None, 1)
