@@ -12,8 +12,9 @@ about 10 minutes idle waits about 3 minutes for the GPU to start.
 
 ## Run it with Docker
 
-You need Docker (about 4 GB of free disk space) and the key of the LLM server in `VLLM_API_KEY`. The key is not
-in this repository. Graders get it with our submission.
+To try the system, use the live demo above: it needs no key. To run it yourself you need Docker (about 4 GB of
+free disk space) and an LLM server. Either ask us for the key of ours (`VLLM_API_KEY`; it is not in this
+repository or the report), or run your own and point `LLM_BASE_URL` at it (below).
 
 ```bash
 git clone https://github.com/verified-rag-db-transactions/verified-rag-db-transactions.git
