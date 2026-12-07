@@ -23,7 +23,9 @@ SQLite items none (the retriever only takes PostgreSQL versions). Records carry 
 evaluation only; its cost goes to `quote_cost` and is not counted.
 
 Resumable: items already answered with status "ok" in --out are skipped; failed ones are retried.
-<out>.meta.json records the commit, retriever and settings of the run.
+<out>.meta.json records the commit, retriever and settings of the run. A resume must use the same settings and
+commit; --resume-on-new-commit allows a new commit if the answer code (ANSWER_CODE) is unchanged, and records it.
+--redo IDS answers finished items again (e.g. one hit by a cold start); the new record replaces the old one.
 
 Run with --workers 1 (the default) for the reported numbers: verify mode has a wall-clock budget
 (--budget), so parallel requests that queue on the GPU would change its answers, and latency would
@@ -83,6 +85,21 @@ def commit():
     return {"commit": git("rev-parse", "HEAD"), "dirty": bool(git("status", "--porcelain", "--", "app", "corpus"))}
 
 
+# The code that turns a question into an answer record; a resume on a new commit is allowed only if these are unchanged.
+ANSWER_CODE = ["app/pipeline.py", "app/verifier.py", "app/eval_format.py", "app/retrieval.py", "app/llm.py",
+               "app/config.py", "app/plain_budget.py", "corpus/hybrid_retriever.py"]
+
+
+def answer_code_changes(old, new):
+    """Files of ANSWER_CODE changed or removed between two commits. A file added after `old` is ignored: the run's
+    earlier answers could not have used it, and code that imports it would itself show up as changed."""
+    r = subprocess.run(["git", "diff", "--name-only", "--diff-filter=a", old, new, "--", *ANSWER_CODE],
+                       cwd=ROOT, capture_output=True, text=True)
+    if r.returncode:
+        sys.exit(f"git diff {old[:7]} {new[:7]} failed: {r.stderr.strip()}")
+    return r.stdout.split()
+
+
 class LockedRetriever:
     """Serializes search() so --workers > 1 does not share the retriever's models across threads."""
     def __init__(self, retriever):
@@ -109,6 +126,11 @@ def main():
                     help="verify mode: ignore this check in pass/retry (B6 ablation); repeatable")
     ap.add_argument("--no-quotes", action="store_true", help="skip the quote step; excerpts are best-matching sentences")
     ap.add_argument("--only", default="", help="comma-separated item ids (for a dry run)")
+    ap.add_argument("--redo", default="", help="comma-separated item ids to answer again even if done, e.g. one hit by "
+                    "a cold start; the new record replaces the old one in the harness and metrics (last one wins)")
+    ap.add_argument("--resume-on-new-commit", action="store_true",
+                    help="resume a run started on another commit, if the code that produces answers is unchanged; "
+                    "both commits are kept in the meta file")
     ap.add_argument("--workers", type=int, default=1)
     ap.add_argument("--allow-bm25", action="store_true", help="run without the hybrid index (not for reported numbers)")
     args = ap.parse_args()
@@ -125,8 +147,13 @@ def main():
         items = [it for it in items if it["item_id"] in args.only.split(",")]
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
-    todo = [it for it in items if it["item_id"] not in done_ids(out, args.mode)]
-    print(f"{len(items)} items, {len(items) - len(todo)} already done, {len(todo)} to run ({args.mode})")
+    redo = {i for i in args.redo.split(",") if i}
+    unknown = redo - {it["item_id"] for it in items}
+    if unknown:
+        sys.exit(f"--redo ids not in --items: {sorted(unknown)}")
+    todo = [it for it in items if it["item_id"] not in done_ids(out, args.mode) - redo]
+    print(f"{len(items)} items, {len(items) - len(todo)} already done, {len(todo)} to run ({args.mode})"
+          + (f", {len(redo)} redone" if redo else ""))
     if not todo:
         return
 
@@ -150,9 +177,22 @@ def main():
     meta_path = Path(str(out) + ".meta.json")
     if meta_path.exists():  # resuming: the rest of the run must use the same code and settings
         old = json.loads(meta_path.read_text(encoding="utf-8"))
-        changed = [k for k in meta if k not in ("started", "workers") and old.get(k) != meta[k]]
-        if changed:
-            sys.exit(f"{out} was started with other {', '.join(changed)}: use a new --out or the same settings")
+        changed = [k for k in meta if k not in ("started", "workers", "resumed") and old.get(k) != meta[k]]
+        if changed == ["commit"] and args.resume_on_new_commit:
+            moved = answer_code_changes(old["commit"], meta["commit"])
+            if moved:
+                sys.exit(f"{out}: the answer code changed since {old['commit'][:7]} ({', '.join(moved)}); use a new --out")
+            resumed = old.get("resumed", []) + [{"commit": meta["commit"], "at": meta["started"],
+                                                 "items": [it["item_id"] for it in todo]}]
+            meta.update(commit=old["commit"], resumed=resumed)
+            print(f"resuming on {resumed[-1]['commit'][:7]} (run started on {old['commit'][:7]}; answer code unchanged)")
+        elif changed:
+            hint = " (add --resume-on-new-commit if only unrelated code changed)" if changed == ["commit"] else ""
+            sys.exit(f"{out} was started with other {', '.join(changed)}: use a new --out or the same settings{hint}")
+        else:
+            meta["resumed"] = old.get("resumed", [])
+        if redo:
+            meta["redone"] = old.get("redone", []) + [{"items": sorted(redo), "at": meta["started"]}]
         meta["started"] = old["started"]
     meta_path.write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
     if meta["dirty"]:
