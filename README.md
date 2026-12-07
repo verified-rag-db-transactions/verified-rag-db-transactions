@@ -12,8 +12,9 @@ about 10 minutes idle waits about 3 minutes for the GPU to start.
 
 ## Run it with Docker
 
-You need Docker (about 4 GB of free disk space) and the key of the LLM server in `VLLM_API_KEY`. The key is not
-in this repository. Graders get it with our submission.
+To try the system, use the live demo above: it needs no key. To run it yourself you need Docker (about 4 GB of
+free disk space) and an LLM server. Either ask us for the key of ours (`VLLM_API_KEY`; it is not in this
+repository or the report), or run your own and point `LLM_BASE_URL` at it (below).
 
 ```bash
 git clone https://github.com/verified-rag-db-transactions/verified-rag-db-transactions.git
@@ -31,12 +32,12 @@ docker run --rm -it -p 8501:8080 -e VLLM_API_KEY verified-rag-app
 
 What happens:
 
-- **`docker build`** takes about 5 to 10 minutes the first time. It runs `corpus/prepare_data.py`, which does four things:
+- **`docker build`** takes about 4 to 10 minutes the first time. It runs `corpus/prepare_data.py`, which does four things:
   1. Checks the committed raw snapshot in `data/raw/`.
   2. Builds the 10,559 chunks from it.
   3. Downloads the two pinned retrieval models (bge-base-en-v1.5 and the MiniLM cross-encoder).
   4. Downloads the published hybrid index and verifies it against the chunks.
-- **`docker run`** runs the same script again. This time it only verifies, offline, in about 15 s. Then Streamlit starts.
+- **`docker run`** runs the same script again. This time it only verifies, offline, in about 30 s. Then Streamlit starts.
   Loading the retriever takes about 30 s more before the page accepts questions.
 - **Your first question** waits about 3 minutes if the GPU server has been idle.
 
@@ -88,8 +89,8 @@ VLLM_API_KEY=... python serving/smoke_test.py --url https://rag-llm-842332293922
 
 1. **LLM:** `serving/deploy.sh` builds the LLM image on Cloud Build and deploys `rag-llm`: one L4, scale to zero, API key in Secret Manager.
 2. **App:** `app/deploy_app.sh` builds this repository's `Dockerfile` and deploys the public page `rag-app`.
-3. **Demo day:** keep the GPU warm with
-   `gcloud run services update rag-llm --region europe-west1 --min-instances 1`, and set it back to `0` afterwards (`serving/README.md`).
+3. **Demo day:** keep both services warm with
+   `gcloud run services update rag-llm --region europe-west1 --min-instances 1` (and the same for `rag-app`), and set them back to `0` afterwards (`serving/README.md`).
 
 ## Licenses
 

@@ -92,14 +92,15 @@ ready, mostly pulling the 25 GB image, so a request after idle can wait several 
 timeout of at least 900 s. Warm requests take about 1-2 s.
 
 **Cost.** A running instance costs roughly $1.42/hour (L4 ~$0.67 + 8 vCPU ~$0.52 + 32 GiB ~$0.23, Tier 1
-list prices) and nothing while scaled to zero, so the $40 budget covers about 28 GPU-hours. The billing
-account has a budget alert at 50 / 90 / 100 % of $40. **The alert only emails; it does not stop spending.**
+list prices) and nothing while scaled to zero. The project runs on a $50 course credit, about 35 GPU-hours.
+The billing account also has a budget alert at 50 / 90 / 100 % of $40. **The alert only emails; it does not
+stop spending.**
 
 ## Warm windows for the demo and grading (D8)
 
 Latency is graded, and a cold start takes minutes, so the endpoint must be warm whenever someone
 outside the team uses it. Keeping it warm all the time would cost about **$34/day** (24 h x $1.42),
-which is most of the $40 budget in one day. So we keep it warm only for known windows:
+which is most of the $50 credit in one day. So we keep it warm only for known windows:
 
 | Window | Warm hours | Cost |
 |---|---|---|
@@ -109,18 +110,20 @@ which is most of the $40 budget in one day. So we keep it warm only for known wi
 
 ```bash
 G=/opt/homebrew/share/google-cloud-sdk/bin/gcloud   # or just gcloud if it is on PATH
-# Start of a window: keep one instance up (takes a few minutes to become ready), then check it
+# Start of a window: keep one instance of the LLM and of the public page up
+# (the GPU takes a few minutes to become ready), then check it
 $G run services update rag-llm --region europe-west1 --min-instances 1
+$G run services update rag-app --region europe-west1 --min-instances 1
 VLLM_API_KEY=... python serving/smoke_test.py --url https://rag-llm-842332293922.europe-west1.run.app
 
 # End of the window: back to scale-to-zero (stops the ~$1.42/h)
 $G run services update rag-llm --region europe-west1 --min-instances 0
+$G run services update rag-app --region europe-west1 --min-instances 0
 ```
 
-**Grader access (to decide as a team).** Graders who call the run.app URL get 401, because the key is only
-shared on Teams. Proposal: the "endpoint link" in the submission is the public Streamlit app, deployed as a
-separate CPU-only Cloud Run service that reads the key from Secret Manager on the server side. Graders get a
-working page without a key, and the LLM endpoint stays closed to everyone else.
+**Grader access.** The run.app URL of `rag-llm` returns 401 without the key. The endpoint link in the
+submission is the public page `rag-app` (`app/README.md`), a separate CPU-only Cloud Run service that reads
+the key from Secret Manager on the server side, so graders need no key.
 
 **First smoke test (2026-11-29):** `/health` 200, `/v1/models` serves `qwen2.5-7b-instruct`, and the test
 prompt returned "The default transaction isolation level in PostgreSQL is Read Committed." (45 prompt +
