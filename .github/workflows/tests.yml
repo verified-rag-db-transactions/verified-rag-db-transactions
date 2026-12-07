@@ -18,6 +18,8 @@ jobs:
         run: pip install -r app/requirements.txt
       - name: App tests (verifier, pipeline, eval format, app)
         run: python -m pytest -q app/
+      - name: Test the eval run script (scripted model and retriever)
+        run: python eval/test_run_eval.py
       - name: Check the raw snapshot
         run: python corpus/check_raw.py
       - name: Check the Stack Exchange answer lists

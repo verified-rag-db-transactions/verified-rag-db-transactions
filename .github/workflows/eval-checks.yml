@@ -19,3 +19,5 @@ jobs:
         run: python eval/check_eval.py
       - name: Test the eval harness (offline, scripted judge)
         run: python eval/test_harness.py
+      - name: Test the metrics (synthetic judgments)
+        run: python eval/test_metrics.py
