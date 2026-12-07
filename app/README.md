@@ -67,9 +67,10 @@ Citations are only read outside code: `a[1]` or a SQL block with `SELECT arr[2]`
 ## Per-query log (D5)
 
 Every query appends one JSON line to `QUERY_LOG`. Each record has the timestamp and query id, the
-mode and model, the question, the system filter and k, and the cited chunk ids and any invalid citation numbers. It also has the
+mode and model, the question, the system and version filters and k, and the cited chunk ids and any invalid citation numbers. It also has the
 prompt / completion / total tokens, `retrieval_s`, `llm_s`, `total_s`, `gpu_s` and `est_cost_usd`,
-`cold_start_suspected`, and the error if the query failed. A call counts as a suspected cold start when
+`cold_start_suspected`, and the error if the query failed. Verified answers also log
+`verification_status`, `retries` and `llm_calls`. A call counts as a suspected cold start when
 it took more than 30 s longer than decoding its output explains (completion tokens at 8 tokens/s, below
 the L4's 16 to 18), so a long warm answer is not counted but a call that waited minutes for the GPU is.
 
@@ -113,7 +114,7 @@ PROJECT_ID=euphoric-loop-516021-j8 app/deploy_app.sh
 ```
 
 The page is cheap, but every question wakes the GPU (~$1.42/h while up). For the demo, warm both:
-`serving/README.md` has the min-instances commands for `rag-llm`; for the page, rerun with `MIN_INSTANCES=1`.
+`serving/README.md` has the min-instances commands for `rag-llm` and `rag-app` (no rebuild needed).
 
 ## Tests
 
