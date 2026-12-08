@@ -1,0 +1,89 @@
+metric,run,mode,value,ci_low,ci_high,n
+Correct,full,plain,0.18932038834951456,,,206
+Correct,full,verify,0.21844660194174756,,,206
+Correct,no-support,verify,0.17475728155339806,,,206
+Correct,no-system-version,verify,0.18446601941747573,,,206
+Correct,no-engine-vs-driver,verify,0.1796116504854369,,,206
+Correct,no-conflicts,verify,0.1650485436893204,,,206
+Correct,full: verify - plain,diff,0.02912621359223301,-0.009708737864077669,0.06796116504854369,206
+Correct,no-support: verify - full: verify,diff,-0.043689320388349516,-0.08737864077669903,-0.0048543689320388345,206
+Correct,no-system-version: verify - full: verify,diff,-0.03398058252427184,-0.0825242718446602,0.014563106796116505,206
+Correct,no-engine-vs-driver: verify - full: verify,diff,-0.038834951456310676,-0.09223300970873786,0.014563106796116505,206
+Correct,no-conflicts: verify - full: verify,diff,-0.05339805825242718,-0.0970873786407767,-0.009708737864077669,206
+Citation faithfulness,full,plain,0.2185839805825243,,,206
+Citation faithfulness,full,verify,0.2666582524271845,,,206
+Citation faithfulness,no-support,verify,0.27829174757281555,,,206
+Citation faithfulness,no-system-version,verify,0.23783155339805825,,,206
+Citation faithfulness,no-engine-vs-driver,verify,0.22638932038834952,,,206
+Citation faithfulness,no-conflicts,verify,0.240773786407767,,,206
+Citation faithfulness,full: verify - plain,diff,0.04807427184466019,0.014141747572815533,0.0836995145631068,206
+Citation faithfulness,no-support: verify - full: verify,diff,0.011633495145631069,-0.036525728155339804,0.06021844660194174,206
+Citation faithfulness,no-system-version: verify - full: verify,diff,-0.028826699029126213,-0.07756067961165049,0.019114563106796115,206
+Citation faithfulness,no-engine-vs-driver: verify - full: verify,diff,-0.040268932038834956,-0.08574223300970873,0.004125242718446601,206
+Citation faithfulness,no-conflicts: verify - full: verify,diff,-0.025884466019417476,-0.07695970873786408,0.023008252427184465,206
+Trap catch rate,full,plain,0.1951219512195122,,,82
+Trap catch rate,full,verify,0.1951219512195122,,,82
+Trap catch rate,no-support,verify,0.12195121951219512,,,82
+Trap catch rate,no-system-version,verify,0.14634146341463414,,,82
+Trap catch rate,no-engine-vs-driver,verify,0.18292682926829268,,,82
+Trap catch rate,no-conflicts,verify,0.13414634146341464,,,82
+Trap catch rate,full: verify - plain,diff,0.0,-0.036585365853658534,0.036585365853658534,82
+Trap catch rate,no-support: verify - full: verify,diff,-0.07317073170731707,-0.14634146341463414,-0.012195121951219513,82
+Trap catch rate,no-system-version: verify - full: verify,diff,-0.04878048780487805,-0.13414634146341464,0.036585365853658534,82
+Trap catch rate,no-engine-vs-driver: verify - full: verify,diff,-0.012195121951219513,-0.0975609756097561,0.07317073170731707,82
+Trap catch rate,no-conflicts: verify - full: verify,diff,-0.06097560975609756,-0.13414634146341464,0.0,82
+False rejections / general item,full,plain,0.0,,,124
+False rejections / general item,full,verify,0.008064516129032258,,,124
+False rejections / general item,no-support,verify,0.0,,,124
+False rejections / general item,no-system-version,verify,0.024193548387096774,,,124
+False rejections / general item,no-engine-vs-driver,verify,0.008064516129032258,,,124
+False rejections / general item,no-conflicts,verify,0.008064516129032258,,,124
+False rejections / general item,full: verify - plain,diff,0.008064516129032258,0.0,0.024193548387096774,124
+False rejections / general item,no-support: verify - full: verify,diff,-0.008064516129032258,-0.024193548387096774,0.0,124
+False rejections / general item,no-system-version: verify - full: verify,diff,0.016129032258064516,-0.016129032258064516,0.04838709677419355,124
+False rejections / general item,no-engine-vs-driver: verify - full: verify,diff,0.0,-0.024193548387096774,0.024193548387096774,124
+False rejections / general item,no-conflicts: verify - full: verify,diff,0.0,-0.024193548387096774,0.024193548387096774,124
+Tokens / query,full,plain,2407.4077669902913,,,206
+Tokens / query,full,verify,5583.092233009709,,,206
+Tokens / query,no-support,verify,5416.796116504855,,,206
+Tokens / query,no-system-version,verify,5514.592233009709,,,206
+Tokens / query,no-engine-vs-driver,verify,5514.57281553398,,,206
+Tokens / query,no-conflicts,verify,5475.131067961165,,,206
+Tokens / query,full: verify - plain,diff,3175.6844660194174,2956.9320388349515,3409.368932038835,206
+Tokens / query,no-support: verify - full: verify,diff,-166.29611650485438,-377.70388349514565,29.980582524271846,206
+Tokens / query,no-system-version: verify - full: verify,diff,-68.5,-272.11650485436894,128.95631067961165,206
+Tokens / query,no-engine-vs-driver: verify - full: verify,diff,-68.51941747572816,-272.11650485436894,128.95631067961165,206
+Tokens / query,no-conflicts: verify - full: verify,diff,-107.96116504854369,-327.4271844660194,103.04368932038835,206
+Latency (s) / query,full,plain,29.512305825242716,,,206
+Latency (s) / query,full,verify,66.64414563106796,,,206
+Latency (s) / query,no-support,verify,65.01455825242718,,,206
+Latency (s) / query,no-system-version,verify,66.31560194174757,,,206
+Latency (s) / query,no-engine-vs-driver,verify,66.32173786407768,,,206
+Latency (s) / query,no-conflicts,verify,66.66432038834952,,,206
+Latency (s) / query,full: verify - plain,diff,37.131839805825244,34.80983009708738,39.583446601941745,206
+Latency (s) / query,no-support: verify - full: verify,diff,-1.6295873786407764,-4.361208737864077,0.9824805825242724,206
+Latency (s) / query,no-system-version: verify - full: verify,diff,-0.3285436893203888,-3.0559660194174763,2.3410048543689306,206
+Latency (s) / query,no-engine-vs-driver: verify - full: verify,diff,-0.32240776699029067,-3.047077669902912,2.3522233009708744,206
+Latency (s) / query,no-conflicts: verify - full: verify,diff,0.020174757281553598,-3.076247572815534,3.151111650485437,206
+GPU-seconds / query,full,plain,28.283296116504857,,,206
+GPU-seconds / query,full,verify,65.01307281553397,,,206
+GPU-seconds / query,no-support,verify,63.43892718446602,,,206
+GPU-seconds / query,no-system-version,verify,64.728713592233,,,206
+GPU-seconds / query,no-engine-vs-driver,verify,64.73132524271844,,,206
+GPU-seconds / query,no-conflicts,verify,65.03094660194175,,,206
+GPU-seconds / query,full: verify - plain,diff,36.729776699029124,34.42439805825243,39.186106796116505,206
+GPU-seconds / query,no-support: verify - full: verify,diff,-1.574145631067961,-4.291849514563107,1.0318543689320396,206
+GPU-seconds / query,no-system-version: verify - full: verify,diff,-0.2843592233009705,-3.008165048543689,2.38966504854369,206
+GPU-seconds / query,no-engine-vs-driver: verify - full: verify,diff,-0.28174757281553364,-3.0042572815533974,2.385169902912622,206
+GPU-seconds / query,no-conflicts: verify - full: verify,diff,0.017873786407767173,-3.072742718446602,3.14473786407767,206
+LLM calls / query,full,plain,0.9951456310679612,,,206
+LLM calls / query,full,verify,2.7815533980582523,,,206
+LLM calls / query,no-support,verify,2.733009708737864,,,206
+LLM calls / query,no-system-version,verify,2.8009708737864076,,,206
+LLM calls / query,no-engine-vs-driver,verify,2.8009708737864076,,,206
+LLM calls / query,no-conflicts,verify,2.796116504854369,,,206
+LLM calls / query,full: verify - plain,diff,1.7864077669902914,1.6699029126213591,1.9077669902912622,206
+LLM calls / query,no-support: verify - full: verify,diff,-0.04854368932038835,-0.1650485436893204,0.06310679611650485,206
+LLM calls / query,no-system-version: verify - full: verify,diff,0.019417475728155338,-0.0970873786407767,0.13592233009708737,206
+LLM calls / query,no-engine-vs-driver: verify - full: verify,diff,0.019417475728155338,-0.0970873786407767,0.13592233009708737,206
+LLM calls / query,no-conflicts: verify - full: verify,diff,0.014563106796116505,-0.12135922330097088,0.15048543689320387,206
