@@ -1,0 +1,25 @@
+metric,run,mode,value,ci_low,ci_high,n
+Correct,budget,plain,0.23786407766990292,,,206
+Correct,budget,verify,0.2087378640776699,,,206
+Correct,budget: verify - plain,diff,-0.02912621359223301,-0.0970873786407767,0.038834951456310676,206
+Citation faithfulness,budget,plain,0.23720873786407767,,,206
+Citation faithfulness,budget,verify,0.2731956310679612,,,206
+Citation faithfulness,budget: verify - plain,diff,0.0359868932038835,-0.02445776699029126,0.09633009708737865,206
+Trap catch rate,budget,plain,0.23170731707317074,,,82
+Trap catch rate,budget,verify,0.15853658536585366,,,82
+Trap catch rate,budget: verify - plain,diff,-0.07317073170731707,-0.15853658536585366,0.012195121951219513,82
+False rejections / general item,budget,plain,0.0,,,124
+False rejections / general item,budget,verify,0.008064516129032258,,,124
+False rejections / general item,budget: verify - plain,diff,0.008064516129032258,0.0,0.024193548387096774,124
+Tokens / query,budget,plain,3722.480582524272,,,206
+Tokens / query,budget,verify,5583.092233009709,,,206
+Tokens / query,budget: verify - plain,diff,1860.611650485437,1605.0533980582525,2131.9466019417478,206
+Latency (s) / query,budget,plain,31.658339805825246,,,206
+Latency (s) / query,budget,verify,66.64414563106796,,,206
+Latency (s) / query,budget: verify - plain,diff,34.98580582524272,32.06084951456311,37.70415533980582,206
+GPU-seconds / query,budget,plain,30.41945145631068,,,206
+GPU-seconds / query,budget,verify,65.01307281553397,,,206
+GPU-seconds / query,budget: verify - plain,diff,34.5936213592233,31.670533980582526,37.29831067961165,206
+LLM calls / query,budget,plain,0.9951456310679612,,,206
+LLM calls / query,budget,verify,2.7815533980582523,,,206
+LLM calls / query,budget: verify - plain,diff,1.7864077669902914,1.6699029126213591,1.9077669902912622,206

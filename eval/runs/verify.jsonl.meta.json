@@ -1,0 +1,22 @@
+{
+  "mode": "verify",
+  "items": [
+    "../trap_set.csv",
+    "eval/general_set.csv"
+  ],
+  "retriever": "hybrid",
+  "llm_model": "qwen2.5-7b-instruct",
+  "llm_base_url": "https://rag-llm-842332293922.europe-west1.run.app/v1",
+  "k": 6,
+  "token_budget": null,
+  "max_tokens": 512,
+  "budget_s": 90.0,
+  "max_retries": 2,
+  "detect_conflicts": true,
+  "skip_checks": [],
+  "quotes": true,
+  "workers": 1,
+  "started": "2026-12-05T14:33:52-0800",
+  "commit": "3c6a3cc8052ce23520d3d9438971940742304fdd",
+  "dirty": false
+}

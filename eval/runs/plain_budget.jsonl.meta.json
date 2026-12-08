@@ -1,0 +1,32 @@
+{
+  "mode": "plain",
+  "items": [
+    "../trap_set.csv",
+    "eval/general_set.csv"
+  ],
+  "retriever": "hybrid",
+  "llm_model": "qwen2.5-7b-instruct",
+  "llm_base_url": "https://rag-llm-842332293922.europe-west1.run.app/v1",
+  "k": null,
+  "token_budget": 3694,
+  "max_tokens": 512,
+  "budget_s": null,
+  "max_retries": null,
+  "detect_conflicts": null,
+  "skip_checks": null,
+  "quotes": true,
+  "workers": 1,
+  "started": "2026-12-06T17:45:36-0800",
+  "commit": "eb606958dc70f6646068f53961603d11e30aacf4",
+  "dirty": false,
+  "resumed": [
+    {
+      "commit": "1abdefca4d6ee90ff1525be13f626e9f583bc742",
+      "at": "2026-12-07T00:23:59-0800",
+      "items": [
+        "trap-stackoverflow-79052049",
+        "trap-stackoverflow-69182790"
+      ]
+    }
+  ]
+}
